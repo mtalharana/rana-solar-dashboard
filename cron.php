@@ -26,6 +26,13 @@ function run_jobs($force = false) {
     if ($day && $due('alarms', 290)) $run('alarms', function () { fetch_alarms_only(); return 'ok'; });
     if ($due('daily', 3500)) $run('daily', function () { $n = fetch_daily(); status_set(['last_fetch' => date('Y-m-d\TH:i:s'), 'last_error' => null]); return "$n days"; });
     if ($due('extra', $day ? 6 * 3600 : 12 * 3600)) $run('extra', function () { return fetch_extra(); });
+    if ($h >= 18 && ($s['fc_day'] ?? '') !== date('Y-m-d')) $run('forecast', function () use (&$s) {
+        $w = (rj('solis_extra.json') ?: [])['weather'] ?? []; $t = date('Y-m-d'); $rows = [];
+        foreach ($w as $r) if (($r['date'] ?? '') > $t) { unset($r['h']); $rows[] = $r; }
+        if (!$rows) throw new RuntimeException('no weather forecast yet');
+        $L = rj('forecast_log.json') ?: []; $L[] = ['made' => $t, 'rows' => array_slice($rows, 0, 2)]; wj('forecast_log.json', array_slice($L, -150));
+        $s['fc_day'] = $t; return count($rows) . ' days saved';
+    });
     if ($due('nepra', 6 * 3600)) $run('nepra', function () { $r = nepra_items(true); return count($r['items'] ?? []) . ' items'; });
     if (!empty(cfg()['tg_token']) && (cfg()['tg_mode'] ?? '') === 'poll') $run('tgpoll', function () { require_once APP . '/telegram.php'; return tg_poll() . ' msgs'; });
     if (!empty(cfg()['gdrive_url']) && $h >= 2 && ($s['backup_day'] ?? '') !== date('Y-m-d') && $due('backup', 1800)) {

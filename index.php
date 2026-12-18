@@ -56,7 +56,7 @@ if ($method === 'GET') {
         kick_cron();
         require_once APP . '/alerts.php';
         jout(['state' => rj('data.json'), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json'),
-            'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'server' => server_status(), 'auth' => true]);
+            'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'fclog' => rj('forecast_log.json'), 'server' => server_status(), 'auth' => true]);
     }
     if ($path === '/api/whatsapp') { require_once APP . '/alerts.php'; jout(wa_public(wa_cfg())); }
     if ($path === '/api/nepra') { require_once APP . '/solis.php'; jout(nepra_items(isset($_GET['force']))); }
