@@ -19,7 +19,7 @@ if (empty($c['pw_hash'])) { header('Location: ' . $base . '/setup.php'); exit; }
 // cron by web address (for hosts without command-line cron): /cron?key=...
 if ($path === '/cron') {
     if (!hash_equals($c['cron_key'] ?? 'x', (string)($_GET['key'] ?? ''))) { http_response_code(403); exit('Forbidden'); }
-    header('Content-Type: text/plain'); define('RANA_WEB_CRON', 1); require __DIR__ . '/cron.php'; exit;
+    header('Content-Type: text/plain'); header('Cache-Control: no-store, private'); define('RANA_WEB_CRON', 1); require __DIR__ . '/cron.php'; exit;
 }
 // data push from another machine (fallback when the host blocks SolisCloud's port 13333)
 if ($path === '/api/push' && $method === 'POST') {
