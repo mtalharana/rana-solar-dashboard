@@ -27,7 +27,10 @@ if ($path === '/api/push' && $method === 'POST') {
     $in = json_decode(file_get_contents('php://input'), true);
     $ok = ['solis_today.json', 'solis_daily.json', 'solis_extra.json', 'solis_hourly.json', 'solis_climate.json'];
     if (!is_array($in) || !in_array($in['file'] ?? '', $ok, true) || !is_array($in['data'] ?? null)) jout(['error' => 'bad data'], 400);
-    wj($in['file'], $in['data']); jout(['ok' => true]);
+    wj($in['file'], $in['data']);
+    $kv = ['pushed_at' => time(), 'pushed_by' => substr((string)($in['from'] ?? 'mac'), 0, 40)];
+    if (in_array($in['file'], ['solis_today.json', 'solis_daily.json'], true)) { $kv['last_fetch'] = date('Y-m-d\TH:i:s'); $kv['last_error'] = null; }
+    status_set($kv); jout(['ok' => true]);
 }
 // Telegram webhook (Telegram signs each call with our secret header)
 if ($path === '/tg' && $method === 'POST') {
@@ -52,7 +55,7 @@ if ($method === 'GET') {
     if ($path === '/api/data') {
         require_once APP . '/alerts.php';
         jout(['state' => rj('data.json'), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json'),
-            'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'server' => status_get(), 'auth' => true]);
+            'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'server' => (function () { $s = status_get(); if (push_fresh()) $s['last_error'] = null; return $s; })(), 'auth' => true]);
     }
     if ($path === '/api/whatsapp') { require_once APP . '/alerts.php'; jout(wa_public(wa_cfg())); }
     if ($path === '/api/nepra') { require_once APP . '/solis.php'; jout(nepra_items(isset($_GET['force']))); }
@@ -109,7 +112,7 @@ if ($method === 'POST') {
         require_once APP . '/solis.php';
         @set_time_limit(150); $err = null;
         try { fetch_daily(); status_set(['last_fetch' => date('Y-m-d\TH:i:s'), 'last_error' => null]); }
-        catch (Throwable $e) { $err = $e->getMessage(); status_set(['last_error' => substr($err, 0, 400)]); }
+        catch (Throwable $e) { $err = $e->getMessage(); if (!push_fresh()) status_set(['last_error' => substr($err, 0, 400)]); }
         try { fetch_today(); } catch (Throwable $e) { status_set(['today_error' => substr($e->getMessage(), 0, 300)]); }
         try { fetch_alarms_only(); } catch (Throwable $e) { }
         $cs = rj('cron_state.json') ?: [];
