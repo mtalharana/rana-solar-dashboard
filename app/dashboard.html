@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rana Power">
+<meta name="theme-color" content="#f2f2f7">
+<title>Rana House Power</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<script src="lib/chart.umd.js"></script>
+<script src="lib/chartjs-plugin-annotation.min.js"></script>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#8e8e93;--sep:rgba(60,60,67,.12);--fill:rgba(120,120,128,.12);
+--sun:#ff9f0a;--m1:#007aff;--m2:#30b0c7;--un:#c7c7cc;--red:#ff3b30;--green:#34c759;--amber:#ff9500}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#8e8e93;--sep:rgba(84,84,88,.6);--fill:rgba(120,120,128,.24)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+h1{font:700 34px/1.1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.02em;margin:2px 0 4px}
+.sec{font:700 22px/1.2 -apple-system,"SF Pro Display",sans-serif;margin:28px 4px 10px;letter-spacing:-.01em}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stack>*+*{margin-top:12px}
+.hero{display:flex;align-items:center;gap:18px}
+.hero .amt{font:800 44px/1 -apple-system,"SF Pro Rounded","SF Pro Display",sans-serif;letter-spacing:-.02em}
+.hero .lbl{color:var(--mute);font-size:15px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.meter{position:relative;cursor:pointer}
+.meter .ring{display:flex;justify-content:center;margin:6px 0 4px}
+.meter h3{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;margin-top:8px}
+.pill.ok{background:rgba(52,199,89,.15);color:#248a3d}.pill.close{background:rgba(255,149,0,.15);color:#c93400}.pill.bad{background:rgba(255,59,48,.15);color:var(--red)}
+@media (prefers-color-scheme:dark){.pill.ok{color:var(--green)}.pill.close{color:var(--amber)}}
+.billrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep)}
+.billrow b{font-size:20px}.small{font-size:13px;color:var(--mute)}
+.tile{background:var(--card);border-radius:18px;padding:14px;text-align:left}
+.tile .ic{font-size:22px}.tile .v{font:700 24px/1.1 -apple-system,"SF Pro Rounded",sans-serif;margin-top:6px}.tile .k{font-size:13px;color:var(--mute);margin-top:2px}
+.tips{list-style:none;margin:0;padding:0}.tips li{display:flex;gap:12px;padding:12px 0;border-top:.5px solid var(--sep);font-size:16px}
+.tips li:first-child{border-top:none;padding-top:2px}.tips .em{font-size:22px;line-height:1.1;flex:none;width:28px;text-align:center}
+.seg{display:flex;background:var(--fill);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;border:none;background:none;font:600 15px -apple-system,sans-serif;color:var(--ink);padding:10px 4px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.seg button.on.m1{color:var(--m1)}.seg button.on.m2{color:var(--m2)}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:600 17px -apple-system,sans-serif;background:var(--m1);color:#fff;cursor:pointer;margin-top:12px}
+.btn.gray{background:var(--fill);color:var(--m1)}.btn.small{padding:10px;font-size:15px}
+.list{background:var(--card);border-radius:18px;overflow:hidden}
+.list>a,.list>div.r{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-top:.5px solid var(--sep);color:var(--ink);text-decoration:none;cursor:pointer}
+.list>*:first-child{border-top:none}.chev{color:var(--un);font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 2px;border-bottom:.5px solid var(--sep);text-align:left;vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.tot td{font-weight:700;border-bottom:none}
+.sub{color:var(--mute);font-size:13px}.est{color:var(--amber);font-size:11px;font-weight:700}.pos{color:var(--red)}.neg{color:#248a3d}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+svg text{fill:var(--mute);font:10px -apple-system,sans-serif}
+.banner{border-radius:16px;padding:12px 14px;font-size:15px;margin-top:12px}.banner.red{background:rgba(255,59,48,.12);color:var(--red);font-weight:600}.banner.amber{background:rgba(255,149,0,.12)}
+dialog{border:none;border-radius:22px;padding:0;width:min(440px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 10px 40px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35);backdrop-filter:blur(3px)}
+.sheet{padding:18px}.sheet h2{margin:0 0 4px;font-size:20px;text-align:center}.sheet p{text-align:center;color:var(--mute);margin:0 0 14px;font-size:15px}
+.field{background:var(--card);border-radius:14px;padding:10px 14px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.field label{font-weight:600;white-space:nowrap}.field input::placeholder{color:var(--un);font-size:17px;font-weight:500}.field input{border:none;background:none;text-align:right;font:600 22px -apple-system,"SF Pro Rounded",sans-serif;color:var(--ink);width:140px;outline:none}
+.field .hint{font-size:12px;color:var(--mute);font-weight:400}
+input,select,textarea{font:inherit;font-size:15px;padding:8px;border:.5px solid var(--sep);border-radius:10px;background:var(--card);color:var(--ink);max-width:100%}
+form.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}form.row label{display:flex;flex-direction:column;font-size:12px;color:var(--mute)}
+.sheet h3{font-size:13px;color:var(--mute);text-transform:uppercase;margin:16px 0 4px;font-weight:600}.adv h4{margin:18px 0 6px;font-size:13px;color:var(--mute);text-transform:uppercase;font-weight:600}
+.del{border:none;background:none;color:var(--red);padding:0 4px;cursor:pointer}.scroll{overflow-x:auto}
+.flow{display:block;width:100%;height:auto}.flow .ln{stroke-width:4;fill:none;stroke-linecap:round}
+.flow .mv{stroke-dasharray:6 10;animation:dash 1.1s linear infinite}@keyframes dash{to{stroke-dashoffset:-16}}
+.flow .nd{font:700 17px -apple-system,"SF Pro Rounded",sans-serif;fill:var(--ink)}.flow .lb{font-size:11px;fill:var(--mute)}
+.health{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px;justify-content:center}.health b{color:var(--ink);font-weight:600}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.six .tile{padding:12px}.six .tile .v{font-size:21px}
+.delta{font-size:12px;font-weight:600;margin-top:2px}.up{color:var(--red)}.dn{color:#248a3d}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:4px}
+.rbtn{height:36px;padding:0 14px;border-radius:18px;border:none;background:var(--card);color:var(--m1);font:600 15px -apple-system,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);flex:none;margin-bottom:6px}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;font:600 14px -apple-system,sans-serif;padding:9px 16px;border-radius:20px;z-index:30;animation:fade .2s}
+.rbtn.spin span{display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pane{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+ background:rgba(249,249,249,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);z-index:20}
+@media (prefers-color-scheme:dark){.tabbar{background:rgba(22,22,24,.86)}}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pgrid label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}.pgrid input{width:100%}
+details.more{margin-top:20px}details.more>summary{list-style:none;cursor:pointer;text-align:center;padding:12px;border-radius:14px;background:var(--card,#fff);color:var(--m1,#007aff);font-weight:600;font-size:15px}
+details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:" ▾"}details.more[open]>summary::after{content:" ▴"}.morebody>.sec:first-child{margin-top:14px}
+.tabbar button{flex:1;max-width:120px;border:none;background:none;color:var(--mute);font:500 10.5px -apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer}
+.tabbar .ti{font-size:22px;line-height:1.1;filter:grayscale(1);opacity:.55}.tabbar button.on{color:var(--m1)}.tabbar button.on .ti{filter:none;opacity:1}
+.card.meter,.tile,.list>a,.btn,.seg button{transition:transform .12s ease}.card.meter:active,.list>a:active,.btn:active{transform:scale(.97)}
+.chart{position:relative;width:100%;margin-top:8px}
+.foot{text-align:center;color:var(--mute);font-size:12px;margin-top:24px}
+@media (max-width:420px){.hero .amt{font-size:38px}.three .tile .v{font-size:20px}}
+</style>
+</head>
+<body>
+<main id="app">Loading…</main>
+<dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
+<script type="application/json" id="seed">{"v":2,"meters":{"M1":{"name":"Meter 1","ref":"10 11236 0524023","no":"S-P 811907","kw":2,"status":"protected","tax":19.3,"calib":99,"direct":0.5},"M2":{"name":"Meter 2","ref":"10 11236 0524001U","no":"S-009940","kw":1,"status":"unprotected","tax":23.37,"calib":294,"direct":0.5}},"tariff":{"prot":[[100,10.54,200],[200,13.01,300]],"unprot":[[100,22.44,275],[200,28.91,300],[300,33.1,350],[400,36.46,400],[500,38.95,500],[600,40.22,675],[700,41.85,675],[100000,47.2,675]]},"fca":{"2026-07":2.058,"2026-08":1.11,"2026-09":2.36,"2026-10":null,"2026-11":null},"fcaEst":2.36,"history":[{"m":"2025-11","M1":{"u":101,"rs":1270},"M2":{"u":49,"rs":1264}},{"m":"2025-12","M1":{"u":150,"rs":2163},"M2":{"u":0,"rs":-163}},{"m":"2026-01","M1":{"u":178,"rs":2638},"M2":{"u":47,"rs":1244}},{"m":"2026-02","M1":{"u":104,"rs":1729},"M2":{"u":53,"rs":1766}},{"m":"2026-03","M1":{"u":163,"rs":3449},"M2":{"u":1,"rs":447}},{"m":"2026-04","M1":{"u":182,"rs":3594},"M2":{"u":23,"rs":1131}},{"m":"2026-05","M1":{"u":183,"rs":3434},"M2":{"u":368,"rs":18099}},{"m":"2026-06","M1":{"u":172,"rs":3185},"M2":{"u":795,"rs":51198}},{"m":"2026-07","M1":{"u":163,"rs":2721},"M2":{"u":951,"rs":60263}},{"m":"2026-08","M1":{"u":184,"rs":3090},"M2":{"u":549,"rs":30899}},{"m":"2026-09","M1":{"u":175,"rs":3569},"M2":{"u":724,"rs":50073}},{"m":"2026-10","M1":{"u":170,"rs":3497},"M2":{"u":259,"rs":12612}},{"m":"2026-11","M1":{"u":104,"rs":2647},"M2":{"u":77,"rs":4942}}],"readings":[{"t":"2026-11-22T00:00","m":"M1","r":4695,"src":"bill"},{"t":"2026-11-22T00:00","m":"M2","r":74481,"src":"bill"},{"t":"2026-12-01T09:37","m":"M1","r":4722.8,"src":"manual"},{"t":"2026-12-01T09:37","m":"M2","r":74483.5,"src":"manual"}],"switches":[{"t":"2026-11-22T00:00","m":"M1","note":"inferred: M2 barely moved 22 Nov-1 Dec"}],"bills":[{"m":"2026-11","meter":"M1","units":104,"base":1805,"fpa":496,"taxes":345,"total":2647},{"m":"2026-11","meter":"M2","units":77,"base":4005.77,"fpa":null,"taxes":936.23,"total":4942}],"solarInstall":"2026-11","solar":{"cost":477375,"kwp":4.26,"installed":"2026-11-22"}}</script>
+<script>
+"use strict";
+const DAY=864e5, MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MFULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+let S=null, SOL={days:[]}, SERVER=null, online=false, BUSY=false, TOAST=null, VIEW=(()=>{try{return localStorage.getItem("ranaTab")||"bill"}catch(e){return"bill"}})(), TD=null, EX=null, WA=null, CL=null, HRLY=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rs=v=>"Rs "+Math.round(v).toLocaleString("en-US");
+const f1=v=>(Math.round(v*10)/10).toLocaleString("en-US");
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>new Date(s.length<=10?s+"T00:00":s);
+const mAdd=(m,k)=>{let[y,mo]=m.split("-").map(Number);mo+=k;while(mo<1){mo+=12;y--}while(mo>12){mo-=12;y++}return y+"-"+pad(mo)};
+const mName=m=>{const[y,mo]=m.split("-");return MN[+mo-1]+" "+y.slice(2)};
+const localISO=d=>ymd(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+const _fetch=window.fetch.bind(window);window.fetch=async(...a)=>{const r=await _fetch(...a);if(r.status===401){location.href="login";throw new Error("login")}return r};
+let AUTH=false;
+/* ---------- storage ---------- */
+async function load(){
+  const seed=JSON.parse($("#seed").textContent);
+  try{const r=await fetch("api/data",{cache:"no-store"});if(r.status===401){location.reload();return}if(r.ok){const j=await r.json();online=true;S=j.state;SOL=j.solis||{days:[]};SERVER=j.server;TD=j.today||null;EX=j.extra||null;CL=j.climate||null;HRLY=j.hourly||null;AUTH=!!j.auth}}catch(e){}
+  if(online){try{const w=await fetch("api/whatsapp",{cache:"no-store"});if(w.ok)WA=await w.json()}catch(e){}}
+  if(!S){try{S=JSON.parse(localStorage.getItem("ranaState"))}catch(e){}}
+  if(!S){S=seed;save()}
+  for(const k of Object.keys(seed))if(S[k]===undefined)S[k]=seed[k];
+}
+async function save(){
+  S.rev=(S.rev||0)+1;
+  try{localStorage.setItem("ranaState",JSON.stringify(S))}catch(e){}
+  if(!online)return;
+  try{const r=await fetch("api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
+    if(r.status===401){location.reload();return}if(r.status===409){const j=await r.json();S=j.state;render();alert("This screen was out of date. It changed on another device, so it has been refreshed. Please redo your last change.")}}
+  catch(e){alert("Could not save. Check your internet connection and try again.")}
+}
+async function reloadState(){if(!online||($("#dlg")&&$("#dlg").open))return;
+  try{const j=await(await fetch("api/data",{cache:"no-store"})).json();TD=j.today||TD;EX=j.extra||EX;if(j.state&&(j.state.rev||0)!==(S.rev||0)){S=j.state;SOL=j.solis||SOL;SERVER=j.server}render()}catch(e){}}
+
+
+/* ---------- tariff & bill model ---------- */
+function energy(u,status){
+  const T=S.tariff;
+  if(status==="protected"&&u<=200){
+    const [a,b]=T.prot; if(u<=a[0])return{e:u*a[1],fixRate:a[2],slab:"Protected 1-100 @ "+a[1]};
+    return{e:a[0]*a[1]+(u-a[0])*b[1],fixRate:b[2],slab:`Protected: 100 @ ${a[1]} + ${f1(u-a[0])} @ ${b[1]}`};
+  }
+  const s=T.unprot.find(x=>u<=x[0])||T.unprot[T.unprot.length-1];
+  const i=T.unprot.indexOf(s),lo=i?T.unprot[i-1][0]+1:1;
+  return{e:u*s[1],fixRate:s[2],slab:(status==="protected"?"Over 200 → unprotected rate: ":"Unprotected ")+`${lo}-${s[0]>99999?"+":s[0]} @ ${s[1]} (all units)`};
+}
+function histUnits(meter,m){const h=S.history.find(x=>x.m===m);if(h&&h[meter])return h[meter].u;const b=S.bills.find(x=>x.m===m&&x.meter===meter);return b?b.units:null}
+function fcaFor(m){const v=S.fca[m];return(v===null||v===undefined||v==="")?{rate:+S.fcaEst,est:true}:{rate:+v,est:false}}
+function bill(meter,u,B){
+  const M=S.meters[meter],E=energy(u,M.status),fixed=E.fixRate*M.kw,adj=+M.calib;
+  const base=E.e+fixed+adj,X=S.ffca||{},isF=X.rate!==null&&X.rate!==undefined&&X.rate!==""&&X.from&&B>=X.from&&(!X.to||B<=X.to);
+  const ref=isF?B:mAdd(B,-2),ru=isF?u:(histUnits(meter,ref)||0),F=isF?{rate:+X.rate,est:false,ffca:true}:fcaFor(ref),fpa=F.rate*ru;
+  const taxes=M.tax/100*(base+fpa);
+  return{u,E,fixed,adj,base,ref,ru,fca:F,fpa,taxes,total:base+fpa+taxes};
+}
+
+/* ---------- cycle & units ---------- */
+function cycleOf(now){
+  let s=new Date(now.getFullYear(),now.getMonth(),22);if(now.getDate()<22)s=new Date(now.getFullYear(),now.getMonth()-1,22);
+  const e=new Date(s.getFullYear(),s.getMonth()+1,22);
+  return{s,e,B:ymd(e).slice(0,7),days:Math.round((e-s)/DAY)};
+}
+function manualSegments(){
+  const sw=[...S.switches].sort((x,y)=>pd(x.t)-pd(y.t));
+  return sw.map((x,i)=>({a:pd(x.t).getTime(),b:i+1<sw.length?pd(sw[i+1].t).getTime():Infinity,w:{M1:x.m==="M1"?1:0,M2:x.m==="M2"?1:0},m:x.m}));
+}
+// times where BOTH meters were read (within 3 h of each other)
+function readingPairs(){
+  const all=[...S.readings].map(r=>({...r,T:pd(r.t).getTime()}));
+  const rs=all.filter(r=>r.src!=="bill"||!all.some(o=>o.src!=="bill"&&o.m===r.m&&Math.abs(o.T-r.T)<=2*DAY)).sort((a,b)=>a.T-b.T),out=[];
+  for(const r of rs){let g=out.find(o=>Math.abs(o.T-r.T)<=3*3600e3);if(!g){g={T:r.T};out.push(g)}g[r.m]=r.r}
+  return out.filter(o=>o.M1!=null&&o.M2!=null).sort((a,b)=>a.T-b.T);
+}
+// Which meter was the solar on? Worked out from the readings: the meter whose units rose
+// beyond its own motor/bulb load got the inverter's grid units. Mixed periods are split.
+function autoSegments(){
+  const P=readingPairs(),seg=[];let last=null;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],days=(b.T-a.T)/DAY;if(days<0.25)continue;
+    const e1=Math.max(0,(b.M1-a.M1)-S.meters.M1.direct*days),e2=Math.max(0,(b.M2-a.M2)-S.meters.M2.direct*days);
+    const f=(e1+e2)>0.3?e1/(e1+e2):(last?last.w.M1:0.5);
+    last={a:a.T,b:b.T,w:{M1:f,M2:1-f},auto:true};seg.push(last)}
+  if(!last)return manualSegments();
+  // after the latest pair of readings: assume the switch hasn't moved (unless set by hand later)
+  let t=last.b,w=last.w.M1>=0.5?{M1:1,M2:0}:{M1:0,M2:1};
+  for(const s of S.switches.map(x=>({T:pd(x.t).getTime(),m:x.m})).filter(x=>x.T>t).sort((x,y)=>x.T-y.T)){
+    seg.push({a:t,b:s.T,w,open:true});t=s.T;w={M1:s.m==="M1"?1:0,M2:s.m==="M2"?1:0}}
+  seg.push({a:t,b:Infinity,w,open:true});
+  return seg;
+}
+function segments(){return S.switchMode==="manual"?manualSegments():autoSegments()}
+function solisDays(){return(SOL&&SOL.days)||[]}
+function fetchedAt(){return SOL&&SOL.fetched_at?new Date(SOL.fetched_at):new Date()}
+// grid units on `meter` ("M1","M2" or "UN") between times a and b (ms)
+function solisFor(meter,a,b,val){
+  const seg=segments(),fa=fetchedAt().getTime();let tot=0;
+  for(const d of solisDays()){
+    const ds=pd(d.date).getTime(),de=Math.min(ds+DAY,Math.max(fa,ds+1));
+    const lo=Math.max(ds,a),hi=Math.min(de,b);if(hi<=lo)continue;
+    let ov=0;
+    if(meter==="UN"){const first=seg.length?seg[0].a:Infinity;ov=Math.max(0,Math.min(hi,first)-lo)}
+    else for(const s of seg)ov+=(s.w[meter]||0)*Math.max(0,Math.min(hi,s.b)-Math.max(lo,s.a));
+    tot+=(val?val(d):d.grid_import_kwh)*ov/(de-ds);
+  }
+  return tot;
+}
+function connected(){const seg=segments();if(!seg.length)return null;const w=seg[seg.length-1].w;return w.M1>=w.M2?"M1":"M2"}
+function avg7(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).slice(-7);return d.length?d.reduce((s,x)=>s+x.grid_import_kwh,0)/d.length:null}
+function meterState(meter,now,C){
+  const M=S.meters[meter],cs=C.s.getTime(),nt=now.getTime();
+  const rd=S.readings.filter(r=>r.m===meter).map(r=>({...r,T:pd(r.t).getTime()})).sort((a,b)=>a.T-b.T);
+  const billStart=rd.filter(r=>r.src==="bill"&&Math.abs(r.T-cs)<=2*DAY).pop();
+  const start=billStart||rd.filter(r=>r.T<=cs+DAY/2).pop();
+  const latest=rd.filter(r=>r.T>cs+DAY/2&&r.T<=nt&&r!==start).pop();
+  let direct=+M.direct,directSrc="default",units,basis=[];
+  const haveSolis=solisDays().length>0;
+  if(start&&latest){
+    const base=latest.r-start.r,dd=(latest.T-start.T)/DAY,sb=solisFor(meter,start.T,latest.T);
+    if(dd>=2&&haveSolis){direct=Math.max(0,(base-sb)/dd);directSrc="measured"}
+    units=base+solisFor(meter,latest.T,nt)+direct*(nt-latest.T)/DAY;
+    basis.push(`meter ${start.r}→${latest.r} (${f1(base)} u to ${latest.t.replace("T"," ")})`,`+ Solis since then`);
+  }else if(haveSolis){
+    units=solisFor(meter,cs,nt)+direct*(nt-cs)/DAY;basis.push("Solis grid import on this meter + direct loads");
+  }else{
+    const h=S.history[S.history.length-1],r=(h&&h[meter]?h[meter].u:0)/30;direct=0;
+    units=r*(nt-cs)/DAY;basis.push("no Solis data or readings: last bill's daily average");
+  }
+  const left=(C.e-now)/DAY, a7=avg7(), conn=connected()===meter;
+  let rate=direct+(conn&&a7!=null?a7:0);
+  if(!haveSolis&&!latest){const h=S.history[S.history.length-1];rate=(h&&h[meter]?h[meter].u:0)/30}
+  const remain=rate*left,fc=units+remain;
+  basis.push(`forecast: ${conn&&a7!=null?`7-day grid avg ${f1(a7)}/day (switch on this meter) + `:""}direct loads ${f1(direct)}/day (${directSrc}) × ${f1(left)} days left`);
+  return{units,fc,lo:units+remain*.8,hi:units+remain*1.2,rate,direct,directSrc,conn,basis,left};
+}
+
+
+function breakdown(b,lohi){
+  const r=(l,v,x="")=>`<tr><td>${l}${x}</td><td class="n">${rs(v)}</td></tr>`;
+  return `<table>
+  ${r(`Energy <span class="sub">${esc(b.E.slab)}</span>`,b.E.e)}
+  ${r(`Fixed charge <span class="sub">${b.E.fixRate} × ${S.meters[b.meter].kw} kW</span>`,b.fixed)}
+  ${r(`Adjustment <span class="sub">(calibrated)</span>`,b.adj)}
+  ${r(`FPA <span class="sub">${b.fca.ffca?"Fixed FFCA "+b.fca.rate+" × this month's "+f1(b.ru)+" u":mName(b.ref)+" FCA "+b.fca.rate+" × "+b.ru+" u"}</span>`,b.fpa,b.fca.est?' <span class="est">EST.</span>':"")}
+  ${r(`Taxes <span class="sub">${S.meters[b.meter].tax}%</span>`,b.taxes)}
+  <tr class="tot"><td>Total ${lohi?`<span class="sub">range ${rs(lohi[0])} – ${rs(lohi[1])}</span>`:""}</td><td class="n">${rs(b.total)}</td></tr></table>`;
+}
+function marginal(meter,u,B){return bill(meter,u+1,B).total-bill(meter,u,B).total}
+function protStreak(meter){let n=0;for(let i=S.history.length-1;i>=0;i--){const h=S.history[i][meter];if(h&&h.u<=200)n++;else break}return n}
+
+function cmpTable(b,i){
+  const mb=bill(b.meter,b.units,b.m),inc=b.fpa===null||b.fpa===undefined||b.fpa==="";
+  const rows=inc?[["Net charges (incl. FPA)",mb.base+mb.fpa,b.base],["Taxes",mb.taxes,b.taxes],["Payable",mb.total,b.total]]
+               :[["Net charges",mb.base,b.base],["FPA (incl. its tax)",mb.fpa*(1+S.meters[b.meter].tax/100),b.fpa],["Taxes on net charges",mb.base*S.meters[b.meter].tax/100,b.taxes],["Payable",mb.total,b.total]];
+  return `<h3>${S.meters[b.meter].name} · ${mName(b.m)} · ${b.units} units <button class="del" onclick="delItem('bills',${i})">✕</button></h3><table><tr><th></th><th class="n">Model</th><th class="n">Actual</th><th class="n">Gap</th></tr>
+  ${rows.map(r=>{const g=r[1]-r[2];return`<tr><td>${r[0]}</td><td class="n">${rs(r[1])}</td><td class="n">${rs(r[2])}</td><td class="n ${Math.abs(g)>=5?(g>0?"pos":"neg"):""}">${g>=0?"+":""}${Math.round(g)}</td></tr>`}).join("")}</table>`;
+}
+
+
+
+const TT_=o=>o[VIEW]||o.bill;
+function tabbar(upd){const T=[["bill","🧾","Bill"],["today","☀️","Today"],["history","📊","History"],["ahead","🔮","Ahead"],["more","⋯","More"]];
+  return `<nav class="tabbar">${T.map(([k,ic,l])=>`<button class="${VIEW===k?"on":""}" onclick="go('${k}')"><span class="ti">${ic}</span><span>${l}</span></button>`).join("")}</nav>`}
+function go(v){if(VIEW===v){window.scrollTo({top:0,behavior:"smooth"});return}VIEW=v;try{localStorage.setItem("ranaTab",v)}catch(e){}render();window.scrollTo(0,0)}
+
+/* ---------- charts (Chart.js) ---------- */
+const CH={};
+function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function mk(id,cfg){if(CH[id]){CH[id].destroy();delete CH[id]}const el=document.getElementById(id);if(el)CH[id]=new Chart(el,cfg)}
+function rgba(hex,a){const h=hex.replace("#","");const n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+function chartBase(){
+  Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';Chart.defaults.font.size=11;
+  Chart.defaults.color=cssv("--mute");Chart.defaults.borderColor=cssv("--sep");
+  return{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{legend:{position:"bottom",labels:{usePointStyle:true,pointStyle:"circle",boxWidth:7,boxHeight:7,padding:14}},
+      tooltip:{backgroundColor:"rgba(28,28,30,.92)",titleFont:{weight:"600"},padding:10,cornerRadius:10,boxPadding:4,usePointStyle:true}},
+    scales:{x:{grid:{display:false},border:{display:false},ticks:{maxRotation:0,autoSkipPadding:12}},y:{beginAtZero:true,border:{display:false},grid:{color:cssv("--sep")},ticks:{maxTicksLimit:5}}}}}
+function drawCharts(st,C){
+  if(!window.Chart){fallbackCharts();return}
+  try{
+    if(VIEW==="bill")cycleChart(st,C);
+    if(VIEW==="today")todayChart();
+    if(VIEW==="history"){dailyChart3();billsChart3();monthsChart()}
+    if(VIEW==="ahead")aheadChart();
+  }catch(e){console.error(e);fallbackCharts()}
+}
+function fallbackCharts(){
+  const put=(id,html)=>{const el=document.getElementById(id);if(el)el.parentElement.innerHTML=html};
+  const T=todayData();if(T)put("cToday",dayCurve(T));put("cDaily",dailyChart2());put("cBills",billsChart());
+}
+function cycleChart(st,C){
+  const now=new Date(),labels=[],days=Math.round((C.e-C.s)/DAY),c1=cssv("--m1"),c2=cssv("--m2"),red=cssv("--red"),amb=cssv("--amber");
+  const a1=[],a2=[],f1=[],f2=[];const todayIdx=Math.floor((now-C.s)/DAY);
+  for(let i=0;i<days;i++){const d=new Date(C.s.getTime()+i*DAY);labels.push(d.getDate()+" "+MN[d.getMonth()]);
+    if(i<todayIdx){const t=new Date(C.s.getTime()+(i+1)*DAY);a1.push(+meterState("M1",t,C).units.toFixed(1));a2.push(+meterState("M2",t,C).units.toFixed(1))}
+    else if(i===todayIdx){a1.push(+st.M1.units.toFixed(1));a2.push(+st.M2.units.toFixed(1))}else{a1.push(null);a2.push(null)}
+    if(i<todayIdx){f1.push(null);f2.push(null)}else{const k=(i-todayIdx)/Math.max(1,days-1-todayIdx);f1.push(+(st.M1.units+(st.M1.fc-st.M1.units)*k).toFixed(1));f2.push(+(st.M2.units+(st.M2.fc-st.M2.units)*k).toFixed(1))}}
+  const top=Math.max(st.M1.hi,st.M2.hi,40),lines={};
+  if(top>60)lines.l100={type:"line",yMin:100,yMax:100,borderColor:amb,borderWidth:1.5,borderDash:[5,4],label:{display:true,content:"100",position:"start",backgroundColor:"transparent",color:amb,font:{weight:"700"},yAdjust:-9}};
+  if(top>150)lines.l200={type:"line",yMin:200,yMax:200,borderColor:red,borderWidth:1.5,borderDash:[5,4],label:{display:true,content:"200",position:"start",backgroundColor:"transparent",color:red,font:{weight:"700"},yAdjust:-9}};
+  const o=chartBase();o.scales.y.suggestedMax=Math.ceil(Math.max(top*1.1,top>60?110:0)/10)*10;o.scales.y.title={display:true,text:"units"};
+  o.plugins.annotation={annotations:lines};
+  o.plugins.legend.labels.filter=it=>!/forecast/.test(it.text);
+  o.plugins.tooltip.callbacks={label:c=>c.raw==null?null:`${c.dataset.label}: ${c.raw}`};
+  const ds=(l,d,c,dash,fill)=>({label:l,data:d,borderColor:c,backgroundColor:fill?rgba(c,.12):c,fill:fill?"origin":false,borderWidth:dash?2:2.5,borderDash:dash?[5,5]:[],pointRadius:0,pointHoverRadius:4,tension:.3,spanGaps:false});
+  mk("cCycle",{type:"line",data:{labels,datasets:[ds(S.meters.M1.name,a1,c1,false,true),ds(S.meters.M2.name,a2,c2,false,true),ds(S.meters.M1.name+" forecast",f1,c1,true),ds(S.meters.M2.name+" forecast",f2,c2,true)]},options:o});
+}
+function todayChart(){
+  const T=todayData();if(!T)return;const B={},mins=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+  for(const q of T.points){const k=Math.floor(mins(q.t)/15)*15;(B[k]=B[k]||[]).push(q)}
+  const labels=[],pv=[],imp=[],load=[];
+  for(let k=0;k<1440;k+=15){labels.push(pad(Math.floor(k/60))+":"+pad(k%60));const a=B[k];
+    const av=f=>a?Math.round(a.reduce((s,x)=>s+x[f],0)/a.length):null;pv.push(av("pv"));imp.push(av("imp"));load.push(av("load"))}
+  const conn=connected(),gc=cssv(conn==="M2"?"--m2":"--m1"),sun=cssv("--sun"),ink=cssv("--ink");
+  const o=chartBase();o.scales.y.title={display:true,text:"watts"};o.scales.x.ticks.callback=function(v,i){return i%24===0?this.getLabelForValue(v):""};o.scales.x.ticks.autoSkip=false;
+  o.plugins.tooltip.callbacks={label:c=>c.raw==null?null:`${c.dataset.label}: ${kW(c.raw)}`};
+  const nowK=Math.floor((new Date().getHours()*60+new Date().getMinutes())/15);
+  o.plugins.annotation={annotations:{now:{type:"line",xMin:nowK,xMax:nowK,borderColor:rgba(cssv("--red"),.6),borderWidth:1,label:{display:true,content:"now",position:"start",backgroundColor:"transparent",color:cssv("--red"),font:{size:10}}}}};
+  mk("cToday",{type:"line",data:{labels,datasets:[
+    {label:"Solar",data:pv,borderColor:sun,backgroundColor:rgba(sun,.25),fill:"origin",borderWidth:2,pointRadius:0,tension:.35},
+    {label:"From LESCO",data:imp,borderColor:gc,backgroundColor:rgba(gc,.22),fill:"origin",borderWidth:2,pointRadius:0,tension:.35},
+    {label:"Home",data:load,borderColor:ink,borderWidth:1.5,pointRadius:0,tension:.35,fill:false}]},options:o});
+}
+function dailyChart3(){
+  const d=solisDays().slice(-14);if(!d.length)return;const sun=cssv("--sun"),c1=cssv("--m1"),c2=cssv("--m2"),un=cssv("--un");
+  const labels=d.map(x=>+x.date.slice(8)+" "+MN[+x.date.slice(5,7)-1]),g=m=>d.map(x=>{const a=pd(x.date).getTime();return +solisFor(m,a,a+DAY).toFixed(2)});
+  const o=chartBase();o.scales.x.stacked=true;o.scales.y.stacked=true;o.scales.y.title={display:true,text:"units"};
+  o.scales.x.ticks.callback=function(v){return this.getLabelForValue(v).split(" ")[0]};
+  o.plugins.tooltip.callbacks={label:c=>c.raw?`${c.dataset.label}: ${f1(c.raw)} units`:null};
+  const bar=(l,data,c,stack)=>({label:l,data,backgroundColor:c,stack,borderRadius:4,borderSkipped:false,maxBarThickness:12,categoryPercentage:.7,barPercentage:.9});
+  const ds=[bar("Sun",d.map(x=>x.solar_kwh),sun,"s"),bar("LESCO · M1",g("M1"),c1,"g"),bar("LESCO · M2",g("M2"),c2,"g")];
+  const u=g("UN");if(u.some(v=>v>0))ds.push(bar("LESCO · ?",u,un,"g"));
+  const pos=d.map(x=>{const p=possible(x.date);return p==null?null:+p.toFixed(1)});
+  if(pos.some(v=>v!=null))ds.unshift({type:"line",label:"Possible",data:pos,borderColor:sun,borderDash:[4,4],borderWidth:2,pointRadius:0,tension:.3,fill:false,stack:"p"});
+  mk("cDaily",{type:"bar",data:{labels,datasets:ds},options:o});
+}
+function billsChart3(){
+  const hs=S.history.slice(-13),c1=cssv("--m1"),c2=cssv("--m2"),sun=cssv("--sun");
+  const labels=hs.map(x=>mName(x.m)),o=chartBase();o.scales.x.stacked=true;o.scales.y.stacked=true;
+  o.scales.x.ticks.callback=function(v){return this.getLabelForValue(v).split(" ")[0]};
+  o.scales.y.ticks.callback=v=>v>=1000?(v/1000)+"k":v;
+  o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${rs(c.raw)}`,footer:it=>"Total: "+rs(it.reduce((s,x)=>s+x.raw,0))};
+  const si=S.solarInstall?hs.findIndex(x=>x.m===mAdd(S.solarInstall,1)):-1;
+  if(si>=0)o.plugins.annotation={annotations:{solar:{type:"line",xMin:si-.5,xMax:si-.5,borderColor:sun,borderWidth:2,borderDash:[4,4],label:{display:true,content:"☀️ solar",position:"end",backgroundColor:"transparent",color:sun,font:{weight:"700"}}}}};
+  const bar=(l,data,c)=>({label:l,data,backgroundColor:c,borderRadius:4,borderSkipped:false,maxBarThickness:18});
+  mk("cBills",{type:"bar",data:{labels,datasets:[bar(S.meters.M1.name,hs.map(x=>x.M1?Math.max(0,x.M1.rs):0),c1),bar(S.meters.M2.name,hs.map(x=>x.M2?Math.max(0,x.M2.rs):0),c2)]},options:o});
+}
+/* ---------- solar savings ---------- */
+// sun units used in the house (exported units are not counted)
+const selfUse=d=>Math.max(0,(+d.solar_kwh||0)-(+d.grid_export_kwh||0));
+// sun units that fed the house while the switch was on `meter` (same split as LESCO units)
+function solarFor(meter,a,b){return solisFor(meter,a,b,selfUse)}
+function ffcaOn(B){const X=S.ffca||{};return X.rate!==null&&X.rate!==undefined&&X.rate!==""&&!!X.from&&B>=X.from&&(!X.to||B<=X.to)}
+function avgSolar7(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).slice(-7);return d.length?d.reduce((s,x)=>s+selfUse(x),0)/d.length:0}
+// what the sun saved on one meter's bill B: bill with the sun's units added back, minus the real bill,
+// plus the fuel charge (FPA) on those units that would have come 2 months later
+function savedOn(meter,u,s,B){
+  const M=S.meters[meter],w=bill(meter,u,B),wo=bill(meter,u+s,B),F=fcaFor(B);
+  const later=ffcaOn(mAdd(B,2))?0:s*F.rate*(1+M.tax/100);
+  return{u,s,with:w.total,without:wo.total,later,laterEst:F.est,saved:wo.total-w.total+later,lost200:M.status==="protected"&&u<=200&&u+s>200};
+}
+function solarSavings(){
+  const now=new Date(),cur=cycleOf(now),sun=solisDays().filter(d=>selfUse(d)>0);if(!sun.length)return[];
+  const out=[];let C=cycleOf(pd(sun[0].date)),guard=0;
+  while(C.s<=now&&guard++<60){
+    const live=C.B===cur.B,a=C.s.getTime(),b=live?now.getTime():C.e.getTime();
+    const row={B:C.B,live,m:{},sun:0,soFar:0,with:0,without:0,saved:0,est:false,lost200:[]};
+    for(const m of["M1","M2"]){
+      let u,s=solarFor(m,a,b);row.soFar+=s;
+      if(live){const st=meterState(m,now,C);u=st.fc;if(connected()===m)s+=avgSolar7()*st.left;row.est=true}
+      else{u=histUnits(m,C.B);if(u==null){u=meterState(m,new Date(C.e.getTime()-1),C).units;row.est=true}}
+      const r=savedOn(m,u,s,C.B);if(r.laterEst&&r.later>0)row.est=true;
+      row.m[m]=r;row.sun+=s;row.with+=r.with;row.without+=r.without;row.saved+=r.saved;if(r.lost200)row.lost200.push(m);
+    }
+    row.savedSoFar=live?row.saved*(row.sun>0?row.soFar/row.sun:0):row.saved;
+    out.push(row);C=cycleOf(new Date(C.e.getTime()+DAY/2));
+  }
+  return out;
+}
+function savingsSection(){
+  let h=`<div class="sec" style="margin-top:8px">Solar savings</div>`;
+  const R=solarSavings();
+  if(!R.length)return h+`<div class="card small" style="text-align:center">No solar data yet · tap Refresh</div>`;
+  const cur=R.find(r=>r.live),total=R.reduce((s,r)=>s+r.savedSoFar,0);
+  if(cur)h+=`<div class="card hero"><div style="font-size:52px;line-height:1">💰</div><div><div class="amt" style="color:var(--green)">${rs(cur.saved)}</div>
+    <div class="lbl">${MN[+cur.B.slice(5)-1]} saving · est.<br>${rs(cur.savedSoFar)} so far</div></div></div>`;
+  const lost=R.filter(r=>r.lost200.length);
+  if(lost.length){const r=lost[lost.length-1];h+=`<div class="banner amber">🛡 Solar keeps ${r.lost200.map(m=>S.meters[m].name).join(" & ")} under 200</div>`}
+  h+=`<div class="card" style="margin-top:12px"><table><tr><th>Bill</th><th class="n">☀️ units</th><th class="n">No solar</th><th class="n">Saved</th></tr>`;
+  for(const r of[...R].reverse())h+=`<tr style="cursor:pointer" onclick="openSaving('${r.B}')"><td>${mName(r.B)}${r.est?' <span class="est">EST.</span>':""}</td><td class="n">${Math.round(r.sun)}</td><td class="n">${rs(r.without)}</td><td class="n" style="color:#248a3d;font-weight:600">${rs(r.saved)}</td></tr>`;
+  h+=`<tr class="tot"><td>Since solar</td><td></td><td></td><td class="n" style="color:#248a3d">${rs(total)}</td></tr></table></div>`;
+  try{const py=predYearC();if(py.pay&&py.cost)h+=`<div class="card hero" style="margin-top:12px"><div style="font-size:44px;line-height:1">⏳</div><div><div class="amt">${py.pay[1]>=40?"40+":f1(py.pay[1])} yrs</div><div class="lbl">to pay back ${rs(py.cost)} · ${rs(total)} saved so far<br>solar saves ~${rs(py.year.sv[1])} a year</div></div></div>`}catch(e){console.error(e)}
+  return h;
+}
+function openSaving(B){const r=solarSavings().find(x=>x.B===B);if(!r)return;
+  const row=(l,v,c="")=>`<tr><td>${l}</td><td class="n"${c}>${v}</td></tr>`;
+  let h=`<h2>Solar savings · ${mName(B)} bill</h2><p>${r.live?"Estimate":"Billed"} · ${f1(r.sun)} ☀️ units</p>`;
+  for(const m of["M1","M2"]){const x=r.m[m];if(!x)continue;
+    h+=`<div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px;font-size:17px">${S.meters[m].name}</h3><table>
+    ${row("Units",`${Math.round(x.u)} + ${Math.round(x.s)} ☀️`)}
+    ${row("Bill without solar",rs(x.without))}${row("Bill with solar",rs(x.with))}
+    ${x.later>0.5?row("Fuel charge later",rs(x.later)):""}
+    <tr class="tot"><td>Saved</td><td class="n" style="color:#248a3d">${rs(x.saved)}</td></tr></table>
+    ${x.lost200?`<div class="small" style="margin-top:6px">🛡 Kept under 200</div>`:""}</div>`}
+  sheet(h+`<button class="btn gray" onclick="closeSheet()">Done</button>`)}
+/* ---------- extra analytics (weather, strings, alarms, Wi-Fi stick, totals) ---------- */
+const kwp=()=>+((S.solar||{}).kwp)||0, PR=()=>+((S.solar||{}).pr)||0.8;
+function wx(date){return((EX&&EX.weather)||[]).find(w=>w.date===date)}
+// units the panels could have made that day (sunlight on the ground × size × losses)
+function possible(date){const w=wx(date);if(!w||!kwp())return null;return w.eff!=null?w.eff*kwp()*prSys().v:w.sun_kwh_m2*kwp()*PR()}
+function wxIcon(w){if(!w)return"";const c=w.cloud;return c==null?"☀️":c<25?"☀️":c<60?"⛅️":"☁️"}
+function sunUse(n){const t=ymd(new Date());let made=0,pos=0,k=0;
+  for(const d of solisDays().filter(x=>x.date<t).slice(-n)){const p=possible(d.date);if(p==null)continue;made+=selfUse(d);pos+=p;k++}
+  return k?{made,pos,k,pct:pos>0?made/pos:0}:null}
+function activeAlarms(){const now=Date.now();
+  return((EX&&EX.alarms)||[]).filter(a=>{const st=a.state==null?null:String(a.state),b=+a.alarmBeginTime||0;
+    return(st==="0"||(st==null&&!a.alarmEndTime))&&(!b||now-b<7*DAY)})}
+function stick(){const c=EX&&EX.collector;if(!c)return null;const on=String(c.state)==="1",ts=+c.dataTimestamp||null;return{on,ts,rssi:c.rssi??c.rssiLevel}}
+function strings(){
+  const L=(TD&&TD.live)||{},P=(EX&&EX.strings)||[];
+  const u1=Math.max(0,...P.map(p=>p.u1),+L.uPv1||0),u2=Math.max(0,...P.map(p=>p.u2),+L.uPv2||0),w1=+L.pow1||0,w2=+L.pow2||0;
+  let note,bad=false;const hi=Math.max(u1,u2);
+  if(hi<50)note="No panel voltage yet";
+  else if(Math.min(u1,u2)<hi*0.25)note=`All panels on ${u1<u2?"PV2":"PV1"} · ${u1<u2?"PV1":"PV2"} unused`;
+  else if(w1+w2>200){const r=Math.min(w1,w2)/Math.max(w1,w2);bad=r<0.7;note=bad?`${w1<w2?"PV1":"PV2"} making ${Math.round((1-r)*100)}% less · check panels`:"Both strings even ✓"}
+  else note="Both strings connected";
+  return{L,u1,u2,note,bad}}
+function alarmBanner(){const A=activeAlarms(),c=stick();let h="";
+  if(A.length)h+=`<div class="banner red" style="cursor:pointer" onclick="openAlarms()">⚠️ Inverter: ${esc(A[0].alarmMsg||("alarm "+(A[0].alarmCode||"")))}${A.length>1?` +${A.length-1}`:""}</div>`;
+  if(c&&!c.on)h+=`<div class="banner amber">📶 Wi-Fi stick offline · solar data not updating</div>`;
+  return h}
+function potentialCard(){
+  if(!kwp()||!(EX&&EX.weather))return"";
+  const now=new Date(),yd=ymd(new Date(now-DAY)),tm=ymd(new Date(now.getTime()+DAY)),Y=solisDays().find(d=>d.date===yd),pY=possible(yd),pT=possible(tm),w=wx(tm);
+  const T=todayData(),L=(T&&T.live)||{},solarT=L.eToday!=null?+L.eToday:0,full=solarT/kwp();
+  const conn=connected()||"M1",C=cycleOf(now),rate=marginal(conn,meterState(conn,now,C).fc,C.B);
+  let h=`<div class="sec">Sun potential</div><div class="three">`;
+  if(Y&&pY){const used=selfUse(Y),un=Math.max(0,pY-used);
+    h+=`<div class="tile"><div class="ic">📈</div><div class="v">${Math.round(Math.min(1,used/pY)*100)}%</div><div class="k">used yesterday</div></div>
+    <div class="tile"><div class="ic">🌥</div><div class="v">${f1(un)}</div><div class="k">units unused</div></div>`}
+  h+=`<div class="tile"><div class="ic">⏱</div><div class="v">${f1(full)}</div><div class="k">full hours today</div></div></div>`;
+  if(Y&&pY){const un=Math.max(0,pY-selfUse(Y));if(un>1)h+=`<div class="small" style="margin:8px 4px 0">≈ ${rs(un*rate)} of sun unused yesterday · run loads 11–3</div>`}
+  if(pT)h+=`<div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>${wxIcon(w)} Tomorrow</span><b>~${Math.round(pT)} units possible</b></div>`;
+  return h}
+function stringCard(){
+  const T=todayData();if(!T&&!(EX&&EX.strings))return"";const s=strings(),L=s.L;
+  const cell=(n,u,i,p)=>`<div class="tile"><div class="k">${n}</div><div class="v">${Math.round(+p||0)} W</div><div class="k">${f1(+u||0)} V · ${f1(+i||0)} A</div></div>`;
+  return`<div class="sec">Panel strings</div><div class="two">${cell("PV1",L.uPv1,L.iPv1,L.pow1)}${cell("PV2",L.uPv2,L.iPv2,L.pow2)}</div>
+   <div class="small" style="margin:8px 4px 0;${s.bad?"color:var(--red);font-weight:600":""}">${esc(s.note)}</div>`}
+function yearCard(){
+  const M=(EX&&EX.months)||[],LT=EX&&EX.lifetime;if(!M.length&&!LT)return"";
+  let h=`<div class="sec">By month</div><div class="card">`;
+  if(M.length)h+=`<div class="chart" style="height:200px"><canvas id="cMonths"></canvas></div>`;
+  if(LT)h+=`<div class="small" style="margin-top:8px;text-align:center">Since install: <b style="color:var(--ink)">${Math.round(LT.solar_kwh)}</b> ☀️ · <b style="color:var(--ink)">${Math.round(LT.grid_import_kwh)}</b> LESCO · <b style="color:var(--ink)">${Math.round(LT.load_kwh)}</b> home units</div>`;
+  return h+`</div>`}
+function monthsChart(){const M=((EX&&EX.months)||[]).filter(x=>x.solar_kwh>0||x.grid_import_kwh>0).slice(-12);if(!M.length)return;
+  const o=chartBase();o.scales.x.ticks.callback=function(v){return this.getLabelForValue(v).split(" ")[0]};o.scales.y.title={display:true,text:"units"};
+  o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${f1(c.raw)}`};
+  const bar=(l,d,c)=>({label:l,data:d,backgroundColor:c,borderRadius:4,borderSkipped:false,maxBarThickness:18});
+  mk("cMonths",{type:"bar",data:{labels:M.map(x=>mName(x.month)),datasets:[bar("Sun",M.map(x=>x.solar_kwh),cssv("--sun")),bar("LESCO",M.map(x=>x.grid_import_kwh),cssv("--m1"))]},options:o})}
+function openAlarms(){const A=((EX&&EX.alarms)||[]).slice().sort((a,b)=>(+b.alarmBeginTime||0)-(+a.alarmBeginTime||0)).slice(0,20),act=activeAlarms();
+  const d=t=>t?new Date(+t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  sheet(`<h2>Inverter alarms</h2><p>${act.length?act.length+" active":"None active"}</p><div class="card">${A.length?`<table>${A.map(a=>`<tr><td>${act.includes(a)?"🔴":"⚪️"} ${esc(a.alarmMsg||a.alarmCode)}<div class="sub">${d(a.alarmBeginTime)}${a.alarmEndTime?" – "+d(a.alarmEndTime):""}</div></td></tr>`).join("")}</table>`:`<div class="small" style="text-align:center">No alarms recorded</div>`}</div>
+  <button class="btn gray" onclick="closeSheet()">Done</button>`)}
+/* ---------- power cuts (from inverter alarms) ---------- */
+function alarmSpans(re){const now=Date.now();
+  return((EX&&EX.alarms)||[]).filter(a=>re.test(a.alarmMsg||"")&&+a.alarmBeginTime).map(a=>{const b=+a.alarmBeginTime,e=+a.alarmEndTime||now;return{b,e:Math.max(e,b+60e3),on:String(a.state)==="0"}}).sort((x,y)=>x.b-y.b)
+   .reduce((o,x)=>{const l=o[o.length-1];if(l&&x.b<=l.e){l.e=Math.max(l.e,x.e);l.on=l.on||x.on}else o.push({...x});return o},[])}
+const cuts=()=>alarmSpans(/no-?grid/i),overloads=()=>alarmSpans(/overload/i);
+const ampm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return`${h%12||12}:${String(m%60).padStart(2,"0")} ${h<12?"am":"pm"}`};
+const hm=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
+const dur=ms=>{const m=Math.round(ms/60e3);return m<60?m+"m":Math.floor(m/60)+"h "+(m%60?m%60+"m":"")};
+function cutStats(){const C=cuts(),now=Date.now(),w=C.filter(c=>c.b>now-7*DAY),m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);
+  const mo=C.filter(c=>c.e>m0.getTime()).reduce((s,c)=>s+c.e-Math.max(c.b,m0.getTime()),0);
+  const st=C.filter(c=>c.b>now-14*DAY&&c.e-c.b>10*60e3).map(c=>{const d=new Date(c.b);return d.getHours()*60+d.getMinutes()}).sort((a,b)=>a-b);
+  const med=st.length?st[Math.floor(st.length/2)]:null,usual=st.length>=3&&st.filter(x=>Math.abs(x-med)<=45).length>=st.length*0.6?med:null;
+  const ov=overloads().filter(o=>C.some(c=>o.b<=c.e+5*60e3&&o.e>=c.b-5*60e3));
+  return{C,w,mo,usual,ov}}
+function cutsCard(){if(!(EX&&EX.alarms))return"";const S2=cutStats();if(!S2.C.length)return`<div class="sec">Power cuts</div><div class="card small" style="text-align:center">No power cuts recorded ✓</div>`;
+  const now=new Date(),H0=6,H1=22,pct=t=>{const d=new Date(t);return Math.min(100,Math.max(0,((d.getHours()+d.getMinutes()/60)-H0)/(H1-H0)*100))};
+  const um=S2.usual!=null?ampm(S2.usual):"–";
+  let h=`<div class="sec">Power cuts</div><div class="three">
+   <div class="tile"><div class="ic">🔌</div><div class="v">${S2.w.length}</div><div class="k">cuts · 7 days</div></div>
+   <div class="tile"><div class="ic">⏳</div><div class="v">${f1(S2.mo/3600e3)} h</div><div class="k">off this month</div></div>
+   <div class="tile"><div class="ic">🕓</div><div class="v" style="font-size:20px">${um}</div><div class="k">usual start</div></div></div>
+   <div class="card" style="margin-top:12px"><div style="display:flex;gap:8px"><span style="width:50px;flex:none"></span><div class="small" style="position:relative;flex:1;height:18px">${[[6,"6a"],[12,"12"],[18,"6p"],[22,"10p"]].map(([hh,l])=>`<span style="position:absolute;left:${(hh-H0)/(H1-H0)*100}%;transform:translateX(${hh===H0?0:hh===H1?-100:-50}%)">${l}</span>`).join("")}</div></div>`;
+  const OV=overloads();
+  for(let i=13;i>=0;i--){const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i).getTime(),d1=d0+DAY;
+    const seg=(arr,col,top,ht)=>arr.filter(c=>c.e>d0&&c.b<d1).map(c=>{const a=pct(Math.max(c.b,d0)),b=pct(Math.min(c.e,d1-1));return`<div title="${hm(c.b)}–${hm(c.e)}" style="position:absolute;left:${a}%;width:${Math.max(1.2,b-a)}%;top:${top}px;height:${ht}px;border-radius:3px;background:${col}"></div>`}).join("");
+    const dd=new Date(d0);h+=`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span class="sub" style="width:50px;flex:none;white-space:nowrap">${dd.getDate()} ${MN[dd.getMonth()]}</span>
+     <div style="position:relative;flex:1;height:14px;background:var(--fill,rgba(127,127,127,.12));border-radius:3px">${seg(S2.C,"var(--red)",0,14)}${seg(OV,"#ff9f0a",10,4)}</div></div>`}
+  h+=`<div class="small" style="margin-top:6px"><span style="color:var(--red)">■</span> grid off · <span style="color:#ff9f0a">■</span> overload</div></div>`;
+  if(S2.ov.length)h+=`<div class="small" style="margin:8px 4px 0">⚡ ${S2.ov.length} overload${S2.ov.length>1?"s":""} during cuts · switch off big loads when power goes</div>`;
+  return h}
+/* ---------- bill checker: is LESCO charging you correctly? ---------- */
+function meterAt(meter,T){const R=S.readings.filter(r=>r.m===meter&&r.src!=="bill").map(r=>({T:pd(r.t).getTime(),r:+r.r})).sort((a,b)=>a.T-b.T);
+  let a=null,b=null;for(const x of R){if(x.T<=T)a=x;else{b=x;break}}
+  if(a&&b&&b.T-a.T<=12*DAY)return{v:a.r+(b.r-a.r)*(T-a.T)/(b.T-a.T),gap:Math.min(T-a.T,b.T-T)};
+  if(a&&T-a.T<=2*DAY)return{v:a.r,gap:T-a.T,old:true};if(b&&b.T-T<=2*DAY)return{v:b.r,gap:b.T-T,old:true};return null}
+function billWith(meter,u,B,status){const M=S.meters[meter],old=M.status;M.status=status;try{return bill(meter,u,B)}finally{M.status=old}}
+function billChecks(b){const out=[],M=S.meters[b.meter],tax=1+M.tax/100,mb=bill(b.meter,b.units,b.m),add=(ok,t,rs)=>out.push({ok,t,rs:rs||0});
+  // 1 units add up
+  if(b.prev!=null&&b.present!=null){const d=b.present-b.prev;add(Math.abs(d-b.units)<=1,Math.abs(d-b.units)<=1?`Units match the readings (${b.prev} → ${b.present})`:`Readings give ${d} units but billed ${b.units}`,Math.abs(d-b.units)>1?bill(b.meter,b.units,b.m).total-bill(b.meter,Math.max(0,d),b.m).total:0)}
+  // 2 LESCO's reading vs yours
+  if(b.present!=null){const C=cycleOf(new Date(+b.m.slice(0,4),+b.m.slice(5)-1,15)),T=b.rdate?pd(b.rdate).getTime()+12*3600e3:C.e.getTime()-12*3600e3,o=meterAt(b.meter,T);
+    if(o){const d=b.present-o.v,tol=Math.max(3,b.units*.03)+(o.old?4:0);
+      if(d>tol)add(false,`LESCO read ${Math.round(d)} units more than your meter showed${b.rdate?"":" around bill day"}`,bill(b.meter,b.units,b.m).total-bill(b.meter,Math.max(0,b.units-d),b.m).total);
+      else if(d<-tol)add(true,`LESCO read ${Math.round(-d)} units less than your meter. Next bill will catch up`);
+      else add(true,`LESCO's reading matches yours (±${Math.max(1,Math.round(Math.abs(d)))} units)`)}
+    else add(null,`Can't check LESCO's reading: no reading of yours near bill day`)}
+  // 3 protected status
+  if(b.total!=null){const p=billWith(b.meter,b.units,b.m,"protected").total,u=billWith(b.meter,b.units,b.m,"unprotected").total;
+    const last6=[1,2,3,4,5,6].map(k=>histUnits(b.meter,mAdd(b.m,-k))).filter(v=>v!=null),qual=last6.length>=6&&last6.every(v=>v<=200)&&b.units<=200;
+    const asU=Math.abs(b.total-u)<Math.abs(b.total-p);
+    if(qual&&asU)add(false,`Billed at unprotected rates, but the last 6 months were all ≤200 units`,b.total-p);
+    else if(qual)add(true,`Protected rate applied correctly`);
+    else if(M.status==="unprotected"&&last6.length>=6&&last6.every(v=>v<=200))add(null,`Last 6 months ≤200: this meter may qualify as protected. Ask LESCO`);}
+  // 4 fuel charge
+  if(b.fpa!=null&&b.fpa!==""){const exp=mb.fpa*tax,d=b.fpa-exp;add(Math.abs(d)<=30,Math.abs(d)<=30?`Fuel charge correct (${rs(b.fpa)})`:`Fuel charge ${d>0?"higher":"lower"} than NEPRA's rate gives: ${rs(b.fpa)} vs ${rs(exp)}`,d>30?d:0)}
+  // 5 billing period
+  if(b.rdate){const pb=S.bills.find(x=>x.meter===b.meter&&x.m===mAdd(b.m,-1)&&x.rdate);if(pb){const dd=Math.round((pd(b.rdate)-pd(pb.rdate))/DAY);
+    add(dd<=31,dd<=31?`Billing period ${dd} days`:`Billing period ${dd} days. Extra days add units and can push you into a higher slab`,dd>31?bill(b.meter,b.units,b.m).total-bill(b.meter,b.units*30/dd,b.m).total:0)}}
+  // 6 total
+  if(b.total!=null){const g=b.total-mb.total;add(Math.abs(g)<=50,Math.abs(g)<=50?`Total matches the tariff (±${rs(Math.abs(g))})`:`Total is ${rs(Math.abs(g))} ${g>0?"more":"less"} than the tariff gives`,g>50?g:0)}
+  return out}
+function checkHtml(b,compact){const C=billChecks(b),bad=C.filter(x=>x.ok===false),over=bad.reduce((s,x)=>s+Math.max(0,x.rs),0);
+  const head=bad.length?`<div class="pill bad" style="margin:8px 0">⚠️ ${bad.length} issue${bad.length>1?"s":""}${over>20?` · possible overcharge ${rs(over)}`:""}</div>`:`<div class="pill ok" style="margin:8px 0">✓ Bill looks correct</div>`;
+  const list=`<div style="margin-top:4px">${C.filter(x=>!compact||x.ok!==true).map(x=>`<div class="small" style="padding:3px 0">${x.ok===true?"✅":x.ok===false?"⚠️":"ℹ️"} ${esc(x.t)}${x.ok===false&&x.rs>20?` <b>(${rs(x.rs)})</b>`:""}</div>`).join("")}</div>`;
+  return head+list+(bad.length?`<div class="small" style="margin-top:6px">To dispute: LESCO helpline 118, or the bill's SDO office with this bill and your reading photos.</div>`:"")}
+function billCheckCard(){const now=new Date(),cur=cycleOf(now).B,recent=S.bills.filter(b=>b.m>=mAdd(cur,-1));if(!recent.length)return"";
+  return`<div class="sec">Bill check</div>`+recent.map(b=>`<div class="card" style="margin-bottom:10px"><b>${S.meters[b.meter].name} · ${mName(b.m)} · ${rs(b.total)}</b>${checkHtml(b,true)}</div>`).join("")}
+/* ---------- breaker reminder + WhatsApp alerts ---------- */
+const hmMin=s=>{const[a,b]=String(s||"0:0").split(":");return(+a)*60+(+b)};
+function switchDue(){const c=WA||{solar_time:"08:30",wapda_time:"15:30"},now=new Date(),d=ymd(now),m=now.getHours()*60+now.getMinutes();
+  const w=wx(d),cl=w&&w.cloud>=70,sa=hmMin(c.solar_time)+(cl?30:0),wa=hmMin(c.wapda_time)-(cl?30:0);
+  let k=null;if(m>=sa&&m<sa+90)k="solar";else if(m>=wa&&m<wa+90)k="wapda";if(!k)return null;
+  try{if(localStorage.getItem("ranaSwitch")===d+k)return null}catch(e){}return{k,d,cl}}
+function readingBanner(){const ts=S.readings.filter(r=>r.src==="manual").map(r=>pd(r.t).getTime());if(!ts.length)return"";const h=(Date.now()-Math.max(...ts))/3600e3;
+  return h>=44?`<div class="banner amber" style="cursor:pointer" onclick="openReading()">📟 No meter reading for ${Math.floor(h/24)} days · tap to add</div>`:""}
+function switchBanner(){const s=switchDue();if(!s)return"";
+  return`<div class="banner ${s.k==="solar"?"amber":"red"}" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>${s.k==="solar"?"☀️ Switch breaker to <b>Solar</b> now":"🔌 Switch breaker to <b>WAPDA</b> now"}${s.cl?" · cloudy":""}</span>
+   <button onclick="try{localStorage.setItem('ranaSwitch','${s.d+s.k}')}catch(e){};render()" style="border:0;border-radius:10px;padding:6px 12px;font:600 15px -apple-system,sans-serif;background:rgba(255,255,255,.85);color:#000">Done</button></div>`}
+async function waPost(body){const r=await fetch("api/whatsapp",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw new Error(j.error||"Failed");return j}
+function openWhatsApp(){
+  if(!online){sheet(`<h2>WhatsApp alerts</h2><p>Connect to the internet to set this up.</p><button class="btn gray" onclick="closeSheet()">Done</button>`);return}
+  const c=WA||{enabled:false,recipients:[],solar_time:"08:30",wapda_time:"15:30",alerts:{}},A=c.alerts||{},st=c.status||{};
+  const tg=(k,l)=>`<label style="display:flex;justify-content:space-between;padding:8px 0"><span>${l}</span><input type="checkbox" data-a="${k}" ${A[k]!==false?"checked":""}></label>`;
+  sheet(`<h2>Alerts</h2><p>Phone push (ntfy) and email are set up on the <a href="setup.php">setup page</a>. These times and switches apply to all alerts.</p>
+   <div class="card"><label style="display:flex;justify-content:space-between;align-items:center"><b>WhatsApp (CallMeBot) on</b><input type="checkbox" id="waOn" ${c.enabled?"checked":""}></label>
+    <div style="display:flex;gap:10px;margin-top:10px"><label class="sub">☀️ Solar at<br><input id="waS" type="time" value="${esc(c.solar_time)}"></label><label class="sub">🔌 WAPDA at<br><input id="waW" type="time" value="${esc(c.wapda_time)}"></label></div>
+    <div class="small" style="margin-top:4px">Cloudy day: 30 min later / earlier</div>
+    ${tg("switch","Breaker reminders")}${tg("cuts","Power cut / back")}${tg("overload","Inverter overload")}${tg("data","Solar data stopped")}${tg("reading","Reading reminder (7 pm, after 2 days)")}${tg("summary","Evening summary (8 pm)")}
+    <button class="btn" onclick="waSave()">Save</button></div>
+   <div class="sec">WhatsApp numbers (optional)</div><div class="card">${c.recipients.length?`<table>${c.recipients.map(r=>`<tr><td>${esc(r.name||"—")}<div class="sub">${esc(r.phone)}${r.has_key?" · key ✓":""}</div></td><td class="n" style="white-space:nowrap"><a onclick="waTest('${esc(r.phone)}')" style="color:var(--m1);cursor:pointer">Test</a> · <a onclick="waDel('${esc(r.phone)}')" style="color:var(--red);cursor:pointer">Remove</a></td></tr>`).join("")}</table>`:`<div class="small" style="text-align:center">No one yet</div>`}</div>
+   <div class="sec">Add a number</div><div class="card">
+    <ol class="small" style="margin:0 0 10px;padding-left:18px;line-height:1.6"><li>On that phone, open <a href="https://www.callmebot.com/blog/free-api-whatsapp-messages/" target="_blank">callmebot.com</a> and save the bot number shown there</li><li>Send it on WhatsApp: <b>I allow callmebot to send me messages</b></li><li>It replies with an <b>API key</b>. Enter it below</li></ol>
+    <input id="waN" placeholder="Name (e.g. Uncle)" style="width:100%;margin-bottom:8px"><input id="waP" placeholder="Phone e.g. 03001234567" inputmode="tel" style="width:100%;margin-bottom:8px"><input id="waK" placeholder="API key" style="width:100%">
+    <button class="btn" onclick="waAdd()">Add & send test</button></div>
+   ${st.last_error?`<div class="small" style="color:var(--red);margin:8px 4px">${esc(st.last_error)}</div>`:""}
+   ${st.last_sent?`<div class="small" style="margin:8px 4px">Last sent ${esc(st.last_sent.replace("T"," ").slice(0,16))}</div>`:""}
+   <button class="btn gray" onclick="closeSheet()">Done</button>`)}
+async function waSave(){try{const al={};document.querySelectorAll("#sheet [data-a]").forEach(x=>al[x.dataset.a]=x.checked);
+  WA=await waPost({enabled:$("#waOn").checked,solar_time:$("#waS").value,wapda_time:$("#waW").value,alerts:al});TOAST="Alerts saved";closeSheet();render()}catch(e){TOAST=e.message;render()}}
+async function waAdd(){const ph=$("#waP").value.trim();try{WA=await waPost({action:"add",name:$("#waN").value,phone:ph,apikey:$("#waK").value});
+  const n=WA.recipients[WA.recipients.length-1];const t=await waPost({action:"test",phone:n.phone});TOAST=t.sent?"Test sent ✓ check WhatsApp":"Saved, but test failed: "+(t.errors||[]).join(" ");openWhatsApp();render()}catch(e){TOAST=e.message;render()}}
+async function waTest(ph){try{const t=await waPost({action:"test",phone:ph});TOAST=t.sent?"Test sent ✓":"Test failed: "+(t.errors||[]).join(" ")}catch(e){TOAST=e.message}render()}
+async function waDel(ph){try{WA=await waPost({action:"remove",phone:ph});openWhatsApp()}catch(e){TOAST=e.message;render()}}
+/* ---------- advanced models are below predictions ---------- */
+/* ---------- advanced models: temperature, solar physics, hourly profile, tuned ranges, weighted cuts ---------- */
+let CLM=null;
+function climMap(){if(!CL||!CL.rows)return null;if(CLM&&CLM.n===CL.rows.length)return CLM.m;const m={};for(const r of CL.rows)m[r[0]]={tm:r[1],cdh:r[2],cs:r[3],eff:r[4]};CLM={n:CL.rows.length,m};return m}
+function cycleDates(B,yearShift=0){const C=cycleOf(new Date(+B.slice(0,4)+yearShift,+B.slice(5)-1,15)),out=[];for(let t=C.s.getTime();t<C.e.getTime();t+=DAY)out.push(ymd(new Date(t+3600e3)));return out}
+// system efficiency (wiring, inverter, dust): 0.86 unless real output proves it higher
+function prSys(){const w=(EX&&EX.weather)||[],R=[];for(const d of solisDays()){const x=w.find(v=>v.date===d.date);if(!x||!x.eff||!kwp())continue;const r=d.solar_kwh/(kwp()*x.eff);if(r>.7&&r<1.1)R.push(r)}
+  return R.length>=2?{v:Math.max(.75,Math.min(.95,qt(R,.9))),n:R.length}:{v:.86,n:0}}
+// temperature model: house units = a + b × degree-days above base (fitted on pre-solar bills)
+let DDC=null;
+function ddModel(){const M=climMap();if(!M)return null;const key=CL.rows.length+"|"+S.history.length;if(DDC&&DDC.key===key)return DDC.v;
+  const pts=[];for(const h of S.history){if(h.m>(S.solarInstall||"9999"))continue;const ds=cycleDates(h.m).map(d=>M[d]).filter(Boolean);if(ds.length<25)continue;
+    pts.push({m:h.m,u:(h.M1?h.M1.u:0)+(h.M2?h.M2.u:0),t:ds.map(x=>x.tm)})}
+  let best=null;
+  for(const base of[20,22,24,26,28]){const x=pts.map(p=>p.t.reduce((s,t)=>s+Math.max(0,t-base),0)),y=pts.map(p=>p.u),n=x.length;if(n<6)continue;
+    const mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxy=0,sxx=0,syy=0;for(let i=0;i<n;i++){sxy+=(x[i]-mx)*(y[i]-my);sxx+=(x[i]-mx)**2;syy+=(y[i]-my)**2}
+    if(!sxx)continue;const b=sxy/sxx,a=my-b*mx,res=y.map((v,i)=>v-(a+b*x[i])),r2=1-res.reduce((s,v)=>s+v*v,0)/syy;
+    if(b>0&&(!best||r2>best.r2))best={a,b,base,r2,res,n,pts:pts.map((p,i)=>({m:p.m,u:p.u,fit:a+b*x[i]}))}}
+  const v=best&&best.r2>=.5?best:null;DDC={key,v};return v}
+function ddOf(dates,base){const M=climMap();let dd=0,cdh=0,cs=0,eff=0,n=0;for(const d of dates){const x=M[d];if(!x)continue;dd+=Math.max(0,x.tm-base);cdh+=x.cdh;cs+=x.cs;eff+=x.eff;n++}return n<dates.length*.9?null:{dd,sun:cdh>0?cs/cdh:0,eff}}
+function climYears(){const M=climMap();if(!M)return[];const ys=[...new Set(CL.rows.map(r=>+r[0].slice(0,4)))].sort();return ys}
+// tuned ranges: widen or narrow so ~8 in 10 real results land inside (needs past checks)
+function tune(kind){let z=[];
+  if(kind==="bill")z=retroBills().map(x=>{const hw=(x.rsP[2]-x.rsP[0])/2;return hw>0?Math.abs(x.rsA-x.rsP[1])/hw:null}).filter(v=>v!=null);
+  if(kind==="sol")z=retroDaily().sol.map(x=>Math.abs(x.a-x.p)/Math.max(.3,(x.hi-x.lo)/2||.3));
+  const need=kind==="bill"?3:7;if(z.length<need)return{s:1,n:z.length,need};return{s:Math.max(.6,Math.min(2.5,qt(z,.8))),n:z.length,need}}
+const widen=(q,s)=>[q[1]-(q[1]-q[0])*s,q[1],q[1]+(q[2]-q[1])*s];
+// power cuts: recent days count more (half-life 5 days)
+function cutModel(){const now=new Date(),C=cuts().filter(c=>c.e-c.b>=10*60e3),inst=pd((S.solar||{}).installed||"2026-11-22").getTime();
+  let sw=0,so=0,st=[];const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let k7=0,k14=0,n7=0,n14=0;
+  for(let a=1;a<=21;a++){const d0=day0-a*DAY;if(d0<inst)break;const w=Math.pow(.5,(a-1)/5),cs=C.filter(c=>c.b>=d0&&c.b<d0+DAY),o=cs.length?1:0;
+    sw+=w;so+=w*o;for(const c of cs){const t=new Date(c.b);st.push({m:t.getHours()*60+t.getMinutes(),w,d:c.e-c.b})}
+    if(a<=7){k7+=o;n7++}else if(a<=14){k14+=o;n14++}}
+  const wq=(arr,q)=>{if(!arr.length)return null;const s=[...arr].sort((x,y)=>x.m-y.m),T=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=q*T)return x.m}return s[s.length-1].m};
+  const wd=(arr)=>{if(!arr.length)return null;const s=[...arr].sort((x,y)=>x.d-y.d),T=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=T/2)return x.d}return s[s.length-1].d};
+  return{p:(so+1)/(sw+2),win:st.length>=2?[wq(st,.25),wq(st,.75)]:null,dur:wd(st),last7:[k7,n7],prev7:[k14,n14]}}
+// hourly profile from 5-minute data
+function hourlyProfile(n=14){if(!HRLY)return null;const ds=Object.keys(HRLY).sort().slice(-n);if(ds.length<3)return null;
+  const avg=k=>Array.from({length:24},(_,h)=>{const v=ds.map(d=>HRLY[d][k][h]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
+  const w=(EX&&EX.weather)||[],pr=prSys().v,pos=Array.from({length:24},(_,h)=>{const v=ds.map(d=>{const x=w.find(y=>y.date===d);return x&&x.h?x.h[h]*kwp()*pr:null}).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
+  const load=avg("load"),pv=avg("pv"),spare=pos.reduce((s,p,h)=>s+Math.max(0,p-Math.max(load[h],pv[h])),0)/1000;
+  let peak=null;for(let h=0;h<24;h++){const g=pos[h]-Math.max(load[h],pv[h]);if(g>0&&(!peak||g>peak.g))peak={h,g}}
+  return{days:ds.length,load,pv,pos,spare,peak}}
+
+/* ---------- predictions (Monte Carlo on every input we have) + look-back ---------- */
+// typical Lahore sunshine on flat ground, kWh/m²/day, by month (climate average)
+const GHI=[3.2,4.1,5.2,6.2,6.8,6.6,5.9,5.6,5.4,4.8,3.7,3.0];
+function rng(seed){let s=(seed>>>0)||7;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())}
+const qt=(a,q)=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.max(0,Math.round(q*(s.length-1))))]};
+const med=a=>qt(a,.5);
+function intervalRates(meter,days=45){const now=Date.now();
+  const rd=S.readings.filter(r=>r.m===meter).map(r=>({T:pd(r.t).getTime(),r:+r.r})).filter(r=>r.T>now-days*DAY).sort((a,b)=>a.T-b.T);
+  const out=[];for(let i=1;i<rd.length;i++){const dd=(rd[i].T-rd[i-1].T)/DAY;if(dd<0.4)continue;const v=(rd[i].r-rd[i-1].r)/dd;if(v<0||v>80)continue;for(let k=0;k<Math.max(1,Math.round(dd));k++)out.push(v)}
+  return out}
+function measuredDayShare(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).slice(-14);if(d.length<5)return null;
+  const su=d.reduce((s,x)=>s+selfUse(x),0)/d.length,m1=intervalRates(connected()||"M1",21);if(!m1.length)return null;
+  const g=med(m1);return su/(su+g)}
+function lastYear(B){return S.history.find(x=>x.m===mAdd(B,-12))}
+function trendAuto(){const D=ddModel();if(D){const last=D.pts.slice(-3).map(p=>p.u/Math.max(30,p.fit));const r=med(last);return{f:1+(r-1)*.5,n:last.length,raw:r,dd:true}}
+  const pairs=[];for(const h of S.history){const p=S.history.find(x=>x.m===mAdd(h.m,-12));if(!p||h.m>(S.solarInstall||"9999"))continue;
+  const a=(h.M1?h.M1.u:0)+(h.M2?h.M2.u:0),b=(p.M1?p.M1.u:0)+(p.M2?p.M2.u:0);if(b>20)pairs.push(a/b)}
+  if(!pairs.length)return{f:1,n:0};const r=med(pairs);return{f:1+(r-1)*0.5,n:pairs.length,raw:r}}   // shrink halfway to "no change"
+function PA(){const P=S.pred||{},ds=measuredDayShare(),tr=trendAuto(),m1max=Math.max(150,...S.history.map(h=>h.M1?h.M1.u:0));
+  return{growth:P.growth!=null&&P.growth!==""?1+P.growth/100:tr.f,growthAuto:P.growth==null||P.growth==="",tr,
+    day:P.day!=null&&P.day!==""?P.day/100:(ds!=null?Math.max(.15,Math.min(.8,ds)):.3),dayAuto:P.day==null||P.day==="",ds,
+    cap:+P.cap||Math.min(198,m1max),buy:+P.buy||0,perf:(P.perf!=null&&P.perf!==""?+P.perf:100)/100}}
+// learned correction from past bills (actual ÷ predicted), 1 if none yet
+function calib(){const R=retroBills().filter(x=>x.uP>0&&x.uA!=null);if(!R.length)return{f:1,n:0};const f=Math.max(.85,Math.min(1.2,med(R.map(x=>x.uA/x.uP))));return{f,n:R.length}}
+// bill for a future month; FPA from 2 months earlier when NEPRA has no number yet
+function billF(meter,u,B,refU){const b=bill(meter,u,B);if(b.fca.ffca||histUnits(meter,mAdd(B,-2))!=null)return b.total;
+  return b.total-b.fpa*(1+S.meters[meter].tax/100)+(+S.fcaEst||0)*(refU||0)*(1+S.meters[meter].tax/100)}
+
+function predMonth(){const now=new Date(),C=cycleOf(now),r=rng(+C.B.replace("-","")*31+now.getDate()),cal=calib().f,out={B:C.B,m:{},cal};const T=[];
+  for(const m of["M1","M2"]){const st=meterState(m,now,C),rates=intervalRates(m),U=[],R=[];
+    for(let i=0;i<800;i++){let rr;
+      if(rates.length>=3){const k=Math.max(1,Math.round(st.left/3));let s=0;for(let j=0;j<k;j++)s+=rates[Math.floor(r()*rates.length)];rr=.5*s/k+.5*st.rate}
+      else rr=st.rate;
+      rr=Math.max(0,rr*(1+.12*gauss(r)));const u=st.units+rr*st.left*cal;U.push(u);R.push(bill(m,u,C.B).total)}
+    out.m[m]={u:[qt(U,.1),qt(U,.5),qt(U,.9)],rs:[qt(R,.1),qt(R,.5),qt(R,.9)],p100:U.filter(x=>x>100).length/U.length,p200:U.filter(x=>x>200).length/U.length,now:st.units,left:st.left,n:rates.length};T.push(R)}
+  const tot=T[0].map((x,i)=>x+T[1][i]),tn=tune("bill");out.rs=widen([qt(tot,.1),qt(tot,.5),qt(tot,.9)],tn.s);out.tune=tn;
+  for(const m of["M1","M2"]){out.m[m].rs=widen(out.m[m].rs,tn.s);out.m[m].u=widen(out.m[m].u,tn.s)}return out}
+
+function predTomorrow(){const now=new Date(),tm=ymd(new Date(now.getTime()+DAY)),pos=possible(tm),w=wx(tm),t0=ymd(now);
+  const used=solisDays().filter(d=>d.date<t0).slice(-7).map(selfUse),ts=tune("sol");
+  let sol=null;if(used.length>=3){const q=widen([qt(used,.25),med(used),qt(used,.75)],ts.s).map(v=>Math.max(0,v));sol=pos!=null?q.map(v=>Math.min(v,pos)):q}
+  const cm=cutModel(),ov=overloads().filter(o=>o.b>=now.getTime()-14*DAY).length,nc=cuts().filter(c=>c.b>=now.getTime()-14*DAY).length;
+  return{date:tm,pos,w,sol,cutP:cm.p,cutDays:cm.last7[0]+cm.prev7[0],n:cm.last7[1]+cm.prev7[1],win:cm.win,dur:cm.dur,cm,ovRate:nc?Math.min(1,ov/nc):0,ts}}
+
+function predYear(){const now=new Date(),C=cycleOf(now),P=PA(),r=rng(+C.B.replace("-","")*7+1),N=300,M=[],pm=predMonth(),D=ddModel(),YS=climYears(),pr=prSys().v;
+  for(let i=1;i<=12;i++){const B=mAdd(C.B,i),ly=lastYear(B),cl=[];
+    if(D)for(const y of YS){const sh=y-+B.slice(0,4),c=ddOf(cycleDates(B,sh),D.base);if(c)cl.push(c)}
+    M.push({B,ly,cl,w:[],wo:[],sv:[],m2:[],used:[],pos:[],house:[],ac:[]})}
+  const yW=[],yWo=[],yS=[],res=D?D.res:[];
+  for(let k=0;k<N;k++){const g=P.growth*(1+.06*gauss(r)),d0=Math.max(.05,Math.min(.9,P.day+.05*gauss(r))),pf=P.perf*(1+.04*gauss(r)),yi=r();
+    const hist={};const put=(B,m,u)=>{hist[B+m]=u};put(C.B,"M1",pm.m.M1.u[1]);put(C.B,"M2",pm.m.M2.u[1]);
+    const histWo={...hist};let sw=0,swo=0,ss=0,ok=0;
+    for(const x of M){const mi=+x.B.slice(5)-1,days=new Date(+x.B.slice(0,4),mi+1,0).getDate();let H,pos,d;
+      if(D&&x.cl.length){const c=x.cl[Math.floor(yi*x.cl.length)%x.cl.length],own=D.pts.find(p=>p.m===mAdd(x.B,-12)),e=(own?.7*(own.u-own.fit):0)+.3*(res[Math.floor(r()*res.length)]||0);
+        const base=Math.max(20,D.a*g),cool=Math.max(0,D.b*c.dd*g);H=Math.max(30,base+cool+e*g);
+        d=(d0*(H-cool)+c.sun*cool)/Math.max(1,H);pos=kwp()*c.eff*pr*pf*(1+.04*gauss(r));x.ac.push(cool)}
+      else{const base0=x.ly?((x.ly.M1?x.ly.M1.u:0)+(x.ly.M2?x.ly.M2.u:0)):null;if(base0==null)continue;
+        H=Math.max(0,base0*g*(1+.1*gauss(r)));d=d0;pos=kwp()*GHI[mi]*PR()*pf*days*(1+.08*gauss(r))}
+      const used=Math.min(pos,d*H),L=H-used;
+      const split=u=>{const a=Math.min(u,P.cap);return[a,u-a]};const[a1,a2]=split(L),[b1,b2]=split(H);
+      const ref=mAdd(x.B,-2);
+      const w=billF("M1",a1,x.B,hist[ref+"M1"]??histUnits("M1",ref)??0)+billF("M2",a2,x.B,hist[ref+"M2"]??histUnits("M2",ref)??0)-(P.buy>0?(pos-used)*P.buy:0);
+      const wo=billF("M1",b1,x.B,histWo[ref+"M1"]??histUnits("M1",ref)??0)+billF("M2",b2,x.B,histWo[ref+"M2"]??histUnits("M2",ref)??0);
+      put(x.B,"M1",a1);put(x.B,"M2",a2);histWo[x.B+"M1"]=b1;histWo[x.B+"M2"]=b2;
+      x.w.push(w);x.wo.push(wo);x.sv.push(wo-w);x.m2.push(a2);x.used.push(used);x.pos.push(pos);x.house.push(H);sw+=w;swo+=wo;ss+=wo-w;ok++}
+    yW.push(sw);yWo.push(swo);yS.push(ss)}
+  const cost=+((S.solar||{}).cost)||0,pay=cost?yS.map(s=>s>0?cost/s:99):[];
+  const q=a=>[qt(a,.1),qt(a,.5),qt(a,.9)];
+  return{P,D,pr,months:M.filter(x=>x.w.length).map(x=>({B:x.B,w:q(x.w),wo:med(x.wo),sv:q(x.sv),m2:med(x.m2),used:med(x.used),pos:med(x.pos),house:med(x.house),ac:x.ac.length?med(x.ac):null,sunAC:x.cl.length?med(x.cl.map(c=>c.sun)):null})),
+    year:{w:q(yW),wo:med(yWo),sv:q(yS)},pay:pay.length?q(pay):null,cost}}
+
+/* ---- look-back: keep one snapshot a day, score it when the truth arrives ---- */
+function logPredictions(){if(!online||!S)return;const t=ymd(new Date());S.predLog=S.predLog||[];if(S.predLog.some(x=>x.d===t))return;
+  try{const m=predMonth(),tm=predTomorrow();
+    S.predLog.push({d:t,B:m.B,M1:m.m.M1.u.map(Math.round),M2:m.m.M2.u.map(Math.round),rs:m.rs.map(Math.round),
+      td:tm.date,cut:+tm.cutP.toFixed(2),sol:tm.sol?tm.sol.map(v=>+v.toFixed(1)):null});
+    if(S.predLog.length>400)S.predLog=S.predLog.slice(-400);save()}catch(e){console.error(e)}}
+function actualBill(B){const h=S.history.find(x=>x.m===B);const g=m=>{if(h&&h[m])return{u:h[m].u,rs:h[m].rs};const b=S.bills.find(x=>x.m===B&&x.meter===m);return b?{u:b.units,rs:b.total}:null};
+  const a=g("M1"),b=g("M2");return a&&b?{u1:a.u,u2:b.u,rs:(a.rs||0)+(b.rs||0)}:null}
+function retroBills(){const L=S.predLog||[],out=[];const Bs=[...new Set(L.map(x=>x.B))];
+  for(const B of Bs){const A=actualBill(B);if(!A)continue;const C=cycleOf(new Date(+B.slice(0,4),+B.slice(5)-1,15));
+    const target=C.e.getTime()-10*DAY;const ent=L.filter(x=>x.B===B).sort((a,b)=>Math.abs(pd(a.d)-target)-Math.abs(pd(b.d)-target))[0];
+    const first=L.filter(x=>x.B===B).sort((a,b)=>a.d<b.d?-1:1)[0];
+    out.push({B,ent,first,uP:ent.M1[1]+ent.M2[1],uA:A.u1+A.u2,rsP:ent.rs,rsA:A.rs,inside:A.rs>=ent.rs[0]&&A.rs<=ent.rs[2]})}
+  return out.sort((a,b)=>a.B<b.B?1:-1)}
+function retroDaily(){const L=(S.predLog||[]).filter(x=>x.td&&x.td<ymd(new Date()));const C=cuts().filter(c=>c.e-c.b>=10*60e3);
+  const cutDays=new Set(C.map(c=>ymd(new Date(c.b))));let right=0,n=0,brier=0;const sol=[];
+  for(const x of L){if(!(EX&&EX.alarms))break;const hap=cutDays.has(x.td);n++;brier+=(x.cut-(hap?1:0))**2;if((x.cut>=.5)===hap)right++;
+    const d=solisDays().find(s=>s.date===x.td);if(d&&x.sol)sol.push({p:x.sol[1],lo:x.sol[0],hi:x.sol[2],a:selfUse(d),in:selfUse(d)>=x.sol[0]-.05&&selfUse(d)<=x.sol[2]+.05})}
+  return{n,right,brier:n?brier/n:null,sol}}
+
+/* ---- the Ahead tab ---- */
+function chance(p){return p<.02?"almost no chance":p<.15?"unlikely":p<.4?"possible":p<.6?"about even":p<.85?"likely":"very likely"}
+function aheadPane(){
+  let h="",DX="";try{
+  const pm=predMonth(),tm=predTomorrow(),py=predYear(),P=py.P,cal=calib(),RB=retroBills(),RD=retroDaily(),BN=MFULL[+pm.B.slice(5)-1];
+  // this month
+  h+=`<div class="sec" style="margin-top:8px">${BN} bills</div><div class="card hero"><div style="font-size:48px;line-height:1">🎯</div><div><div class="amt">${rs(pm.rs[1])}</div>
+   <div class="lbl">most likely, both meters<br>8 in 10 chance: ${rs(pm.rs[0])} – ${rs(pm.rs[2])}</div></div></div>
+   <div class="two" style="margin-top:12px">${["M1","M2"].map(m=>{const x=pm.m[m];return`<div class="tile"><div class="k">${S.meters[m].name}</div><div class="v">${Math.round(x.u[1])} u</div><div class="k">${rs(x.rs[1])} · ${Math.round(x.u[0])}–${Math.round(x.u[2])} u</div></div>`}).join("")}</div>
+   ${pm.m.M1.p200>=.02?`<div class="banner amber" style="margin-top:10px">⚠️ Meter 1 has a ${Math.round(pm.m.M1.p200*100)}% chance of crossing 200 units</div>`:pm.m.M1.p100>=.15&&pm.m.M1.p100<=.85?`<div class="small" style="margin:8px 4px 0">Meter 1 may cross 100 units (${Math.round(pm.m.M1.p100*100)}%), which raises its rate</div>`:""}`;
+  // tomorrow
+  const hmF=m=>ampm(m);
+  h+=`<div class="sec">Tomorrow</div><div class="three">
+   <div class="tile"><div class="ic">${wxIcon(tm.w)||"☀️"}</div><div class="v">${tm.pos!=null?"~"+Math.round(tm.pos):"–"}</div><div class="k">units possible</div></div>
+   <div class="tile"><div class="ic">🏠</div><div class="v">${tm.sol?f1(tm.sol[1]):"–"}</div><div class="k">units you'll use</div></div>
+   <div class="tile"><div class="ic">🔌</div><div class="v">${Math.round(tm.cutP*100)}%</div><div class="k">power cut</div></div></div>
+   <div class="small" style="margin:8px 4px 0">${tm.cutP>=.5&&tm.win?`Cut ${chance(tm.cutP)}, around <b>${hmF(tm.win[0])}–${hmF(tm.win[1])}</b>${tm.dur?`, about ${dur(tm.dur)}`:""}`:`Cut ${chance(tm.cutP)}`} · last 7 days: ${tm.cm.last7[0]} of ${tm.cm.last7[1]}${tm.cm.prev7[1]?`, week before: ${tm.cm.prev7[0]} of ${tm.cm.prev7[1]}`:""}</div>`;
+  // your day (hourly)
+  const hp=hourlyProfile();
+  if(hp)DX+=`<div class="sec">Your day</div><div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div>
+   <div class="small" style="margin-top:6px">Average of last ${hp.days} days. About <b>${f1(hp.spare)} units</b> of sun a day go unused${hp.peak?`, most around <b>${ampm(hp.peak.h*60)}–${ampm(hp.peak.h*60+60)}</b> (${f1(hp.peak.g/1000)} kW spare)`:""}.</div></div>`;
+  // year
+  if(py.months.length){
+   h+=`<div class="sec">Next 12 months</div><div class="card"><table><tr><td>Bills with solar</td><td class="n"><b>${rs(py.year.w[1])}</b></td></tr><tr><td class="sub">Without solar</td><td class="n sub">${rs(py.year.wo)}</td></tr><tr class="tot"><td>Solar saves</td><td class="n" style="color:#248a3d">${rs(py.year.sv[1])}</td></tr></table></div>`;
+   DX+=`<div class="sec">Month by month</div><div class="card"><div class="chart" style="height:220px"><canvas id="cAhead"></canvas></div>
+    <table style="margin-top:8px"><tr><th>Bill</th><th class="n">Likely</th><th class="n">No solar</th><th class="n">Saves</th></tr>
+    ${py.months.map(x=>`<tr><td style="white-space:nowrap">${mName(x.B)}</td><td class="n" style="white-space:nowrap">${rs(x.w[1])}</td><td class="n sub" style="white-space:nowrap">${rs(x.wo)}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(x.sv[1])}</td></tr>`).join("")}
+    <tr class="tot"><td>Year</td><td class="n" style="white-space:nowrap">${rs(py.year.w[1])}</td><td class="n sub" style="white-space:nowrap">${rs(py.year.wo)}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(py.year.sv[1])}</td></tr></table>
+    <div class="small" style="margin-top:6px">Temperature model + 6 years of Lahore weather, last year's month pattern, today's tariff. Summer bills include Meter 2.</div></div>`;
+   if(py.pay)h+=`<div class="card hero" style="margin-top:12px"><div style="font-size:48px;line-height:1">⏳</div><div><div class="amt">${py.pay[1]>=40?"40+":f1(py.pay[1])} yrs</div>
+    <div class="lbl">to pay back ${rs(py.cost)}<br>8 in 10 chance: ${f1(py.pay[0])} – ${py.pay[2]>=40?"40+":f1(py.pay[2])} yrs</div></div></div>`;
+  }
+  // findings
+  const F=[];
+  F.push(`Your ${BN} bills will most likely total <b>${rs(pm.rs[1])}</b>. Expect anything from ${rs(pm.rs[0])} to ${rs(pm.rs[2])}.`);
+  if(pm.m.M1.p200<.02)F.push(`Meter 1 is safe: there's ${pm.m.M1.p200<.005?"practically no":"very little"} chance it crosses 200 units this month.`);
+  else F.push(`⚠️ Meter 1 has a ${Math.round(pm.m.M1.p200*100)}% chance of crossing 200 units this month. Move heavy loads to daytime or Meter 2.`);
+  if(tm.cutP>=.5&&tm.win)F.push(`Plan for a power cut tomorrow around ${hmF(tm.win[0])}. Finish heavy work before then.`);
+  if(py.months.length){
+    const sum=py.months.filter(x=>+x.B.slice(5)>=6&&+x.B.slice(5)<=9),ss=sum.reduce((s,x)=>s+x.sv[1],0),share=py.year.sv[1]>0?ss/py.year.sv[1]:0;
+    if(sum.length)F.push(`Summer is where solar earns: June–September should save about <b>${rs(ss)}</b>, ${Math.round(share*100)}% of the whole year's saving.`);
+    const m2=py.months.filter(x=>x.m2>5).map(x=>MN[+x.B.slice(5)-1]);if(m2.length)F.push(`Meter 2 will still be needed in ${m2.join(", ")}, when the house uses more than Meter 1's ${P.cap}-unit limit.`);
+    if(py.D){const jun=py.months.find(x=>+x.B.slice(5)===6);if(jun&&jun.sunAC!=null)F.push(`In June about <b>${Math.round(jun.sunAC*100)}%</b> of AC need falls in your solar hours (8:30–3:30), so solar can cover a good part of the AC.`);
+      F.push(`Each 1 °C hotter summer adds about <b>${Math.round(py.D.b*30)} units</b> a month. The model knows hot vs mild summers from ${climYears().length} years of Lahore weather.`)}
+    if(hp&&hp.spare>1)F.push(`Right now about ${f1(hp.spare)} units of sun a day go to waste${hp.peak?`, mostly around ${ampm(hp.peak.h*60)}`:""}. Running the motor, iron or washing then is free.`);
+    const winter=py.months.filter(x=>[12,1,2].includes(+x.B.slice(5)));if(winter.length)F.push(`Winter savings stay small (about ${rs(med(winter.map(x=>x.sv[1])))} a month) because the house uses little power during the day.`);
+    if(py.pay){F.push(`At today's tariff, the system pays for itself in about <b>${py.pay[1]>=40?"40+":f1(py.pay[1])} years</b>.${P.buy>0?"":" Getting a net meter and selling spare sun would shorten this a lot."}`)}
+    // biggest lever: +10 points daytime use
+    const S0=S.pred;S.pred={...(S0||{}),day:Math.round(P.day*100)+10};const alt=predYear();S.pred=S0;
+    const gain=alt.year.sv[1]-py.year.sv[1];if(gain>500)F.push(`Biggest lever: shifting 10% more of your power use into the daytime would save about <b>${rs(gain)}</b> more a year.`);
+  }
+  const ul=a=>`<div class="card"><ul style="margin:0;padding-left:18px;line-height:1.55">${a.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ul></div>`;
+  const KEY=F.filter(x=>/^⚠️|Plan for a power cut|go to waste|Biggest lever/.test(x)).slice(0,3),REST=F.filter(x=>!KEY.includes(x)&&!/will most likely total|pays for itself/.test(x));
+  if(KEY.length)h+=`<div class="sec">What to do</div>`+ul(KEY);
+  if(REST.length)DX+=`<div class="sec">Other findings</div>`+ul(REST);
+  // look-back
+  DX+=`<div class="sec">How good were past predictions?</div><div class="card">`;
+  if(RB.length){DX+=`<table><tr><th>Bill</th><th class="n">Predicted</th><th class="n">Actual</th><th class="n">Off by</th></tr>${RB.map(x=>{const e=x.rsA-x.rsP[1];return`<tr><td>${mName(x.B)}<div class="sub">said on ${+x.ent.d.slice(8)} ${MN[+x.ent.d.slice(5,7)-1]}</div></td><td class="n">${rs(x.rsP[1])}<div class="sub">${rs(x.rsP[0])}–${rs(x.rsP[2])}</div></td><td class="n">${rs(x.rsA)}</td><td class="n">${e>=0?"+":""}${rs(e)}<div class="sub">${x.inside?"in range ✓":"outside ✗"}</div></td></tr>`}).join("")}</table>`;
+    if(cal.n)DX+=`<div class="small" style="margin-top:6px">Learned: real bills came in ${Math.abs(Math.round((cal.f-1)*100))}% ${cal.f>=1?"higher":"lower"} than predicted. Forecasts are now corrected.</div>`}
+  else DX+=`<div class="small">First bill check after the ${BN} bill arrives (upload it under More).</div>`;
+  if(RD.n)DX+=`<div class="small" style="margin-top:8px">🔌 Power-cut calls right on <b>${RD.right} of ${RD.n}</b> days${RD.sol.length?` · ☀️ solar-use forecast in range on <b>${RD.sol.filter(x=>x.in).length} of ${RD.sol.length}</b> days`:""}</div>`;
+  else DX+=`<div class="small" style="margin-top:8px">Daily forecasts are saved from today and scored the next day.</div>`;
+  DX+=`</div>`;
+  // how it works (live)
+  const D=py.D,pr=prSys(),tb=tune("bill"),tsl=tune("sol");
+  DX+=`<div class="sec">How the forecasts work</div><div class="card"><table>
+   <tr><td>🌡 Temperature</td><td class="n" style="white-space:nowrap">${D?`R² ${D.r2.toFixed(2)}`:"not enough data"}</td></tr>
+   ${D?`<tr><td class="sub" colspan="2">units = ${Math.round(D.a)} + ${D.b.toFixed(2)} × degree-days above ${D.base} °C · fitted on ${D.n} bills · tested over ${climYears().length} years of weather</td></tr>`:""}
+   <tr><td>☀️ Sun physics</td><td class="n" style="white-space:nowrap">${Math.round(pr.v*100)}% efficiency</td></tr>
+   <tr><td class="sub" colspan="2">30° tilt facing south, hourly sun, panel heat losses · ${pr.n?`calibrated on ${pr.n} full-output days`:"not calibrated yet: your inverter rarely runs at full output"}</td></tr>
+   <tr><td>❄️ AC timing</td><td class="n" style="white-space:nowrap">hourly temps</td></tr>
+   <tr><td>🎯 Bill ranges</td><td class="n" style="white-space:nowrap">${tb.n>=tb.need?`tuned ×${tb.s.toFixed(2)}`:`after ${tb.need} bills (${tb.n} yet)`}</td></tr>
+   <tr><td>🏠 Solar use</td><td class="n" style="white-space:nowrap">${tsl.n>=tsl.need?`tuned ×${tsl.s.toFixed(2)}`:`after ${tsl.need} days (${tsl.n} yet)`}</td></tr>
+   <tr><td>🔌 Power cuts</td><td class="n" style="white-space:nowrap">recent count more</td></tr>
+   <tr><td class="sub" colspan="2">a day 5 days ago counts half as much as yesterday</td></tr></table></div>`;
+  // assumptions
+  const v=(k,x)=>S.pred&&S.pred[k]!=null&&S.pred[k]!==""?S.pred[k]:"";
+  DX+=`<div class="sec">Your assumptions</div><div class="card">
+   <div class="pgrid">
+    <label>Use change %<input id="pa_growth" type="number" step="1" value="${v("growth")}" placeholder="auto ${P.tr.f>=1?"+":""}${Math.round((P.tr.f-1)*100)}"></label>
+    <label>Daytime share %<input id="pa_day" type="number" step="1" value="${v("day")}" placeholder="measured ${P.ds!=null?Math.round(P.ds*100):30}"></label>
+    <label>Meter 1 limit (units)<input id="pa_cap" type="number" step="1" value="${v("cap")}" placeholder="${P.cap}"></label>
+    <label>Net-meter rate Rs/unit<input id="pa_buy" type="number" step="0.1" value="${v("buy")}" placeholder="0 = none"></label>
+    <label>Panel performance %<input id="pa_perf" type="number" step="1" value="${v("perf")}" placeholder="100"></label></div>
+   <button class="btn" onclick="savePred()">Recalculate</button>
+   <div class="small" style="margin-top:8px">Leave blank to use what your data shows.</div></div>`;
+  // inputs used
+  const sd=solisDays().length,nr=S.readings.length,nh=S.history.length,nw=((EX&&EX.weather)||[]).length,nc=cuts().length;
+  const chips=[`📟 ${nr} meter readings`,`🧾 ${nh} past bills`,`☀️ ${sd} days of solar data`,`🌤 ${nw} days of weather`,`🔌 ${nc} power cuts`,`⚡ ${overloads().length} overloads`,`📐 LESCO slabs, taxes, fixed charges`,`⛽ NEPRA fuel charge`,`🔆 ${kwp()} kW system, ${rs(py.cost)}`,`🌡 ${CL&&CL.rows?CL.rows.length:0} days of Lahore weather history`,`⏱ ${HRLY?Object.keys(HRLY).length:0} days of hourly load`,`🎯 ${(S.predLog||[]).length} saved forecasts`];
+  DX+=`<div class="sec">Built from</div><div class="card small" style="display:flex;flex-wrap:wrap;gap:6px">${chips.map(c=>`<span style="background:var(--fill,rgba(127,127,127,.12));border-radius:8px;padding:4px 8px">${c}</span>`).join("")}</div>
+   <div class="foot">Ranges come from 300–800 simulated futures. "8 in 10 chance" = the middle 80% of them. Tariff assumed unchanged.</div>`;
+  h+=moreBox("ahead","🔍 Hourly chart, month by month, accuracy & how it works",DX);
+  window._HP=hp;
+  window._PY=py;
+  }catch(e){console.error(e);h+=`<div class="card small">Couldn't build predictions: ${esc(e.message)}</div>`}
+  return h}
+function savePred(){const g=k=>{const x=$("#pa_"+k).value.trim();return x===""?null:+x};S.pred={growth:g("growth"),day:g("day"),cap:g("cap"),buy:g("buy"),perf:g("perf")};save();TOAST="Recalculated";render()}
+function hourChart(){const hp=window._HP;if(!hp)return;const o=chartBase();o.scales.y.ticks.callback=v=>(v/1000).toFixed(1)+" kW";
+  o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${(c.raw/1000).toFixed(2)} kW`};const L=Array.from({length:24},(_,h)=>h%3?"":(h%12||12)+(h<12?"a":"p"));
+  mk("cHour",{type:"line",data:{labels:L,datasets:[
+    {label:"Sun possible",data:hp.pos,borderColor:cssv("--sun"),backgroundColor:rgba("#ffb300",.15),fill:true,borderDash:[4,4],borderWidth:2,pointRadius:0,tension:.35},
+    {label:"Solar used",data:hp.pv,borderColor:cssv("--sun"),borderWidth:2.5,pointRadius:0,tension:.35},
+    {label:"House (solar side)",data:hp.load,borderColor:cssv("--m1"),borderWidth:2,pointRadius:0,tension:.35}]},options:o})}
+function aheadChart(){hourChart();const py=window._PY;if(!py||!py.months.length)return;const M=py.months,o=chartBase();
+  o.scales.x.ticks.callback=function(v){return this.getLabelForValue(v).split(" ")[0]};o.scales.y.ticks.callback=v=>v>=1000?Math.round(v/1000)+"k":v;
+  o.plugins.tooltip.callbacks={label:c=>c.dataset.label==="Range"?`Range: ${rs(c.raw[0])} – ${rs(c.raw[1])}`:`${c.dataset.label}: ${rs(c.raw)}`};
+  const blue=cssv("--m1");
+  mk("cAhead",{type:"bar",data:{labels:M.map(x=>mName(x.B)),datasets:[
+    {type:"line",label:"No solar",data:M.map(x=>x.wo),borderColor:cssv("--mute"),borderDash:[4,4],borderWidth:2,pointRadius:0,tension:.3},
+    {type:"line",label:"Likely",data:M.map(x=>x.w[1]),borderColor:blue,borderWidth:2.5,pointRadius:2,tension:.3},
+    {label:"Range",data:M.map(x=>[x.w[0],x.w[2]]),backgroundColor:rgba(blue.startsWith("#")?blue:"#0a84ff",.18),borderRadius:4,borderSkipped:false,maxBarThickness:16}]},options:o})}
+/* ---------- "More details" sections (remember which ones are open) ---------- */
+const OPEN=new Set((()=>{try{return JSON.parse(localStorage.getItem("ranaOpen")||"[]")}catch(e){return[]}})());
+function moreBox(id,title,html){if(!html)return"";return`<details class="more" ${OPEN.has(id)?"open":""} ontoggle="toggleMore('${id}',this.open)"><summary>${title}</summary><div class="morebody">${html}</div></details>`}
+function toggleMore(id,o){o?OPEN.add(id):OPEN.delete(id);try{localStorage.setItem("ranaOpen",JSON.stringify([...OPEN]))}catch(e){}if(o)setTimeout(()=>window.dispatchEvent(new Event("resize")),40)}
+let PYC=null;function predYearC(){const k=(S.rev||0)+"|"+ymd(new Date())+"|"+JSON.stringify(S.pred||{});if(!PYC||PYC.k!==k)PYC={k,v:predYear()};return PYC.v}
+/* ---------- today ---------- */
+function kW(v){return v>=1000?(v/1000).toFixed(2)+" kW":Math.round(v)+" W"}
+function todayData(){if(!TD||!TD.points)return null;const now=new Date();if(TD.date!==ymd(now))return null;return TD}
+function liveNow(T){const L=(T&&T.live)||{},p=(T&&T.points)||[],last=p[p.length-1]||{};
+  const unit=(v,u)=>v==null?null:(String(u||"").toLowerCase()==="kw"?v*1000:v);
+  let pv=unit(L.pac,L.pacStr),load=unit(L.familyLoadPower,L.familyLoadPowerStr),grid=L.psum!=null?-L.psum*1000:null;
+  if(pv==null)pv=last.pv||0;if(load==null||load===0)load=last.load||Math.max(0,(pv||0)+(grid||0));if(grid==null)grid=(last.imp||0)-(last.exp||0);
+  const ts=L.timeStr?new Date(L.timeStr.replace(" ","T")):null;return{pv:Math.max(0,pv),load:Math.max(0,load),grid,ts,L}}
+function flowSVG(n,conn){
+  const g=Math.max(0,n.grid),col=conn?`var(--${conn.toLowerCase()})`:"var(--un)";
+  const ln=(d,on,c)=>`<path d="${d}" class="ln ${on?"mv":""}" stroke="${on?c:"var(--fill)"}"/>`;
+  return `<svg class="flow" viewBox="0 0 340 170">
+  ${ln("M70 60 C 120 60, 130 95, 160 105",n.pv>30,"var(--sun)")}
+  ${ln("M270 60 C 220 60, 210 95, 180 105",g>30,col)}
+  <circle cx="45" cy="55" r="30" fill="rgba(255,159,10,.15)"/><text x="45" y="64" text-anchor="middle" style="font-size:26px">☀️</text>
+  <circle cx="295" cy="55" r="30" fill="var(--fill)"/><text x="295" y="64" text-anchor="middle" style="font-size:24px">⚡️</text>
+  <circle cx="170" cy="120" r="34" fill="var(--fill)"/><text x="170" y="130" text-anchor="middle" style="font-size:28px">🏠</text>
+  <text x="45" y="108" text-anchor="middle" class="nd">${kW(n.pv)}</text><text x="45" y="123" text-anchor="middle" class="lb">solar</text>
+  <text x="295" y="108" text-anchor="middle" class="nd">${kW(g)}</text><text x="295" y="123" text-anchor="middle" class="lb">LESCO${conn?" · "+S.meters[conn].name:""}</text>
+  <text x="170" y="168" text-anchor="middle" class="nd" style="font-size:14px">${kW(n.load)} <tspan class="lb">home</tspan></text></svg>`}
+function dayCurve(T){
+  const raw=T.points;if(!raw.length)return"";const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),B={};
+  for(const q of raw){const k=Math.floor(mins(q.t)/15)*15;(B[k]=B[k]||[]).push(q)}
+  const p=Object.keys(B).map(Number).sort((a,b)=>a-b).map(k=>{const a=B[k],av=f=>a.reduce((s,x)=>s+x[f],0)/a.length;return{t:pad(Math.floor(k/60))+":"+pad(k%60),pv:av("pv"),load:av("load"),imp:av("imp")}});
+  const pk0=raw.reduce((a,b)=>b.pv>a.pv?b:a,raw[0]);const W=360,H=170,pb=20,pt=10;
+  const mx=Math.max(500,...p.map(x=>Math.max(x.pv,x.load)))*1.1,X=m=>m/1440*W,Y=v=>H-pb-(v/mx)*(H-pb-pt);
+  const area=(k,c,o)=>`<path d="M${X(mins(p[0].t))} ${Y(0)} ${p.map(q=>`L${X(mins(q.t)).toFixed(1)} ${Y(q[k]).toFixed(1)}`).join(" ")} L${X(mins(p[p.length-1].t))} ${Y(0)} Z" fill="${c}" fill-opacity="${o}"/>`;
+  const line=(k,c,w,d)=>`<path d="${p.map((q,i)=>`${i?"L":"M"}${X(mins(q.t)).toFixed(1)} ${Y(q[k]).toFixed(1)}`).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" ${d?'stroke-dasharray="3 3"':""}/>`;
+  const conn=connected(),gc=conn?`var(--${conn.toLowerCase()})`:"var(--un)";
+  let g="";for(let h=0;h<=24;h+=6)g+=`<line x1="${X(h*60)}" x2="${X(h*60)}" y1="${pt}" y2="${H-pb}" stroke="var(--sep)"/><text x="${Math.min(W-14,Math.max(8,X(h*60)))}" y="${H-5}" text-anchor="middle">${h===24?"24":pad(h)}:00</text>`;
+  const nowM=new Date().getHours()*60+new Date().getMinutes();
+  g+=area("pv","var(--sun)",.35)+line("pv","var(--sun)",2)+area("imp",gc,.35)+line("load","var(--ink)",1.6,false);
+  g+=`<line x1="${X(nowM)}" x2="${X(nowM)}" y1="${pt}" y2="${H-pb}" stroke="var(--red)" stroke-width="1"/><text x="${X(nowM)}" y="${pt+2}" text-anchor="middle" style="fill:var(--red);font-size:9px">now</text>`;
+  const pk=pk0,pkY=Y(Math.min(pk.pv,mx/1.1));if(pk.pv>0)g+=`<circle cx="${X(mins(pk.t))}" cy="${pkY}" r="3.5" fill="var(--sun)"/><text x="${Math.min(W-90,X(mins(pk.t))+6)}" y="${pkY-6}" style="fill:var(--ink);font-size:10px">peak ${kW(pk.pv)} · ${pk.t}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+function todaySection(st,C,conn,td,today){
+  const T=todayData(),n=T?liveNow(T):null,L=(T&&T.live)||{};
+  const daysArr=solisDays(),yd=daysArr.find(d=>d.date===ymd(new Date(Date.now()-DAY)));
+  const solar=L.eToday!=null?+L.eToday:(td?td.solar_kwh:0),grid=L.gridPurchasedTodayEnergy!=null?+L.gridPurchasedTodayEnergy:(td?td.grid_import_kwh:0),
+        home=L.homeLoadTodayEnergy!=null?+L.homeLoadTodayEnergy:(td?td.load_kwh:solar+grid);
+  const selfPct=home>0?Math.max(0,Math.min(100,Math.round((home-grid)/home*100))):0;
+  const rate=conn?marginal(conn,st[conn].fc,C.B):0,cost=grid*rate,saved=Math.max(0,home-grid)*rate;
+  const dlt=(v,y,inv)=>{if(y==null||new Date().getHours()<21)return"";const d=v-y;if(Math.abs(d)<0.05)return`<div class="delta" style="color:var(--mute)">same as yesterday</div>`;const good=inv?d<0:d>0;return`<div class="delta ${good?"dn":"up"}">${d>0?"▲":"▼"} ${f1(Math.abs(d))} vs yesterday</div>`};
+  let h=`<div class="sec">Right now</div><div class="card">`;
+  if(n){h+=flowSVG(n,conn);
+    const age=n.ts?Math.round((Date.now()-n.ts)/60000):null,on=+L.state===1;
+    h+=`<div class="health"><span>${on?"🟢 Online":"🔴 Offline"}</span>${L.inverterTemperature!=null?`<span>🌡 <b>${f1(L.inverterTemperature)}°C</b></span>`:""}${L.uAc1?`<span>🔌 <b>${Math.round(L.uAc1)} V</b></span>`:""}${L.fac?`<span>〰️ <b>${(+L.fac).toFixed(1)} Hz</b></span>`:""}${(()=>{const c=stick();return c?`<span>📶 ${c.on?"Wi-Fi ok":"<b style='color:var(--red)'>Wi-Fi off</b>"}</span>`:""})()}${age!=null?`<span>${age<1?"now":age+" min ago"}</span>`:""}</div>`;
+    if(!on)h+=`<div class="banner red">Inverter offline</div>`;
+  }else h+=`<div class="small" style="text-align:center">Tap Refresh for live data</div>`;
+  h+=`</div><div class="sec">So far today</div><div class="three">
+   <div class="tile"><div class="ic">☀️</div><div class="v">${f1(solar)}</div><div class="k">sun</div>${dlt(solar,yd&&yd.solar_kwh)}</div>
+   <div class="tile"><div class="ic">⚡️</div><div class="v">${f1(grid)}</div><div class="k">LESCO</div>${dlt(grid,yd&&yd.grid_import_kwh,true)}</div>
+   <div class="tile"><div class="ic">💰</div><div class="v">${rs(saved)}</div><div class="k">saved</div></div></div>`;
+  const todayMore=`<div class="sec">More today</div><div class="three">
+   <div class="tile"><div class="ic">🏠</div><div class="v">${f1(home)}</div><div class="k">home</div>${dlt(home,yd&&yd.load_kwh,true)}</div>
+   <div class="tile"><div class="ic">🌗</div><div class="v">${selfPct}%</div><div class="k">on solar</div></div>
+   <div class="tile"><div class="ic">💸</div><div class="v">${rs(cost)}</div><div class="k">LESCO cost</div></div></div>`;
+  if(T&&T.points.length){
+    h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Today's power</b></div><div class="chart" style="height:200px"><canvas id="cToday"></canvas></div>`;
+    const day=T.points.filter(x=>x.pv>40),capped=day.filter(x=>Math.abs(x.pv-x.load)<=Math.max(15,x.load*.05)&&x.imp<20).length,spikes=T.points.filter(x=>x.pv>40&&x.imp>300).length;
+    if(day.length>=12&&capped/day.length>=.5)h+=`<div class="note" style="margin-top:10px;border-radius:12px;padding:10px 12px;background:rgba(255,159,10,.12);font-size:14px">☀️ Solar capped ${Math.round(capped/day.length*100)}% of daylight · run big loads 11–3</div>`;
+    h+=`</div>`;
+  }
+  h+=moreBox("today","🔍 Sun potential, panels & more",todayMore+potentialCard()+stringCard());
+  return h;
+}
+/* ---------- new UI ---------- */
+function ring(frac,fracFc,col,center,sub,size=132){
+  const r=size/2-10,C=2*Math.PI*r,cl=v=>Math.max(0,Math.min(1,v));
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--fill)" stroke-width="12"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*cl(fracFc)} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*cl(frac)} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/>
+  <text x="50%" y="${size/2+2}" text-anchor="middle" style="fill:var(--ink);font:700 ${size/4.4}px -apple-system,'SF Pro Rounded',sans-serif">${center}</text>
+  <text x="50%" y="${size/2+20}" text-anchor="middle" style="font-size:12px">${sub}</text></svg>`;
+}
+function limitFor(meter,fc){return fc<=100?100:200}
+function mood(meter,st){
+  const M=S.meters[meter],L=limitFor(meter,st.fc);
+  if(M.status==="protected"&&st.hi>200)return{c:"bad",t:"⚠︎ May pass 200"};
+  if(st.fc>L)return{c:"bad",t:"Over "+L};
+  if(st.fc>100)return{c:"close",t:"Above 100 · higher rate"};
+  if(st.hi>L)return{c:"close",t:"Close to "+L};
+  return{c:"ok",t:"✓ On track"};
+}
+function plainTips(st,bl,C){
+  const t=[],c1=marginal("M1",st.M1.fc,C.B),c2=marginal("M2",st.M2.fc,C.B),conn=connected();
+  const cheap=c1<=c2?"M1":"M2",other=cheap==="M1"?"M2":"M1";
+  if(conn!==cheap)t.push(["🔌",`Move solar to <b>${S.meters[cheap].name}</b>: ${rs(Math.min(c1,c2))}/unit vs ${rs(Math.max(c1,c2))}`]);
+  else t.push(["👍",`Solar is on the cheaper meter: ${rs(Math.min(c1,c2))}/unit vs ${rs(Math.max(c1,c2))}`]);
+  for(const m of["M1","M2"]){const s=st[m],M=S.meters[m];
+    if(M.status==="protected"&&s.hi>200)t.push(["🚨",`<b>${M.name}: stay under 200</b> or lose protected rates for 6 months`]);
+    else if(s.fc<=100&&s.hi>100){const jump=bill(m,101,C.B).total-bill(m,100,C.B).total-marginal(m,99,C.B);
+      t.push(["🎯",`${M.name} near <b>100 units</b>: crossing adds ${rs(jump)}`])}
+  }
+  if(S.switchMode!=="manual"){const mix=autoSegments().filter(x=>x.auto&&x.w.M1>0.15&&x.w.M1<0.85&&x.b>C.s.getTime()).pop();
+    if(mix){const a=new Date(mix.a),b=new Date(mix.b);t.push(["🔀",`Between ${a.getDate()} ${MN[a.getMonth()]} and ${b.getDate()} ${MN[b.getMonth()]} the solar seems to have been on both meters (about ${Math.round(mix.w.M1*100)}% Meter 1). Readings more often make this more exact.`])}}
+  const k=protStreak("M2");
+  if(S.meters.M2.status==="unprotected")t.push(["📅",`${S.meters.M2.name} protected status: <b>${k}/6</b> months under 200`]);
+  const ref=mAdd(C.B,-2),src=(S.fcaSrc||{})[ref];
+  {const cs=cutStats();if(cs.usual!=null&&cs.w.length>=3){const u=cs.usual-30;t.push(["🔌",`Power usually cuts ~${ampm(cs.usual)} · finish heavy loads by ${ampm(u)}`])}}
+  if(ffcaOn(C.B)){const X=S.ffca;t.push(["⛽",`Fuel charge: fixed Rs ${X.rate} × this month's units (NEPRA, ${MN[+X.from.slice(5)-1]}–${MN[+(X.to||X.from).slice(5)-1]} bills)`])}
+  else if(fcaFor(ref).est)t.push(["⛽",`${MN[+ref.slice(5)-1]} fuel charge: est. Rs ${S.fcaEst} (awaiting NEPRA)`]);
+  else if(src&&src.src==="NEPRA")t.push(["⛽",`${MN[+ref.slice(5)-1]} fuel charge: Rs ${S.fca[ref]} (NEPRA)`]);
+  if(S.nepra&&S.nepra.ffca==="notice"&&!ffcaOn(C.B))t.push(["📰",`Fixed fuel charge (FFCA) for Dec–Feb bills: pending at NEPRA`]);
+  if(S.nepra&&S.nepra.ffca==="decision"&&!(S.ffca&&S.ffca.rate!=null))t.push(["📰",`NEPRA has decided the new <b>fixed fuel charge (FFCA)</b>. <a href="${esc(S.nepra.ffcaUrl)}" target="_blank">Read the decision</a>, then enter the rate and bill months under More → Settings → Fixed fuel charge.`]);
+  const nref=mAdd(C.B,-1);if(!(S.nepra&&S.nepra.ffca))t.push(["☀️",`Next fuel charge uses ${MN[+nref.slice(5)-1]}'s lower units`]);
+  return t;
+}
+function render(){
+  const now=new Date(),C=cycleOf(now),dayN=Math.floor((now-C.s)/DAY)+1,left=Math.ceil((C.e-now)/DAY);
+  const st={},bl={};
+  for(const m of["M1","M2"]){st[m]=meterState(m,now,C);const b=bill(m,st[m].fc,C.B);b.meter=m;b.lohi=[bill(m,st[m].lo,C.B).total,bill(m,st[m].hi,C.B).total];bl[m]=b}
+  const total=bl.M1.total+bl.M2.total,conn=connected(),unas=solisFor("UN",C.s.getTime(),now.getTime());
+  const days=solisDays(),today=ymd(now),td=days.find(d=>d.date===today)||days[days.length-1];
+  const live=SOL&&SOL.live,fa=SOL&&SOL.fetched_at?new Date(SOL.fetched_at):null;
+  const endD=new Date(C.e-DAY);
+  const upd=fa?Math.round((now-fa)/60000):null,TT=TT_({bill:MFULL[C.e.getMonth()]+" bill",today:"Today",history:"History",ahead:"Ahead",more:"More"});
+  let top=`<div class="topbar"><div><div class="eyebrow">${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":Math.round(upd/60)+" h ago"):""}</div><h1>${TT}</h1></div>
+   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+readingBanner();
+  let h=`<div class="card hero" style="margin-top:12px">${ring(dayN/C.days,dayN/C.days,"var(--sun)",left,left===1?"day left":"days left",108)}
+   <div><div class="amt">${rs(total)}</div><div class="lbl">both meters<br>${C.s.getDate()} ${MN[C.s.getMonth()]} – ${endD.getDate()} ${MN[endD.getMonth()]}</div></div></div>`;
+  {const lastB=ymd(C.s).slice(0,7),miss=["M1","M2"].filter(m=>!S.bills.some(b=>b.m===lastB&&b.meter===m));
+   if(miss.length&&(now-C.s)/DAY>=4)h+=`<div class="banner amber" style="cursor:pointer" onclick="openAdv('bills')">📄 ${mName(lastB)} bill out? <b>Upload PDF</b></div>`;}
+  if(SERVER&&SERVER.last_error)h+=`<div class="banner red">SolisCloud not responding${SERVER.last_fetch?" · "+SERVER.last_fetch.slice(11,16):""}</div>`;
+  else if(online&&fa&&(now-fa)>12*3600e3)h+=`<div class="banner amber" style="cursor:pointer" onclick="refresh()">Solar data ${Math.round((now-fa)/3600e3)} h old · <b>tap to refresh</b></div>`;
+  if(NEPRA_NOTE)h+=`<div class="banner amber">⛽ ${esc(NEPRA_NOTE)}</div>`;
+  if(!online)h+=`<div class="banner amber">Offline: saving on this device only</div>`;
+  if(unas>0.05)h+=`<div class="banner amber">${f1(unas)} units not assigned to a meter</div>`;
+  h+=`<div class="two" style="margin-top:12px">`;
+  for(const m of["M1","M2"]){const s=st[m],b=bl[m],M=S.meters[m],L=limitFor(m,s.fc),md=mood(m,s),col=`var(--${m.toLowerCase()})`;
+    h+=`<div class="card meter" onclick="openMeter('${m}')"><h3><span class="dot" style="background:${col}"></span>${M.name}${conn===m?' <span title="solar connected">☀️</span>':""}</h3>
+    <div class="ring">${ring(s.units/L,s.fc/L,col,Math.round(s.units),"of "+L+" units")}</div>
+    <div class="small" style="text-align:center">→ <b style="color:var(--ink)">${Math.round(s.fc)}</b> by bill day</div>
+    <div style="text-align:center"><span class="pill ${md.c}">${md.t}</span></div>
+    <div class="billrow"><span class="small">Bill</span><b>${rs(b.total)}</b></div></div>`}
+  h+=`</div>`;
+  const cycleCard=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Units this cycle</b><span class="small">dashed = forecast</span></div><div class="chart" style="height:220px"><canvas id="cCycle"></canvas></div></div>`;
+  h+=billCheckCard();
+  const todayH=todaySection(st,C,conn,td,today);
+  if(S.switchMode==="manual")h+=`<div class="sec">Solar switch</div><div class="card"><div class="small">Which meter is the solar connected to?</div>
+  <div class="seg"><button class="m1 ${conn==="M1"?"on":""}" onclick="askSwitch('M1')">Meter 1</button><button class="m2 ${conn==="M2"?"on":""}" onclick="askSwitch('M2')">Meter 2</button></div>
+  <button class="btn" onclick="openReading()">＋ Add meter readings</button>
+  <div class="small" style="text-align:center;margin-top:8px">${lastReadText()} · <a href="#" onclick="event.preventDefault();setMode('auto')">Detect switch automatically</a></div></div>`;
+  else{const sg=autoSegments(),hasAuto=sg.some(x=>x.auto);
+  h+=`<div class="sec">Meter readings</div><div class="card">
+  <div style="display:flex;align-items:center;gap:12px"><span style="font-size:30px">☀️</span><div><b>Solar is on ${conn?S.meters[conn].name:"?"}</b><div class="small">${hasAuto?"from your readings":"add readings to detect"}</div></div></div>
+  <button class="btn" onclick="openReading()">＋ Add meter readings</button>
+  <div class="small" style="text-align:center;margin-top:8px">${lastReadText()}</div></div>`}
+  /* tips */
+  {const TP=plainTips(st,bl,C),pri=t=>/🚨|⚠️|🎯|🔌 Power usually|🔌.*Move solar/.test(t[0]+" "+t[1])?0:1,srt=[...TP].sort((a,b)=>pri(a)-pri(b)),li=a=>`<ul class="tips">${a.map(([e,x])=>`<li><span class="em">${e}</span><span>${x}</span></li>`).join("")}</ul>`;
+   h+=`<div class="sec">Tips</div><div class="card">${li(srt.slice(0,2))}</div>`;
+   h+=moreBox("bill","📈 Units chart & more tips",cycleCard+(srt.length>2?`<div class="sec">More tips</div><div class="card">${li(srt.slice(2))}</div>`:""))}
+  /* charts */
+  let hist=savingsSection()+moreBox("hist","📊 Charts & power-cut log",yearCard()+cutsCard()+`<div class="sec">Sun vs LESCO</div>${(()=>{const u=sunUse(14);return u?`<div class="small" style="margin:-4px 4px 8px">Last ${u.k} days: used ${Math.round(u.pct*100)}% of possible sun</div>`:""})()}<div class="card"><div class="chart" style="height:210px"><canvas id="cDaily"></canvas></div></div>`+`<div class="sec">Your bills</div><div class="card"><div class="chart" style="height:230px"><canvas id="cBills"></canvas></div></div>`);
+  /* more */
+  let more=`<div class="list" style="margin-top:8px">
+   <a onclick="openAdv('bills')"><span>📄 Upload a new bill (PDF)</span><span class="chev">›</span></a>
+   <a onclick="openMeter('M1')"><span>Meter 1 bill breakdown</span><span class="chev">›</span></a>
+   <a onclick="openMeter('M2')"><span>Meter 2 bill breakdown</span><span class="chev">›</span></a>
+   
+   <a onclick="openWhatsApp()"><span>🔔 Alerts</span><span class="chev">›</span></a>
+   <a onclick="openAlarms()"><span>⚠️ Inverter alarms${activeAlarms().length?` (${activeAlarms().length})`:""}</span><span class="chev">›</span></a>
+   <a onclick="openAdv('logs')"><span>Switch &amp; reading history</span><span class="chev">›</span></a>
+   <a onclick="openAdv('settings')"><span>Settings &amp; backup</span><span class="chev">›</span></a>
+   ${AUTH?`<a href="logout"><span>Sign out</span><span class="chev">›</span></a>`:""}</div>
+  <div class="foot">LESCO tariff S.R.O. 279(I)/2026 · ${S.meters.M1.ref} · ${S.meters.M2.ref}</div>`;
+  more=more.replace('<a onclick="openMeter(\'M1\')"><span>Meter 1 bill breakdown</span><span class="chev">›</span></a>','').replace('<a onclick="openMeter(\'M2\')"><span>Meter 2 bill breakdown</span><span class="chev">›</span></a>','');
+  const tabs={bill:h,today:todayH,history:hist,ahead:VIEW==="ahead"?aheadPane():"",more};
+  $("#app").innerHTML=top+`<div class="pane">${tabs[VIEW]||h}</div>`+tabbar(upd);
+  document.title=TT+" · Rana House";
+  drawCharts(st,C);
+}
+function lastReadText(){const r=[...S.readings].sort((a,b)=>pd(b.t)-pd(a.t))[0];if(!r)return"No readings yet";const d=pd(r.t),days=Math.floor((new Date()-d)/DAY);
+  return `Last reading: ${d.getDate()} ${MN[d.getMonth()]}${days>=4?` · <span class="pos">${days} days ago</span>`:""}`}
+function dailyChart2(){
+  const days=solisDays().slice(-14);if(!days.length)return`<div class="sub">No solar data yet.</div>`;
+  const W=360,H=170,pb=22,mx=Math.max(3,...days.map(d=>Math.max(d.solar_kwh,d.grid_import_kwh)))*1.15;
+  const bw=W/days.length,y=v=>H-pb-(v/mx)*(H-pb-8);let g="";
+  days.forEach((d,i)=>{const x=i*bw+bw*.18,w=bw*.3,ds=pd(d.date).getTime(),de=ds+DAY;
+    g+=`<rect x="${x}" y="${y(d.solar_kwh)}" width="${w}" height="${Math.max(0,y(0)-y(d.solar_kwh))}" rx="${w/2.5}" fill="var(--sun)"><title>${d.date}: sun ${d.solar_kwh}</title></rect>`;
+    let acc=0;for(const m of["M1","M2","UN"]){const v=solisFor(m,ds,de);if(v<=0)continue;g+=`<rect x="${x+w+3}" y="${y(acc+v)}" width="${w}" height="${y(acc)-y(acc+v)}" rx="${w/2.5}" fill="var(--${m==="UN"?"un":m.toLowerCase()})"><title>${d.date}: LESCO ${f1(v)}</title></rect>`;acc+=v}
+    g+=`<text x="${x+w+1.5}" y="${H-6}" text-anchor="middle">${+d.date.slice(8)}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+function billsChart(){
+  const hs=S.history.slice(-13),W=360,H=190,pb=22,tot=x=>(x.M1?x.M1.rs:0)+(x.M2?Math.max(0,x.M2.rs):0);
+  const mx=Math.max(...hs.map(tot))*1.15,bw=W/hs.length,y=v=>H-pb-(v/mx)*(H-pb-14);let g="";
+  hs.forEach((x,i)=>{const X=i*bw+bw*.22,w=bw*.56,a=x.M1?x.M1.rs:0,b=x.M2?Math.max(0,x.M2.rs):0;
+    g+=`<rect x="${X}" y="${y(a)}" width="${w}" height="${y(0)-y(a)}" rx="2" fill="var(--m1)"/><rect x="${X}" y="${y(a+b)}" width="${w}" height="${y(a)-y(a+b)}" rx="2" fill="var(--m2)"><title>${mName(x.m)}: ${rs(a+b)}</title></rect>`;
+    g+=`<text x="${X+w/2}" y="${y(a+b)-4}" text-anchor="middle" style="font-size:10px">${(a+b)>=1000?Math.round((a+b)/1000)+"k":Math.round(a+b)}</text><text x="${X+w/2}" y="${H-6}" text-anchor="middle">${MN[+x.m.slice(5)-1]}</text>`;
+    if(S.solarInstall&&mAdd(S.solarInstall,1)===x.m)g+=`<line x1="${X-bw*.15}" x2="${X-bw*.15}" y1="4" y2="${H-pb}" stroke="var(--sun)" stroke-width="2" stroke-dasharray="3 3"/><text x="${X-bw*.15}" y="${12}" text-anchor="middle" style="font-size:14px">☀️</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet">${g}</svg>`;
+}
+/* LESCO bill PDF text -> fields. lines: array of arrays of text items (top-to-bottom, left-to-right). */
+const BP_MON=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function bpNum(s){return parseFloat(String(s).replace(/,/g,""))}
+function parseLescoBill(lines,meters){
+  const latin=lines.map(l=>l.map(s=>s.replace(/[^\x20-\x7E]/g,"").trim()).filter(Boolean)).filter(l=>l.length);
+  const flat=latin.map(l=>l.join("  ")).join("\n");
+  const r={warnings:[]};
+  // reference number -> meter
+  const refm=flat.match(/\b(\d{2}\s?\d{5}\s?\d{7}U?)\b/);
+  r.ref=refm?refm[1].replace(/\s+/g," "):null;
+  if(r.ref&&meters){const key=r.ref.replace(/\D/g,"").slice(-7);
+    for(const[k,M]of Object.entries(meters))if((M.ref||"").replace(/\D/g,"").slice(-7)===key)r.meter=k}
+  // bill month: first "NOV 26" / "NOV 2026" not preceded by a day number
+  const mm=flat.match(new RegExp("(?<!\\d\\s)\\b("+BP_MON.join("|")+")\\s+(?:20)?(\\d{2})\\b"));
+  if(mm)r.m="20"+mm[2]+"-"+String(BP_MON.indexOf(mm[1])+1).padStart(2,"0");
+  // readings + units: a < b, b-a equals a nearby number
+  const ints=[];for(const l of latin)for(const t of l)if(/^-?[\d,]+$/.test(t))ints.push(bpNum(t));
+  outer:for(let i=0;i<ints.length;i++){const a=ints[i];if(a<100)continue;
+    for(let j=i+1;j<Math.min(ints.length,i+4);j++){const b=ints[j],u=b-a;if(u<0||u>5000||u>=a)continue;
+      for(let k=Math.max(0,i-3);k<Math.min(ints.length,j+4);k++)if(k!==i&&k!==j&&ints[k]===u){r.prev=a;r.present=b;r.units=u;break outer}}}
+  const g=(re)=>{const x=flat.match(re);return x?bpNum(x[1]):null};
+  if(/Net Electricity Charges/i.test(flat)){
+    r.base=g(/Net Electricity Charges\s+(?:[\d.]+\s*%\s+)?(-?[\d,.]+)/i);
+    r.taxes=g(/\bTaxes\s+(?:[\d.]+\s*%\s+)?(-?[\d,.]+)/i);
+    r.fpa=g(/Total FPA\s+(-?[\d,.]+)/i);
+    {const dm=flat.match(/READING\s*DATE\s*[:\-]?\s*(\d{1,2})[\s\-\/]+([A-Za-z]{3})[\s\-\/]+(\d{2,4})/i);
+     if(dm){const mi=BP_MON.indexOf(dm[2].toUpperCase());if(mi>=0)r.rdate=`${dm[3].length===2?"20"+dm[3]:dm[3]}-${String(mi+1).padStart(2,"0")}-${dm[1].padStart(2,"0")}`}}
+    r.total=g(/PAYABLE WITHIN[\s\S]{0,60}?DUE DATE\s+([\d,]+)/i)??g(/Grand Total\s+([\d,]+)/i);
+  }else{
+    const dec=[];for(const l of latin)for(const t of l)if(/^-?[\d,]+\.\d{2}$/.test(t))dec.push(bpNum(t));
+    find:for(let k=2;k<dec.length;k++)for(let i=0;i<k;i++)for(let j=i+1;j<k;j++)
+      if(Math.abs(dec[i]+dec[j]-dec[k])<1.01&&dec[i]>dec[j]){r.base=dec[i];r.taxes=dec[j];r.total=Math.round(dec[k]);break find}
+    r.fpa=null;
+  }
+  if(r.base!=null&&r.taxes!=null&&r.total!=null){const s=r.base+r.taxes+(r.fpa||0);if(Math.abs(s-r.total)>3)r.warnings.push(`Charges add up to ${Math.round(s)}, bill says ${r.total}`)}
+  // bill history table
+  r.history=[];const hre=new RegExp("\\b("+BP_MON.join("|")+")-?(\\d{2})\\s+(?:[A-Z]{2}\\s+)?(-?[\\d,]+)\\s+(-?[\\d,]+)","g");let h;
+  while((h=hre.exec(flat.replace(/\n/g,"  ")))){r.history.push({m:"20"+h[2]+"-"+String(BP_MON.indexOf(h[1])+1).padStart(2,"0"),u:bpNum(h[3]),rs:bpNum(h[4])})}
+  for(const k of["meter","m","units","base","taxes","total"])if(r[k]==null)r.warnings.push("Couldn't find "+k);
+  return r;
+}
+
+
+async function pdfLines(file){
+  const pdfjs=await import("./lib/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";
+  const doc=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;const out=[];
+  for(let p=1;p<=Math.min(doc.numPages,2);p++){const tc=await(await doc.getPage(p)).getTextContent();
+    const items=tc.items.filter(i=>i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5]})).sort((a,b)=>b.y-a.y||a.x-b.x);
+    const L=[];for(const it of items){const l=L.find(l=>Math.abs(l.y-it.y)<=3);if(l)l.it.push(it);else L.push({y:it.y,it:[it]})}
+    for(const l of L)out.push(l.it.sort((a,b)=>a.x-b.x).map(i=>i.s))}
+  return out;
+}
+let PENDING=[];
+function verdict(b){const g=bill(b.meter,b.units,b.m).total-b.total,a=Math.abs(g);
+  return a<=10?`<div class="pill ok" style="margin:8px 0">✓ Matches (±${rs(a)})</div>`:`<div class="pill ${a<=100?"close":"bad"}" style="margin:8px 0">Off by ${rs(a)}: check settings</div>`}
+async function uploadBills(inp){const files=[...inp.files];if(!files.length)return;
+  $("#billres").innerHTML=`<div class="card" style="text-align:center">Reading ${files.length} bill${files.length>1?"s":""}…</div>`;
+  PENDING=[];let html="";
+  for(const f of files){try{const r=parseLescoBill(await pdfLines(f),S.meters);r.file=f.name;PENDING.push(r)}catch(e){html+=`<div class="banner red">${esc(f.name)}: couldn't read this PDF (${esc(e.message)})</div>`}}
+  html+=PENDING.map((r,i)=>{const ok=r.meter&&r.m&&r.units!=null&&r.total!=null;
+    const b={m:r.m,meter:r.meter,units:r.units,base:r.base,fpa:r.fpa,taxes:r.taxes,total:r.total,prev:r.prev,present:r.present,rdate:r.rdate||null};
+    return `<div class="card" style="margin-top:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${ok?S.meters[r.meter].name+" · "+mName(r.m)+" bill":esc(r.file)}</b><b>${r.total!=null?rs(r.total):""}</b></div>
+    <div class="small">${r.units??"?"} units · reading ${r.prev??"?"} → ${r.present??"?"}${r.fpa!=null?" · FPA "+rs(r.fpa):""} · ${r.history.length} months of history</div>
+    ${r.warnings.length?`<div class="banner amber">${r.warnings.map(esc).join("<br>")}</div>`:""}
+    ${ok?checkHtml(b,false)+`<details><summary class="sub">Line by line</summary><div class="scroll">${cmpTable(b,-1).replace(/<h3>[\s\S]*?<\/h3>/,"")}</div></details>`:""}</div>`}).join("");
+  const good=PENDING.filter(r=>r.meter&&r.m&&r.units!=null&&r.total!=null);
+  if(good.length)html+=`<button class="btn" onclick="savePending()">Save ${good.length===1?"this bill":"these "+good.length+" bills"}</button>`;
+  $("#billres").innerHTML=html;inp.value="";
+}
+function saveBillObj(b,reading,hist){
+  S.bills=S.bills.filter(x=>!(x.m===b.m&&x.meter===b.meter));S.bills.push(b);S.bills.sort((a,c)=>a.m.localeCompare(c.m));
+  const put=(m,meter,u,r)=>{let h=S.history.find(x=>x.m===m);if(!h){h={m};S.history.push(h)}if(!h[meter]||m===b.m)h[meter]={u,rs:r}};
+  for(const x of hist||[])put(x.m,b.meter,x.u,x.rs);
+  put(b.m,b.meter,b.units,b.total);S.history.sort((a,c)=>a.m.localeCompare(c.m));
+  if(reading!=null&&!S.readings.some(r=>r.m===b.meter&&r.t.slice(0,10)===b.m+"-22"))S.readings.push({t:b.m+"-22T00:00",m:b.meter,r:reading,src:"bill"});
+  if(!(mAdd(b.m,-1) in S.fca))S.fca[mAdd(b.m,-1)]=null;
+}
+function savePending(){const good=PENDING.filter(r=>r.meter&&r.m&&r.units!=null&&r.total!=null);
+  for(const r of good)saveBillObj({m:r.m,meter:r.meter,units:r.units,base:r.base,fpa:r.fpa,taxes:r.taxes,total:r.total,prev:r.prev,present:r.present,rdate:r.rdate||null},r.present,r.history);
+  PENDING=[];closeSheet();after();}
+/* NEPRA FCA decision text -> {month:"YYYY-MM", rate:Number} (approved rate = last occurrence) */
+const FCA_MON=["january","february","march","april","may","june","july","august","september","october","november","december"];
+function parseFcaDecision(text,wantMonth){
+  const t=text.replace(/\s+/g," ");
+  const mo=wantMonth?FCA_MON[+wantMonth.slice(5)-1]:null, yr=wantMonth?wantMonth.slice(0,4):null;
+  const monRe=mo?mo.slice(0,3)+"[a-z]*\\s*,?\\s*"+yr:"("+FCA_MON.join("|")+")\\s*,?\\s*(20\\d\\d)";
+  let best=null,m;
+  // 1) "positive/negative FCA for <Month Year> i.e Rs.2.3673/kWh"
+  const r1=new RegExp("(positive|negative)\\s+F\\w{0,2}CA\\s+for\\s+(?:the\\s+month\\s+of\\s+)?"+monRe+"[^R]{0,40}Rs\\.?\\s*\\(?\\s*(-?\\d+\\.\\d+)","gi");
+  while((m=r1.exec(t))){best={rate:parseFloat(m[m.length-1])*(/negative/i.test(m[1])?-1:1),how:"decision"}}
+  if(best)return best;
+  // 2) last "F.. Ch.. Adjustment for <Month Year> [Decrease] (Rs.x/kWh)"
+  const r2=new RegExp("F\\w{2,5}\\s+Ch\\w{2,7}\\s+Adjustment\\s+for\\s+(?:the\\s+month\\s+of\\s+)?"+monRe+"\\s*(Increase|Decrease)?\\s*\\(?\\s*Rs\\.?\\s*\\(?\\s*(-?\\d+\\.\\d+)","gi");
+  while((m=r2.exec(t))){const neg=/decrease/i.test(m[m.length-2]||"")||/\(\s*Rs|Rs\.?\s*\(/.test(m[0]);best={rate:parseFloat(m[m.length-1])*(neg?-1:1),how:"table"}}
+  return best;
+}
+
+
+async function pdfText(buf){const pdfjs=await import("./lib/pdf.min.mjs");pdfjs.GlobalWorkerOptions.workerSrc="./lib/pdf.worker.min.mjs";
+  const doc=await pdfjs.getDocument({data:new Uint8Array(buf)}).promise;let t="";
+  for(let p=1;p<=doc.numPages;p++){const tc=await(await doc.getPage(p)).getTextContent();t+=tc.items.map(i=>i.str).join(" ")+"\n"}return t}
+let NEPRA_NOTE=null;
+async function checkNepra(force){
+  if(!online)return;S.fcaSrc=S.fcaSrc||{};S.nepra=S.nepra||{};
+  if(!force&&S.nepra.checked&&Date.now()-S.nepra.checked<6*3600e3)return;
+  let j;try{j=await(await fetch("api/nepra"+(force?"?force=1":""),{cache:"no-store"})).json()}catch(e){return}
+  if(j.error&&!(j.items||[]).length){S.nepra.error=j.error;return}
+  const first=Object.keys(S.fca).sort()[0]||"2026-07",news=[];
+  for(const it of(j.items||[]).filter(x=>x.kind==="fca"&&x.month>=first)){
+    if(S.fcaSrc[it.month]&&S.fcaSrc[it.month].src==="NEPRA")continue;
+    try{const buf=await(await fetch("api/nepra_pdf?u="+encodeURIComponent(it.path))).arrayBuffer();
+      const r=parseFcaDecision(await pdfText(buf),it.month);
+      if(r&&isFinite(r.rate)&&Math.abs(r.rate)<20){const old=S.fca[it.month];S.fca[it.month]=r.rate;
+        S.fcaSrc[it.month]={src:"NEPRA",date:it.date,url:"https://nepra.org.pk/"+it.path};
+        if(old==null||Math.abs(old-r.rate)>=0.01)news.push(`${MFULL[+it.month.slice(5)-1]}: Rs ${r.rate}`)}
+    }catch(e){}
+  }
+  const ff=(j.items||[]).filter(x=>x.kind.startsWith("ffca"));
+  S.nepra={checked:Date.now(),ffca:ff.find(x=>x.kind==="ffca-decision")?"decision":ff.length?"notice":null,ffcaTitle:(ff[0]||{}).title||"",ffcaUrl:ff[0]?"https://nepra.org.pk/"+ff[0].path:null};
+  if(news.length)NEPRA_NOTE="NEPRA fuel charge updated: "+news.join(", ");
+  save();render();
+}
+/* ---------- sheets ---------- */
+function sheet(html){$("#sheet").innerHTML=html;const d=$("#dlg");if(!d.open)d.showModal()}
+function closeSheet(){$("#dlg").close()}
+$("#dlg").addEventListener("click",e=>{if(e.target.id==="dlg")closeSheet()});
+function askSwitch(m){if(connected()===m)return;
+  sheet(`<h2>Solar on ${S.meters[m].name}</h2><p>When?</p>
+  <button class="btn" onclick="doSwitch('${m}',0)">Just now</button>
+  <div class="field"><label>Earlier</label><input type="datetime-local" id="swt" value="${localISO(new Date())}" style="font-size:15px;width:auto"></div>
+  <button class="btn gray" onclick="doSwitch('${m}',1)">Save earlier time</button><button class="btn gray" onclick="closeSheet()">Cancel</button>`)}
+function doSwitch(m,earlier){const t=earlier?$("#swt").value:localISO(new Date());if(!t)return;S.switches.push({t,m});closeSheet();after()}
+function setMode(m){S.switchMode=m;after()}
+function lastR(m){return[...S.readings].filter(r=>r.m===m).sort((a,b)=>pd(b.t)-pd(a.t))[0]}
+function openReading(){const a=lastR("M1"),b=lastR("M2");
+  sheet(`<h2>Meter readings</h2><p>Read <b>both</b> meters</p>
+  <div class="field"><label><span class="dot" style="background:var(--m1)"></span> Meter 1<br><span class="hint">last: ${a?a.r:"–"}</span></label><input id="r1" inputmode="decimal" placeholder="Enter reading"></div>
+  <div class="field"><label><span class="dot" style="background:var(--m2)"></span> Meter 2<br><span class="hint">last: ${b?b.r:"–"}</span></label><input id="r2" inputmode="decimal" placeholder="Enter reading"></div>
+  <button class="btn" onclick="saveReadings()">Save</button><button class="btn gray" onclick="closeSheet()">Cancel</button>`);setTimeout(()=>$("#r1").focus(),50)}
+function saveReadings(){const t=localISO(new Date());let n=0;
+  for(const[m,id]of[["M1","r1"],["M2","r2"]]){const v=parseFloat($("#"+id).value);if(isNaN(v))continue;const l=lastR(m);
+    if(l&&v<l.r&&!confirm(`${S.meters[m].name}: ${v} is lower than the last reading (${l.r}). Save anyway?`))return;S.readings.push({t,m,r:v,src:"manual"});n++}
+  closeSheet();if(n)after()}
+function openMeter(m){const now=new Date(),C=cycleOf(now),s=meterState(m,now,C),b=bill(m,s.fc,C.B);b.meter=m;
+  sheet(`<h2>${S.meters[m].name} · ${mName(C.B)} bill</h2><p>${Math.round(s.units)} units so far · about ${Math.round(s.fc)} by bill day (${Math.round(s.lo)}–${Math.round(s.hi)})</p>
+  <div class="card">${breakdown(b,[bill(m,s.lo,C.B).total,bill(m,s.hi,C.B).total])}</div>
+  <details style="margin-top:10px"><summary class="sub">How</summary><p style="text-align:left;font-size:13px">${s.basis.map(esc).join("; ")}</p></details>
+  <button class="btn gray" onclick="closeSheet()">Done</button>`)}
+function paybackCard(saved){
+  const P=S.solar||{};if(!(+P.cost>0))return"";
+  const cost=+P.cost,frac=Math.max(0,saved/cost),inst=P.installed?pd(P.installed):null,days=inst?Math.max(1,(new Date()-inst)/DAY):null;
+  const perMonth=days&&days>=7?saved/days*30.4:null,months=perMonth>0?(cost-saved)/perMonth:null;
+  const pace=months==null?"":months>24?`~${Math.round(months/12)} yrs to go`:`~${Math.round(months)} months to go`;
+  return`<div class="card hero" style="margin-top:12px">${ring(frac,frac,"var(--green)",(frac<0.1?f1(frac*100):Math.round(frac*100))+"%","paid back",108)}
+   <div><div style="font:700 22px/1.2 -apple-system,'SF Pro Rounded',sans-serif">${rs(saved)} <span class="small">of ${rs(cost)}</span></div>
+   <div class="lbl">${pace||rs(cost-saved)+" to go"}</div></div></div>`;
+}
+function openAdv(which){
+  let h="";
+  if(which==="bills")h=`<h2>Bills</h2><p>Both PDFs at once is fine</p>
+  <label class="btn" style="text-align:center">📄 Upload bill PDF<input type="file" accept="application/pdf,.pdf" multiple onchange="uploadBills(this)" style="display:none"></label>
+  <div id="billres"></div>
+  <div class="adv"><h4>Estimate vs actual</h4><div class="scroll">${S.bills.slice().reverse().map(b=>cmpTable(b,S.bills.indexOf(b))).join("")}</div>
+  <details style="margin-top:12px"><summary class="sub">Enter by hand</summary><form class="row" onsubmit="addBill(event)">
+  <label>Meter<select name="meter"><option value="M1">Meter 1</option><option value="M2">Meter 2</option></select></label>
+  <label>Bill month<input type="month" name="m" required></label><label>Units<input type="number" name="units" required style="width:80px"></label>
+  <label>Present reading<input type="number" name="reading" style="width:100px"></label><label>Net charges<input type="number" step="0.01" name="base" required style="width:100px"></label>
+  <label>FPA (blank if inside net)<input type="number" step="0.01" name="fpa" style="width:100px"></label><label>Taxes<input type="number" step="0.01" name="taxes" required style="width:90px"></label>
+  <label>Payable<input type="number" step="0.01" name="total" required style="width:100px"></label><button class="btn small">Add bill</button></form></details></div>`;
+  if(which==="logs")h=`<h2>History</h2><div class="adv"><h4>Solar switch</h4><table>${[...S.switches].map((s,i)=>({...s,i})).sort((a,b)=>pd(b.t)-pd(a.t)).map(s=>`<tr><td>${s.t.replace("T"," ")}</td><td>${S.meters[s.m].name}</td><td class="sub">${esc(s.note||"")}</td><td><button class="del" onclick="delItem('switches',${s.i})">✕</button></td></tr>`).join("")}</table>
+  <h4>Meter readings</h4><table>${S.readings.map((r,i)=>({...r,i})).sort((a,b)=>pd(b.t)-pd(a.t)).map(r=>`<tr><td>${r.t.replace("T"," ")}</td><td>${S.meters[r.m].name}</td><td class="n">${r.r}</td><td class="sub">${esc(r.src||"")}</td><td><button class="del" onclick="delItem('readings',${r.i})">✕</button></td></tr>`).join("")}</table>
+  <h4>Bill history</h4><table><tr><th>Bill</th><th class="n">M1</th><th class="n">M2</th><th class="n">Total</th></tr>${S.history.slice().reverse().map(x=>`<tr><td>${mName(x.m)}</td><td class="n">${x.M1?x.M1.u+" u · "+rs(x.M1.rs):"–"}</td><td class="n">${x.M2?x.M2.u+" u · "+rs(x.M2.rs):"–"}</td><td class="n">${rs((x.M1?x.M1.rs:0)+(x.M2?x.M2.rs:0))}</td></tr>`).join("")}</table></div>`;
+  if(which==="settings")h=`<h2>Settings</h2><form onsubmit="saveSettings(event)" class="adv">
+  ${["M1","M2"].map(m=>{const M=S.meters[m];return`<h4>${M.name}</h4><div style="display:flex;flex-wrap:wrap;gap:8px">
+   <label class="sub">Status<br><select name="${m}.status"><option ${M.status==="protected"?"selected":""}>protected</option><option ${M.status==="unprotected"?"selected":""}>unprotected</option></select></label>
+   <label class="sub">kW<br><input name="${m}.kw" type="number" step="0.5" value="${M.kw}" style="width:60px"></label>
+   <label class="sub">Tax %<br><input name="${m}.tax" type="number" step="0.01" value="${M.tax}" style="width:75px"></label>
+   <label class="sub">Adjust Rs<br><input name="${m}.calib" type="number" step="1" value="${M.calib}" style="width:70px"></label>
+   <label class="sub">Direct u/day<br><input name="${m}.direct" type="number" step="0.1" value="${M.direct}" style="width:70px"></label></div>`}).join("")}
+  <h4>Solar system</h4><div style="display:flex;flex-wrap:wrap;gap:8px">
+   <label class="sub">Total cost Rs<br><input name="solar.cost" type="number" step="1" value="${(S.solar||{}).cost??""}" style="width:110px"></label>
+   <label class="sub">Size kW<br><input name="solar.kwp" type="number" step="0.01" value="${(S.solar||{}).kwp??""}" style="width:70px"></label>
+   <label class="sub">Installed<br><input name="solar.installed" type="date" value="${(S.solar||{}).installed||""}"></label></div>
+  <h4>Solar switch</h4><div class="sub">${S.switchMode==="manual"?"You log the switch by hand.":"Worked out automatically from meter readings."}
+   <a href="#" onclick="event.preventDefault();setMode('${S.switchMode==="manual"?"auto":"manual"}')">${S.switchMode==="manual"?"Switch to automatic":"Log it by hand instead"}</a></div>
+  <h4>Fuel charge (FCA) per usage month · blank = not announced</h4><div class="sub" style="margin-bottom:6px">Filled in automatically from NEPRA (✓). Last checked: ${S.nepra&&S.nepra.checked?new Date(S.nepra.checked).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"never"} · <a href="#" onclick="event.preventDefault();this.textContent='checking…';checkNepra(true).then(()=>openAdv('settings'))">Check now</a></div><div style="display:flex;flex-wrap:wrap;gap:8px">${Object.keys(S.fca).sort().map(k=>`<label class="sub">${mName(k)}${(S.fcaSrc||{})[k]?" ✓":""}<br><input name="fca.${k}" value="${S.fca[k]??""}" style="width:70px"></label>`).join("")}
+  <label class="sub">Estimate<br><input name="fcaEst" value="${S.fcaEst}" style="width:70px"></label><label class="sub">Add month<br><input name="fcaNew" type="month"></label></div>
+  <h4>Fixed fuel charge (FFCA) · only if NEPRA approves it</h4><div class="sub" style="margin-bottom:6px">Fill these in from NEPRA's decision. For bills in this range, FPA = this rate × that bill's own units, instead of the rate for two months earlier × those units. Leave the rate blank to switch it off.</div>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><label class="sub">Rate Rs/unit<br><input name="ffca.rate" value="${(S.ffca||{}).rate??""}" style="width:80px"></label>
+  <label class="sub">First bill month<br><input name="ffca.from" type="month" value="${(S.ffca||{}).from||""}"></label><label class="sub">Last bill month<br><input name="ffca.to" type="month" value="${(S.ffca||{}).to||""}"></label></div>
+  <h4>Tariff (JSON)</h4><textarea name="tariff" rows="4" style="width:100%;font-family:ui-monospace,monospace;font-size:12px">${esc(JSON.stringify(S.tariff))}</textarea>
+  <button class="btn">Save settings</button></form>
+  <div class="adv"><h4>Backup</h4><button class="btn gray small" onclick="backup()">Download backup</button><label class="sub" style="display:block;margin-top:8px">Restore from file <input type="file" accept=".json" onchange="restore(this)"></label>
+  <label class="sub" style="display:block;margin-top:8px">Import solis_daily.csv <input type="file" accept=".csv" onchange="importCSV(this)"></label></div>`;
+  sheet(h+`<button class="btn gray" onclick="closeSheet()">Close</button>`);
+}
+</script>
+<script>
+/* ---------- actions ---------- */
+function after(){save();render()}
+function logSwitch(m){if(!confirm(`Log: solar switch moved to ${S.meters[m].name} now?`))return;S.switches=S.switches.filter(s=>!/assumed/.test(s.note||"")||S.switches.length>1);S.switches.push({t:localISO(new Date()),m});after()}
+function addSwitch(e){e.preventDefault();const f=new FormData(e.target);S.switches.push({t:f.get("t"),m:f.get("m")});after()}
+function addReading(e){e.preventDefault();const f=new FormData(e.target);S.readings.push({t:f.get("t"),m:f.get("m"),r:+f.get("r"),src:"manual"});after()}
+function delItem(k,i){if(confirm("Delete this entry?")){S[k].splice(i,1);after()}}
+function addBill(e){e.preventDefault();const f=new FormData(e.target),n=k=>f.get(k)===""?null:+f.get(k);
+  const b={m:f.get("m"),meter:f.get("meter"),units:n("units"),base:n("base"),fpa:n("fpa"),taxes:n("taxes"),total:n("total")};
+  S.bills=S.bills.filter(x=>!(x.m===b.m&&x.meter===b.meter));S.bills.push(b);S.bills.sort((a,c)=>a.m.localeCompare(c.m));
+  let h=S.history.find(x=>x.m===b.m);if(!h){h={m:b.m};S.history.push(h);S.history.sort((a,c)=>a.m.localeCompare(c.m))}h[b.meter]={u:b.units,rs:b.total};
+  if(n("reading")!=null)S.readings.push({t:b.m+"-22T00:00",m:b.meter,r:n("reading"),src:"bill"});
+  if(!(mAdd(b.m,-1) in S.fca))S.fca[mAdd(b.m,-1)]=null;after()}
+function saveSettings(e){e.preventDefault();const f=new FormData(e.target);
+  for(const m of["M1","M2"])for(const k of["status","kw","tax","calib","direct"]){const v=f.get(m+"."+k);S.meters[m][k]=k==="status"?v:+v}
+  for(const k of Object.keys(S.fca)){const v=f.get("fca."+k),nv=v===""?null:+v;if(nv!==S.fca[k]&&S.fcaSrc)delete S.fcaSrc[k];S.fca[k]=nv}
+  {const fr=f.get("ffca.rate");S.ffca={rate:fr===""?null:+fr,from:f.get("ffca.from")||null,to:f.get("ffca.to")||null}}
+  {const c=f.get("solar.cost"),k=f.get("solar.kwp"),d=f.get("solar.installed");S.solar={cost:c===""?null:+c,kwp:k===""?null:+k,installed:d||null};if(d)S.solarInstall=d.slice(0,7)}
+  S.fcaEst=+f.get("fcaEst");const nm=f.get("fcaNew");if(nm&&!(nm in S.fca))S.fca[nm]=null;
+  try{S.tariff=JSON.parse(f.get("tariff"))}catch(err){alert("Tariff JSON is invalid – not saved");return}
+  after();alert("Settings saved")}
+async function refresh(btn){if(BUSY)return;BUSY=true;render();
+  try{const r=await fetch("api/refresh",{method:"POST"});if(r.status===401){location.reload();return}
+    const j=await r.json();if(j.solis)SOL=j.solis;if(j.today)TD=j.today;if(j.extra)EX=j.extra;SERVER=j.server;
+    await checkNepra(true);
+    const d=await(await fetch("api/data",{cache:"no-store"})).json();if(d.state&&(d.state.rev||0)>(S.rev||0))S=d.state;
+    TOAST="Updated";}
+  catch(e){TOAST="Couldn't refresh. Check internet."}
+  BUSY=false;render();setTimeout(()=>{TOAST=null;render()},2500)}
+function importCSV(inp){const fl=inp.files[0];if(!fl)return;fl.text().then(t=>{const L=t.trim().split(/\r?\n/),hd=L.shift().split(",");
+  const days=L.map(l=>{const v=l.split(","),o={};hd.forEach((k,i)=>o[k.trim()]=i?+v[i]:v[i].trim());return o});SOL={fetched_at:new Date().toISOString(),days};
+  S.solisCache=SOL;after()})}
+function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({state:S,solis:SOL},null,1)],{type:"application/json"}));a.download="rana-power-backup-"+ymd(new Date())+".json";a.click()}
+function restore(inp){const fl=inp.files[0];if(!fl)return;fl.text().then(t=>{const j=JSON.parse(t);if(!confirm("Replace all current data with this backup?"))return;S=j.state||j;if(j.solis&&!online)SOL=j.solis;after()})}
+
+
+const _after=after;after=function(){_after();if($("#dlg").open&&!$("#sheet input[type=datetime-local]"))closeSheet()};
+load().then(()=>{if(!online&&S.solisCache)SOL=S.solisCache;render();setTimeout(logPredictions,1500)});
+</script>
+</body>
+</html>

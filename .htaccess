@@ -1,0 +1,20 @@
+# Rana House Power — Apache rules (cPanel)
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # private folders: never served
+  RewriteRule ^(app|data)(/|$) - [F,L]
+  RewriteRule ^(cron\.php)$ - [F,L]
+  RewriteRule ^(index|setup)\.php$ - [L]
+  # static files that exist are served directly (icons, manifest, chart libraries)
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^(lib/.*|icon\.png|icon-512\.png|manifest\.json)$ - [L]
+  # everything else goes through index.php (dashboard, login, api/*)
+  RewriteRule ^ index.php [QSA,L]
+</IfModule>
+<FilesMatch "\.(json|log|md)$">
+  Require all denied
+</FilesMatch>
+<Files "manifest.json">
+  Require all granted
+</Files>
