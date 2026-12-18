@@ -42,6 +42,12 @@ function jout($obj, $code = 200) {
 }
 function status_get() { return rj('status.json') ?: ['last_fetch' => null, 'last_error' => null]; }
 function server_status() { $s = status_get(); if (push_fresh()) { $s['last_error'] = null; $s['via_mac'] = true; } return $s; }
+// backup trigger: if the scheduled task hasn't run for 10 minutes, start it in the background via the web cron
+function kick_cron() {
+    $cs = rj('cron_state.json') ?: []; if (time() - ($cs['last_run'] ?? 0) < 600 || time() - ($cs['kicked'] ?? 0) < 300) return;
+    $cs['kicked'] = time(); wj('cron_state.json', $cs); $c = cfg(); if (empty($c['site_url']) || empty($c['cron_key'])) return;
+    try { http_req('GET', rtrim($c['site_url'], '/') . '/cron?key=' . $c['cron_key'], [], null, 2); } catch (Throwable $e) { }
+}
 function push_fresh($sec = 7200) { $p = status_get()['pushed_at'] ?? 0; return $p && time() - $p < $sec; }
 function status_set(array $kv) { $s = status_get(); foreach ($kv as $k => $v) $s[$k] = $v; wj('status.json', $s); }
 

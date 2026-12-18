@@ -2,7 +2,8 @@
 // Rana House Power — scheduled jobs. Run every 5 minutes from cPanel → Cron Jobs:
 //   */5 * * * * php /home/USERNAME/public_html/solar/cron.php >/dev/null 2>&1
 // (A web address with the cron key also works — see setup page.)
-if (PHP_SAPI !== 'cli' && !defined('RANA_WEB_CRON')) { http_response_code(403); exit('Forbidden'); }
+// some hosts run scheduled tasks with php-cgi, not php-cli: anything that isn't a web request is allowed
+if (PHP_SAPI !== 'cli' && !empty($_SERVER['REQUEST_METHOD']) && !defined('RANA_WEB_CRON')) { http_response_code(403); exit('Forbidden'); }
 require_once __DIR__ . '/app/util.php';
 require_once __DIR__ . '/app/solis.php';
 require_once __DIR__ . '/app/alerts.php';

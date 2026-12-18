@@ -30,7 +30,7 @@ if ($path === '/api/push' && $method === 'POST') {
     wj($in['file'], $in['data']);
     $kv = ['pushed_at' => time(), 'pushed_by' => substr((string)($in['from'] ?? 'mac'), 0, 40)];
     if (in_array($in['file'], ['solis_today.json', 'solis_daily.json'], true)) { $kv['last_fetch'] = date('Y-m-d\TH:i:s'); $kv['last_error'] = null; }
-    status_set($kv); jout(['ok' => true]);
+    status_set($kv); kick_cron(); jout(['ok' => true]);
 }
 // Telegram webhook (Telegram signs each call with our secret header)
 if ($path === '/tg' && $method === 'POST') {
@@ -53,6 +53,7 @@ if ($method === 'GET') {
         readfile(APP . '/dashboard.html'); exit;
     }
     if ($path === '/api/data') {
+        kick_cron();
         require_once APP . '/alerts.php';
         jout(['state' => rj('data.json'), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json'),
             'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'server' => server_status(), 'auth' => true]);
