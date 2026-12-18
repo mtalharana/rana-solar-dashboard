@@ -41,6 +41,7 @@ function jout($obj, $code = 200) {
     exit;
 }
 function status_get() { return rj('status.json') ?: ['last_fetch' => null, 'last_error' => null]; }
+function server_status() { $s = status_get(); if (push_fresh()) { $s['last_error'] = null; $s['via_mac'] = true; } return $s; }
 function push_fresh($sec = 7200) { $p = status_get()['pushed_at'] ?? 0; return $p && time() - $p < $sec; }
 function status_set(array $kv) { $s = status_get(); foreach ($kv as $k => $v) $s[$k] = $v; wj('status.json', $s); }
 

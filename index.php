@@ -55,7 +55,7 @@ if ($method === 'GET') {
     if ($path === '/api/data') {
         require_once APP . '/alerts.php';
         jout(['state' => rj('data.json'), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json'),
-            'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'server' => (function () { $s = status_get(); if (push_fresh()) $s['last_error'] = null; return $s; })(), 'auth' => true]);
+            'climate' => rj('solis_climate.json'), 'hourly' => rj('solis_hourly.json'), 'server' => server_status(), 'auth' => true]);
     }
     if ($path === '/api/whatsapp') { require_once APP . '/alerts.php'; jout(wa_public(wa_cfg())); }
     if ($path === '/api/nepra') { require_once APP . '/solis.php'; jout(nepra_items(isset($_GET['force']))); }
@@ -118,7 +118,7 @@ if ($method === 'POST') {
         $cs = rj('cron_state.json') ?: [];
         if (time() - ($cs['extra'] ?? 0) > 3 * 3600) { try { fetch_extra(); $cs['extra'] = time(); wj('cron_state.json', $cs); } catch (Throwable $e) { } }
         try { nepra_items(true); } catch (Throwable $e) { }
-        jout(['server' => status_get(), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json')]);
+        jout(['server' => server_status(), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json')]);
     }
     jout(['error' => 'not found'], 404);
 }
