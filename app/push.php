@@ -8,8 +8,9 @@ function ntfy_send($text, $title = 'Rana House', $prio = 'default') {
     $t = ntfy_topic(); if (!$t) return 0;
     $lines = explode("\n", str_replace('*', '', $text));
     if (count($lines) > 1 && strlen($lines[0]) < 90) { $title = $lines[0]; $text = trim(implode("\n", array_slice($lines, 1))); }
-    list($code, $out) = http_req('POST', ntfy_server() . '/' . rawurlencode($t),
-        ['Title: =?UTF-8?B?' . base64_encode($title) . '?=', 'Priority: ' . $prio, 'Content-Type: text/plain; charset=utf-8'], $text, 20);
+    $hd = ['Title: =?UTF-8?B?' . base64_encode($title) . '?=', 'Priority: ' . $prio, 'Content-Type: text/plain; charset=utf-8'];
+    if (!empty(cfg()['ntfy_token'])) $hd[] = 'Authorization: Bearer ' . cfg()['ntfy_token'];
+    list($code, $out) = http_req('POST', ntfy_server() . '/' . rawurlencode($t), $hd, $text, 20);
     if ($code >= 400) throw new RuntimeException("ntfy HTTP $code: " . substr($out, 0, 120));
     return 1;
 }

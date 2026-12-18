@@ -15,6 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$msg && !$first && $act !== 'main'
         elseif ($act === 'ntfy') {
             if (empty($c['ntfy_topic'])) $c['ntfy_topic'] = 'rana-house-' . bin2hex(random_bytes(6));
             $c['alert_email'] = implode(', ', array_filter(array_map('trim', explode(',', (string)($_POST['alert_email'] ?? ''))), function ($e) { return filter_var($e, FILTER_VALIDATE_EMAIL); }));
+            $tok = trim((string)($_POST['ntfy_token'] ?? '')); if ($tok !== '') $c['ntfy_token'] = preg_replace('/[^A-Za-z0-9_\-]/', '', $tok);
+            if (!empty($_POST['ntfy_token_clear'])) unset($c['ntfy_token']);
             $c['site_url'] = $site0; save_cfg($c); require_once APP . '/push.php'; $r = [];
             if (!empty($_POST['test'])) {
                 try { ntfy_send("✅ Rana House alerts are working\nرانا ہاؤس الرٹس کام کر رہے ہیں"); $r[] = 'push sent ✓'; } catch (Throwable $e) { $r[] = 'push failed: ' . $e->getMessage(); }
@@ -116,6 +118,8 @@ td{padding:6px 4px;vertical-align:top;font-size:14px}a{color:#007aff}</style></h
 <li>In the app tap <b>+</b> (Subscribe to topic) and enter exactly:<br><b style="font-size:18px;user-select:all"><?= $h($c['ntfy_topic']) ?></b></li>
 <li>Do this on every phone that should get alerts (yours, your uncle's). Keep the name private.</li></ol><?php endif; ?>
 <form method="post"><input type="hidden" name="act" value="ntfy"><label>Also email alerts to (optional)</label><input name="alert_email" value="<?= $h($c['alert_email'] ?? '') ?>" placeholder="you@gmail.com">
+<?php if (!empty($c['ntfy_topic'])): ?><details style="margin:8px 0"><summary style="cursor:pointer;color:#6e6e73">Push says "limit reached"? (shared server)</summary><p style="font-size:14px;color:#6e6e73">Your website shares its internet address with other sites, so ntfy's free per-address limit can run out. Fix: make a free account at <a href="https://ntfy.sh/signup" target="_blank">ntfy.sh/signup</a> → Account → Access tokens → Create, and paste the token here. Pushes then count against your own account.</p>
+<label>ntfy access token <?= !empty($c['ntfy_token']) ? '(set ✓, leave blank to keep)' : '(optional)' ?></label><input name="ntfy_token" placeholder="tk_…" autocomplete="off"></details><?php endif; ?>
 <label style="display:flex;gap:8px;align-items:center;color:#1c1c1e"><input type="checkbox" name="test" value="1" checked style="width:auto"> Send a test alert</label><button><?= empty($c['ntfy_topic']) ? 'Create alert channel' : 'Save' ?></button></form>
 <p style="font-size:14px;color:#6e6e73">Alerts: breaker switch times, power cut / back, overload, solar data stopped, reading reminder (7 pm), evening summary (8 pm). Times and on/off are in the dashboard → More → Alerts.</p></div>
 <?php endif; ?>
