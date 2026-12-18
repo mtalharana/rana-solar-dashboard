@@ -29,6 +29,8 @@ function doPost(e) {
   return out({ ok: true, name: b.name, folder: folder.getUrl() });
 }
 function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+// Run this once from the editor (select "authorize" → ▶ Run) so Google asks for both permissions
+function authorize() { DriveApp.getRootFolder(); UrlFetchApp.fetch('https://www.google.com'); }
 JS;
 }
 /** Send one backup file. Secrets (keys, password, WhatsApp/Telegram tokens) are never included. */
