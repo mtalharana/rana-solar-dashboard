@@ -48,8 +48,11 @@ function http_req($method, $url, $headers = [], $body = null, $timeout = 30) {
     if (function_exists('curl_init')) {
         $ch = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $timeout, CURLOPT_CONNECTTIMEOUT => 15,
-            CURLOPT_FOLLOWLOCATION => true, CURLOPT_HTTPHEADER => $headers, CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_FOLLOWLOCATION => true, CURLOPT_HTTPHEADER => $headers,
             CURLOPT_USERAGENT => 'RanaHouseDashboard/2']);
+        // plain POST (not CUSTOMREQUEST) so a 302 redirect is followed with GET — Google Apps Script needs this
+        if ($method === 'POST') curl_setopt($ch, CURLOPT_POST, true);
+        elseif ($method !== 'GET') curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
         if ($body !== null) curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
         $out = curl_exec($ch);
         if ($out === false) { $e = curl_error($ch); curl_close($ch); throw new RuntimeException("Network: $e"); }
