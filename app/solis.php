@@ -16,13 +16,43 @@ function solis_post($path, $payload) {
     $md5 = base64_encode(md5($body, true));
     $date = gmdate('D, d M Y H:i:s') . ' GMT';
     $sig = base64_encode(hash_hmac('sha1', "POST\n$md5\napplication/json\n$date\n$path", $c['key_secret'], true));
-    list($code, $out) = http_req('POST', SOLIS_BASE . $path, ["Content-MD5: $md5", 'Content-Type: application/json', "Date: $date",
-        "Authorization: API {$c['key_id']}:$sig"], $body, 40);
+    $auth = "API {$c['key_id']}:$sig"; $relay = !empty($c['gdrive_url']) && !empty($c['solis_relay']);
+    $direct = !$relay || (status_get()['relay_since'] ?? 0) < time() - 86400;   // retry the direct route once a day
+    $code = 0; $out = '';
+    if ($direct) {
+        try { list($code, $out) = http_req('POST', SOLIS_BASE . $path, ["Content-MD5: $md5", 'Content-Type: application/json', "Date: $date", "Authorization: $auth"], $body, 40);
+              if ($relay) status_set(['relay_since' => 0, 'solis_route' => 'direct']); }
+        catch (RuntimeException $e) {
+            if (!$relay && !empty($c['gdrive_url']) && strpos($e->getMessage(), 'Network') === 0 && (status_get()['relay_checked'] ?? 0) < time() - 3600) {
+                status_set(['relay_checked' => time()]);   // port blocked: switch to the Google route if the script has it
+                try { if (relay_ping() === 'ok') { $c['solis_relay'] = 1; save_cfg($c); $relay = true; } } catch (Throwable $e2) { }
+            }
+            if (!$relay) throw $e; status_set(['relay_since' => time()]); $direct = false;
+        }
+    }
+    if (!$direct) list($code, $out) = solis_relay($path, $md5, $date, $auth, $body);
     if ($code >= 400) throw new RuntimeException("HTTP $code on $path: " . substr($out, 0, 200));
     $d = json_decode($out, true, 512, JSON_BIGINT_AS_STRING);
     if (!$d || empty($d['success']) || (string)($d['code'] ?? '') !== '0')
         throw new RuntimeException("API error on $path: " . ($d['code'] ?? '?') . ' ' . ($d['msg'] ?? substr($out, 0, 120)));
     return $d['data'];
+}
+/** SolisCloud call through the owner's Google Apps Script (same web app as the Drive backup). */
+function solis_relay($path, $md5, $date, $auth, $body) {
+    $c = cfg();
+    list($code, $out) = http_req('POST', $c['gdrive_url'], ['Content-Type: application/json'],
+        json_encode(['secret' => $c['gdrive_secret'] ?? '', 'action' => 'solis', 'path' => $path, 'md5' => $md5, 'date' => $date, 'auth' => $auth, 'body' => $body], JSON_UNESCAPED_SLASHES), 60);
+    $j = json_decode($out, true);
+    if (!$j || empty($j['ok'])) throw new RuntimeException('Google relay: ' . ($j['error'] ?? "HTTP $code " . substr(strip_tags($out), 0, 120)));
+    status_set(['solis_route' => 'google']);
+    return [(int)$j['code'], (string)$j['body']];
+}
+/** Is the Google relay installed? Old scripts only know backups, so the ping is a harmless tiny file for them. */
+function relay_ping() {
+    $c = cfg(); if (empty($c['gdrive_url'])) return 'no Google script yet';
+    list($code, $out) = http_req('POST', $c['gdrive_url'], ['Content-Type: application/json'],
+        json_encode(['secret' => $c['gdrive_secret'] ?? '', 'action' => 'ping', 'name' => 'rana-relay-ping.json', 'content' => '{}']), 40);
+    $j = json_decode($out, true); return !empty($j['relay']) ? 'ok' : 'old script';
 }
 function kwh($r, $k) {
     $v = is_numeric($r[$k] ?? null) ? (float)$r[$k] : 0.0;

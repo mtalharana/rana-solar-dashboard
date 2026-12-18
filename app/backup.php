@@ -12,6 +12,13 @@ const KEEP_DAYS = 90;
 function doPost(e) {
   const b = JSON.parse(e.postData.contents);
   if (b.secret !== SECRET) return out({ ok: false, error: 'bad secret' });
+  if (b.action === 'ping') return out({ ok: true, relay: 2 });
+  if (b.action === 'solis') {  // your host blocks port 13333, so Google makes the SolisCloud call for it
+    if (!/^\/v1\/api\/[A-Za-z]+$/.test(b.path)) return out({ ok: false, error: 'bad path' });
+    const r = UrlFetchApp.fetch('https://www.soliscloud.com:13333' + b.path, { method: 'post', contentType: 'application/json',
+      headers: { 'Content-MD5': b.md5, 'Date': b.date, 'Authorization': b.auth }, payload: b.body, muteHttpExceptions: true });
+    return out({ ok: true, code: r.getResponseCode(), body: r.getContentText() });
+  }
   const it = DriveApp.getFoldersByName(FOLDER);
   const folder = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER);
   const same = folder.getFilesByName(b.name);

@@ -32,9 +32,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$msg && !$first && $act !== 'main'
         } elseif ($act === 'tg_test') { require_once APP . '/telegram.php'; list($n, $e) = tg_broadcast("✅ Rana House alerts are working\nرانا ہاؤس الرٹس کام کر رہے ہیں"); $msg = $n ? "Test sent to $n chat(s) ✓" : ('Not sent: ' . implode('; ', $e) ?: 'no linked chats yet'); }
         elseif ($act === 'tg_unlink') { $c['tg_chats'] = array_values(array_filter($c['tg_chats'] ?? [], function ($x) { return (string)$x['id'] !== (string)($_POST['id'] ?? ''); })); save_cfg($c); $msg = 'Removed.'; }
         elseif ($act === 'gd') {
-            $u = trim((string)($_POST['gdrive_url'] ?? ''));
+            $u = trim((string)($_POST['gdrive_url'] ?? '')); if ($u === '' && !empty($c['gdrive_url'])) $u = $c['gdrive_url'];
             if (!preg_match('#^https://script\.google\.com/macros/s/[\w-]+/exec$#', $u)) throw new RuntimeException('Paste the Web app URL (it starts with https://script.google.com/macros/s/ and ends with /exec).');
             $c['gdrive_url'] = $u; save_cfg($c); require_once APP . '/backup.php'; $msg = 'Backup test ✓ ' . gdrive_backup();
+        } elseif ($act === 'relay') {
+            require_once APP . '/solis.php'; $p = relay_ping();
+            if ($p !== 'ok') throw new RuntimeException($p === 'old script' ? 'Your Google script is still the old version: paste the new code, then Deploy → Manage deployments → ✏️ → Version: New version → Deploy.' : $p);
+            $c['solis_relay'] = 1; save_cfg($c); status_set(['relay_since' => time()]);
+            $s = solis_post('/v1/api/userStationList', ['pageNo' => 1, 'pageSize' => 5]);
+            $msg = 'Google route ✓ SolisCloud answered: ' . ($s['page']['records'][0]['stationName'] ?? 'plant found') . '. Solar data now comes straight to the website.';
         } elseif ($act === 'gd_test') { require_once APP . '/backup.php'; $msg = 'Backup ✓ ' . gdrive_backup(); }
         elseif ($act === 'mail') {
             $to = implode(', ', array_filter(array_map('trim', explode(',', (string)($_POST['report_to'] ?? ''))), function ($e) { return filter_var($e, FILTER_VALIDATE_EMAIL); }));
@@ -135,6 +141,11 @@ td{padding:6px 4px;vertical-align:top;font-size:14px}a{color:#007aff}</style></h
 <form method="post"><input type="hidden" name="act" value="tg"><label>Bot token<?= !empty($c['tg_token']) ? ' (set ✓, leave blank to reconnect)' : '' ?></label><input name="tg_token" autocomplete="off"><button><?= empty($c['tg_token']) ? 'Connect bot' : 'Reconnect' ?></button></form></div>
 
 <div class="card"><h2>5. Google Drive nightly backup</h2>
+<?php if (!empty($c['gdrive_url']) && empty($c['solis_relay'])): ?><div style="background:#fff4e5;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px"><b>🔁 Script update: lets Google fetch your solar data</b> (your host blocks SolisCloud's port 13333).<ol style="padding-left:18px;margin:6px 0">
+<li>Open <a href="https://script.google.com/home" target="_blank">your Rana House script</a> → click in the code → <b>Cmd+A</b>, then paste the code below (it's the same plus 10 lines) → 💾 Save.</li>
+<li><b>Deploy → Manage deployments</b> → ✏️ → Version: <b>New version</b> → Deploy. If asked, Authorize again. The URL stays the same.</li>
+<li>Press <b>Test Google route</b>.</li></ol><form method="post" style="margin:0"><input type="hidden" name="act" value="relay"><button>Test Google route</button></form></div><?php endif; ?>
+<?php if (!empty($c['solis_relay'])): ?><p style="font-size:14px">🔁 Solar data route: <b><?= (status_get()['solis_route'] ?? '') === 'direct' ? 'direct' : 'via your Google script' ?></b></p><?php endif; ?>
 <ol style="padding-left:18px;margin:0 0 8px"><li>Open <a href="https://script.google.com/home/projects/create" target="_blank">script.google.com → New project</a> (signed in to your Google account).</li>
 <li>Delete what's there, paste <b>all</b> of the code below, press 💾 Save.</li>
 <li><b>Deploy → New deployment</b> → ⚙️ type <b>Web app</b> → Execute as: <b>Me</b> → Who has access: <b>Anyone</b> → Deploy → Authorize (choose your account → Advanced → Go to project → Allow).</li>
