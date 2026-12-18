@@ -225,11 +225,11 @@ function meterState(meter,now,C){
     const h=S.history[S.history.length-1],r=(h&&h[meter]?h[meter].u:0)/30;direct=0;
     units=r*(nt-cs)/DAY;basis.push("no Solis data or readings: last bill's daily average");
   }
-  const left=(C.e-now)/DAY, a7=avg7(), conn=connected()===meter;
+  const left=(C.e-now)/DAY, a7=gridDaily(), conn=connected()===meter;
   let rate=direct+(conn&&a7!=null?a7:0);
   if(!haveSolis&&!latest){const h=S.history[S.history.length-1];rate=(h&&h[meter]?h[meter].u:0)/30}
   const remain=rate*left,fc=units+remain;
-  basis.push(`forecast: ${conn&&a7!=null?`7-day grid avg ${f1(a7)}/day (switch on this meter) + `:""}direct loads ${f1(direct)}/day (${directSrc}) × ${f1(left)} days left`);
+  basis.push(`forecast: ${conn&&a7!=null?`learned grid use ${f1(a7)}/day (switch on this meter) + `:""}direct loads ${f1(direct)}/day (${directSrc}) × ${f1(left)} days left`);
   return{units,fc,lo:units+remain*.8,hi:units+remain*1.2,rate,direct,directSrc,conn,basis,left};
 }
 
@@ -592,9 +592,10 @@ function tune(kind){let z=[];
   const need=kind==="bill"?3:7;if(z.length<need)return{s:1,n:z.length,need};return{s:Math.max(.6,Math.min(2.5,qt(z,.8))),n:z.length,need}}
 const widen=(q,s)=>[q[1]-(q[1]-q[0])*s,q[1],q[1]+(q[2]-q[1])*s];
 // power cuts: recent days count more (half-life 5 days)
-function cutModel(){const now=new Date(),C=cuts().filter(c=>c.e-c.b>=10*60e3),inst=pd((S.solar||{}).installed||"2026-11-22").getTime();
+function cutModel(at,hl){const now=at?new Date(at):new Date(),C=cuts().filter(c=>c.e-c.b>=10*60e3),inst=pd((S.solar||{}).installed||"2026-11-22").getTime();
+  if(hl==null)hl=at?5:((learn()||{}).cut||{}).hl||5;
   let sw=0,so=0,st=[];const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let k7=0,k14=0,n7=0,n14=0;
-  for(let a=1;a<=21;a++){const d0=day0-a*DAY;if(d0<inst)break;const w=Math.pow(.5,(a-1)/5),cs=C.filter(c=>c.b>=d0&&c.b<d0+DAY),o=cs.length?1:0;
+  for(let a=1;a<=21;a++){const d0=day0-a*DAY;if(d0<inst)break;const w=Math.pow(.5,(a-1)/hl),cs=C.filter(c=>c.b>=d0&&c.b<d0+DAY),o=cs.length?1:0;
     sw+=w;so+=w*o;for(const c of cs){const t=new Date(c.b);st.push({m:t.getHours()*60+t.getMinutes(),w,d:c.e-c.b})}
     if(a<=7){k7+=o;n7++}else if(a<=14){k14+=o;n14++}}
   const wq=(arr,q)=>{if(!arr.length)return null;const s=[...arr].sort((x,y)=>x.m-y.m),T=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=q*T)return x.m}return s[s.length-1].m};
@@ -648,10 +649,14 @@ function predMonth(){const now=new Date(),C=cycleOf(now),r=rng(+C.B.replace("-",
   for(const m of["M1","M2"]){out.m[m].rs=widen(out.m[m].rs,tn.s);out.m[m].u=widen(out.m[m].u,tn.s)}return out}
 
 function predTomorrow(){const now=new Date(),tm=ymd(new Date(now.getTime()+DAY)),pos=possible(tm),w=wx(tm),t0=ymd(now);
-  const used=solisDays().filter(d=>d.date<t0).slice(-7).map(selfUse),ts=tune("sol");
-  let sol=null;if(used.length>=3){const q=widen([qt(used,.25),med(used),qt(used,.75)],ts.s).map(v=>Math.max(0,v));sol=pos!=null?q.map(v=>Math.min(v,pos)):q}
+  const used=solisDays().filter(d=>d.date<t0).slice(-7).map(selfUse),ts=tune("sol"),L=learn()||{};
+  const lq=x=>x&&x.next!=null?[Math.max(0,x.next+x.lo),x.next,Math.max(0,x.next+x.hi)]:null;
+  let sol=null;
+  if(L.sol&&L.sol.next!=null){let m=L.sol.next;if(pos!=null)m=Math.min(m,pos);sol=[Math.max(0,m+L.sol.lo),m,Math.max(0,m+L.sol.hi)];if(pos!=null)sol=sol.map(v=>Math.min(v,pos))}
+  else if(used.length>=3){const q=widen([qt(used,.25),med(used),qt(used,.75)],ts.s).map(v=>Math.max(0,v));sol=pos!=null?q.map(v=>Math.min(v,pos)):q}
+  const load=lq(L.load),grid=lq(L.grid);
   const cm=cutModel(),ov=overloads().filter(o=>o.b>=now.getTime()-14*DAY).length,nc=cuts().filter(c=>c.b>=now.getTime()-14*DAY).length;
-  return{date:tm,pos,w,sol,cutP:cm.p,cutDays:cm.last7[0]+cm.prev7[0],n:cm.last7[1]+cm.prev7[1],win:cm.win,dur:cm.dur,cm,ovRate:nc?Math.min(1,ov/nc):0,ts}}
+  return{date:tm,pos,w,sol,load,grid,cutP:cm.p,cutDays:cm.last7[0]+cm.prev7[0],n:cm.last7[1]+cm.prev7[1],win:cm.win,dur:cm.dur,cm,ovRate:nc?Math.min(1,ov/nc):0,ts}}
 
 function predYear(){const now=new Date(),C=cycleOf(now),P=PA(),r=rng(+C.B.replace("-","")*7+1),N=300,M=[],pm=predMonth(),D=ddModel(),YS=climYears(),pr=prSys().v;
   for(let i=1;i<=12;i++){const B=mAdd(C.B,i),ly=lastYear(B),cl=[];
@@ -680,11 +685,52 @@ function predYear(){const now=new Date(),C=cycleOf(now),P=PA(),r=rng(+C.B.replac
   return{P,D,pr,months:M.filter(x=>x.w.length).map(x=>({B:x.B,w:q(x.w),wo:med(x.wo),sv:q(x.sv),m2:med(x.m2),used:med(x.used),pos:med(x.pos),house:med(x.house),ac:x.ac.length?med(x.ac):null,sunAC:x.cl.length?med(x.cl.map(c=>c.sun)):null})),
     year:{w:q(yW),wo:med(yWo),sv:q(yS)},pay:pay.length?q(pay):null,cost}}
 
+/* ---- daily learning: every day, replay the past and keep whatever predicted best ---- */
+// For each daily value we test several ways of forecasting it on every past day (using only what was known
+// before that day), keep the one with the smallest recent error, correct its bias and size its range from
+// the real misses. Recent days count more (half-life 10 days). Recomputed every day as new data arrives.
+let LRN=null;
+function learn(){const t0=ymd(new Date()),days=solisDays().filter(d=>d.date<t0);
+  const key=t0+"|"+days.length+"|"+(days.length?days[days.length-1].date:"")+"|"+((EX&&EX.alarms)||[]).length;
+  if(LRN&&LRN.key===key)return LRN.v;let v=null;
+  try{v={};
+    const T={load:d=>+d.load_kwh||0,sol:selfUse,grid:d=>+d.grid_import_kwh||0};
+    const wsum=a=>a.reduce((x,y)=>x+y,0);
+    for(const k of Object.keys(T)){const y=days.map(T[k]);if(y.length<6){v[k]={n:y.length,need:6};continue}
+      let best=null,base7=null;
+      const avg=a=>a.reduce((x,z)=>x+z,0)/a.length;
+      for(const N of[2,3,5,7,10,14])for(const how of["median","average"]){const E=[];
+        for(let i=Math.max(2,y.length-30);i<y.length;i++){const prev=y.slice(Math.max(0,i-N),i);if(prev.length<2)continue;
+          let p=how==="median"?med(prev):avg(prev);if(k==="sol"){const c=possible(days[i].date);if(c!=null)p=Math.min(p,c)}
+          E.push({i,p,a:y[i],w:Math.pow(.5,(y.length-1-i)/10)})}
+        if(E.length<4)continue;const mae=wsum(E.map(e=>e.w*Math.abs(e.a-e.p)))/wsum(E.map(e=>e.w));
+        if(!best||mae<best.mae-1e-9)best={N,how,mae,E};if(N===7&&how==="average")base7=mae}
+      if(!best){v[k]={n:y.length,need:6};continue}
+      const E=best.E,n=E.length,W=wsum(E.map(e=>e.w));
+      // bias: weighted mean of log(actual/predicted), shrunk toward "no correction" while samples are few
+      const lr=wsum(E.map(e=>e.w*Math.log(Math.max(.05,e.a)/Math.max(.05,e.p))))/W,f=Math.max(.7,Math.min(1.4,Math.exp(lr*n/(n+5))));
+      const res=E.map(e=>e.a-e.p*f),lo=qt(res,.1),hi=qt(res,.9);
+      const inside=E.filter(e=>e.a>=e.p*f+lo&&e.a<=e.p*f+hi).length;
+      const mae=wsum(E.map(e=>e.w*Math.abs(e.a-e.p*f)))/W;   // after bias correction
+      const last=y.slice(-best.N),next=(best.how==="median"?med(last):avg(last))*f;
+      v[k]={N:best.N,how:best.how,f,mae:Math.min(mae,best.mae),lo,hi,n,inside,next,old:base7!=null?base7:best.mae,last:E.slice(-7).map(e=>({d:days[e.i].date,p:e.p*f,a:e.a}))}}
+    // power cuts: which memory length forecast past days best (Brier score)
+    const C=cuts().filter(c=>c.e-c.b>=10*60e3),inst=pd((S.solar||{}).installed||"2026-11-22").getTime(),cd=new Set(C.map(c=>ymd(new Date(c.b))));
+    if(EX&&EX.alarms){const D=[];for(let a=1;a<=28;a++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-a);if(d.getTime()-7*DAY<inst)break;D.push(d)}
+      let best=null;
+      for(const hl of[2,3,5,8,13]){let b=0;for(const d of D){const p=cutModel(d.getTime(),hl).p;b+=(p-(cd.has(ymd(d))?1:0))**2}
+        if(D.length&&(!best||b<best.b-1e-9))best={hl,b}}
+      v.cut=best&&D.length>=5?{hl:best.hl,brier:best.b/D.length,n:D.length,base:wsum(D.map(d=>{const p=cutModel(d.getTime(),5).p;return(p-(cd.has(ymd(d))?1:0))**2}))/D.length}:{n:D.length,need:5}}
+  }catch(e){console.error(e);v=null}
+  LRN={key,v};return v}
+// learned daily grid units (falls back to the 7-day average)
+function gridDaily(){const L=learn();return L&&L.grid&&L.grid.next!=null?L.grid.next:avg7()}
+
 /* ---- look-back: keep one snapshot a day, score it when the truth arrives ---- */
 function logPredictions(){if(!online||!S)return;const t=ymd(new Date());S.predLog=S.predLog||[];if(S.predLog.some(x=>x.d===t))return;
   try{const m=predMonth(),tm=predTomorrow();
     S.predLog.push({d:t,B:m.B,M1:m.m.M1.u.map(Math.round),M2:m.m.M2.u.map(Math.round),rs:m.rs.map(Math.round),
-      td:tm.date,cut:+tm.cutP.toFixed(2),sol:tm.sol?tm.sol.map(v=>+v.toFixed(1)):null});
+      td:tm.date,cut:+tm.cutP.toFixed(2),sol:tm.sol?tm.sol.map(v=>+v.toFixed(1)):null,load:tm.load?tm.load.map(v=>+v.toFixed(1)):null,grid:tm.grid?tm.grid.map(v=>+v.toFixed(1)):null,win:tm.win||null});
     if(S.predLog.length>400)S.predLog=S.predLog.slice(-400);save()}catch(e){console.error(e)}}
 function actualBill(B){const h=S.history.find(x=>x.m===B);const g=m=>{if(h&&h[m])return{u:h[m].u,rs:h[m].rs};const b=S.bills.find(x=>x.m===B&&x.meter===m);return b?{u:b.units,rs:b.total}:null};
   const a=g("M1"),b=g("M2");return a&&b?{u1:a.u,u2:b.u,rs:(a.rs||0)+(b.rs||0)}:null}
@@ -695,10 +741,12 @@ function retroBills(){const L=S.predLog||[],out=[];const Bs=[...new Set(L.map(x=
     out.push({B,ent,first,uP:ent.M1[1]+ent.M2[1],uA:A.u1+A.u2,rsP:ent.rs,rsA:A.rs,inside:A.rs>=ent.rs[0]&&A.rs<=ent.rs[2]})}
   return out.sort((a,b)=>a.B<b.B?1:-1)}
 function retroDaily(){const L=(S.predLog||[]).filter(x=>x.td&&x.td<ymd(new Date()));const C=cuts().filter(c=>c.e-c.b>=10*60e3);
-  const cutDays=new Set(C.map(c=>ymd(new Date(c.b))));let right=0,n=0,brier=0;const sol=[];
+  const cutDays=new Set(C.map(c=>ymd(new Date(c.b))));let right=0,n=0,brier=0;const sol=[],other={load:[],grid:[]},win={n:0,hit:0};
   for(const x of L){if(!(EX&&EX.alarms))break;const hap=cutDays.has(x.td);n++;brier+=(x.cut-(hap?1:0))**2;if((x.cut>=.5)===hap)right++;
-    const d=solisDays().find(s=>s.date===x.td);if(d&&x.sol)sol.push({p:x.sol[1],lo:x.sol[0],hi:x.sol[2],a:selfUse(d),in:selfUse(d)>=x.sol[0]-.05&&selfUse(d)<=x.sol[2]+.05})}
-  return{n,right,brier:n?brier/n:null,sol}}
+    const d=solisDays().find(s=>s.date===x.td);if(d&&x.sol)sol.push({p:x.sol[1],lo:x.sol[0],hi:x.sol[2],a:selfUse(d),in:selfUse(d)>=x.sol[0]-.05&&selfUse(d)<=x.sol[2]+.05});
+    for(const[k,f]of[["load",z=>+z.load_kwh],["grid",z=>+z.grid_import_kwh]])if(d&&x[k]){const a=f(d);other[k].push({p:x[k][1],a,in:a>=x[k][0]-.05&&a<=x[k][2]+.05})}
+    if(hap&&x.win){const c=C.find(c=>ymd(new Date(c.b))===x.td);if(c){const t=new Date(c.b),m=t.getHours()*60+t.getMinutes();win.n++;if(m>=x.win[0]-30&&m<=x.win[1]+30)win.hit++}}}
+  return{n,right,brier:n?brier/n:null,sol,load:other.load,grid:other.grid,win}}
 
 /* ---- the Ahead tab ---- */
 function chance(p){return p<.02?"almost no chance":p<.15?"unlikely":p<.4?"possible":p<.6?"about even":p<.85?"likely":"very likely"}
@@ -714,9 +762,14 @@ function aheadPane(){
   const hmF=m=>ampm(m);
   h+=`<div class="sec">Tomorrow</div><div class="three">
    <div class="tile"><div class="ic">${wxIcon(tm.w)||"☀️"}</div><div class="v">${tm.pos!=null?"~"+Math.round(tm.pos):"–"}</div><div class="k">units possible</div></div>
-   <div class="tile"><div class="ic">🏠</div><div class="v">${tm.sol?f1(tm.sol[1]):"–"}</div><div class="k">units you'll use</div></div>
+   <div class="tile"><div class="ic">🏠</div><div class="v">${tm.sol?f1(tm.sol[1]):"–"}</div><div class="k">solar units used</div></div>
    <div class="tile"><div class="ic">🔌</div><div class="v">${Math.round(tm.cutP*100)}%</div><div class="k">power cut</div></div></div>
-   <div class="small" style="margin:8px 4px 0">${tm.cutP>=.5&&tm.win?`Cut ${chance(tm.cutP)}, around <b>${hmF(tm.win[0])}–${hmF(tm.win[1])}</b>${tm.dur?`, about ${dur(tm.dur)}`:""}`:`Cut ${chance(tm.cutP)}`} · last 7 days: ${tm.cm.last7[0]} of ${tm.cm.last7[1]}${tm.cm.prev7[1]?`, week before: ${tm.cm.prev7[0]} of ${tm.cm.prev7[1]}`:""}</div>`;
+   <div class="small" style="margin:8px 4px 0">${tm.cutP>=.5&&tm.win?`Cut ${chance(tm.cutP)}, around <b>${hmF(tm.win[0])}–${hmF(tm.win[1])}</b>${tm.dur?`, about ${dur(tm.dur)}`:""}`:`Cut ${chance(tm.cutP)}`} · last 7 days: ${tm.cm.last7[0]} of ${tm.cm.last7[1]}${tm.cm.prev7[1]?`, week before: ${tm.cm.prev7[0]} of ${tm.cm.prev7[1]}`:""}</div>
+   ${tm.load||tm.grid?`<div class="small" style="margin:4px 4px 0">${tm.load?`House ~<b>${f1(tm.load[1])}</b> units`:""}${tm.load&&tm.grid?" · ":""}${tm.grid?`LESCO ~<b>${f1(tm.grid[1])}</b> units (${f1(tm.grid[0])}–${f1(tm.grid[2])})`:""}</div>`:""}`;
+  // daily learning (one line here, details below)
+  const LR=learn();
+  if(LR){const ks=["load","sol","grid"].filter(k=>LR[k]&&LR[k].mae!=null),gain=ks.length?ks.reduce((s,k)=>s+(LR[k].old>0?1-LR[k].mae/LR[k].old:0),0)/ks.length:0,nd=ks.length?Math.max(...ks.map(k=>LR[k].n)):0;
+    if(nd)h+=`<div class="small" style="margin:8px 4px 0">🧠 Re-checked against the last ${nd} days this morning${gain>.02?` · daily forecasts now <b>${Math.round(gain*100)}% closer</b> than a plain 7-day average`:""}</div>`}
   // your day (hourly)
   const hp=hourlyProfile();
   if(hp)DX+=`<div class="sec">Your day</div><div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div>
@@ -756,11 +809,20 @@ function aheadPane(){
   if(KEY.length)h+=`<div class="sec">What to do</div>`+ul(KEY);
   if(REST.length)DX+=`<div class="sec">Other findings</div>`+ul(REST);
   // look-back
+  if(LR){const nm={load:"🏠 House use",sol:"☀️ Solar used",grid:"⚡ LESCO units"},rows=[];
+    for(const k of["load","sol","grid"]){const x=LR[k];if(!x)continue;
+      if(x.mae==null){rows.push(`<tr><td>${nm[k]}</td><td class="n sub" colspan="3">needs ${x.need} days (${x.n} yet)</td></tr>`);continue}
+      const c=Math.round((x.f-1)*100);
+      rows.push(`<tr><td>${nm[k]}<div class="sub">last ${x.N} days${Math.abs(c)>=2?`, ${c>0?"+":""}${c}% correction`:""}</div></td><td class="n">±${f1(x.mae)}<div class="sub">was ±${f1(x.old)}</div></td><td class="n">${x.inside}/${x.n}<div class="sub">in range</div></td><td class="n">${f1(x.next)}<div class="sub">tomorrow</div></td></tr>`)}
+    const cu=LR.cut;
+    DX+=`<div class="sec">What it learned today</div><div class="card"><table><tr><th>Daily value</th><th class="n">Avg miss</th><th class="n">Hit</th><th class="n">Next</th></tr>${rows.join("")}</table>
+     <div class="small" style="margin-top:8px">${cu&&cu.hl?`🔌 Power cuts: remembering the last <b>${cu.hl} days</b> most strongly predicted past cuts best (score ${cu.brier.toFixed(2)} vs ${cu.base.toFixed(2)} before; lower is better).`:`🔌 Power-cut tuning starts after ${cu&&cu.need||5} days of alarm data.`}</div>
+     <div class="small" style="margin-top:6px">Every morning it replays each past day using only what was known before it, tries 2–14 day memories, keeps the best, corrects any steady over- or under-shoot and sets the range from real misses. Meter forecasts use the learned LESCO units.</div></div>`}
   DX+=`<div class="sec">How good were past predictions?</div><div class="card">`;
   if(RB.length){DX+=`<table><tr><th>Bill</th><th class="n">Predicted</th><th class="n">Actual</th><th class="n">Off by</th></tr>${RB.map(x=>{const e=x.rsA-x.rsP[1];return`<tr><td>${mName(x.B)}<div class="sub">said on ${+x.ent.d.slice(8)} ${MN[+x.ent.d.slice(5,7)-1]}</div></td><td class="n">${rs(x.rsP[1])}<div class="sub">${rs(x.rsP[0])}–${rs(x.rsP[2])}</div></td><td class="n">${rs(x.rsA)}</td><td class="n">${e>=0?"+":""}${rs(e)}<div class="sub">${x.inside?"in range ✓":"outside ✗"}</div></td></tr>`}).join("")}</table>`;
     if(cal.n)DX+=`<div class="small" style="margin-top:6px">Learned: real bills came in ${Math.abs(Math.round((cal.f-1)*100))}% ${cal.f>=1?"higher":"lower"} than predicted. Forecasts are now corrected.</div>`}
   else DX+=`<div class="small">First bill check after the ${BN} bill arrives (upload it under More).</div>`;
-  if(RD.n)DX+=`<div class="small" style="margin-top:8px">🔌 Power-cut calls right on <b>${RD.right} of ${RD.n}</b> days${RD.sol.length?` · ☀️ solar-use forecast in range on <b>${RD.sol.filter(x=>x.in).length} of ${RD.sol.length}</b> days`:""}</div>`;
+  if(RD.n)DX+=`<div class="small" style="margin-top:8px">🔌 Power-cut calls right on <b>${RD.right} of ${RD.n}</b> days${RD.win.n?` · cut time right on <b>${RD.win.hit} of ${RD.win.n}</b>`:""}${RD.sol.length?` · ☀️ solar use in range <b>${RD.sol.filter(x=>x.in).length} of ${RD.sol.length}</b>`:""}${RD.load.length?` · 🏠 house <b>${RD.load.filter(x=>x.in).length} of ${RD.load.length}</b>`:""}${RD.grid.length?` · ⚡ LESCO <b>${RD.grid.filter(x=>x.in).length} of ${RD.grid.length}</b>`:""}</div>`;
   else DX+=`<div class="small" style="margin-top:8px">Daily forecasts are saved from today and scored the next day.</div>`;
   DX+=`</div>`;
   // how it works (live)
