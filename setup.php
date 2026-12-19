@@ -90,6 +90,7 @@ label{display:block;font-size:14px;color:#6e6e73;margin:10px 0 4px}input{width:1
 button{margin-top:16px;width:100%;padding:14px;border:none;border-radius:12px;background:#007aff;color:#fff;font:600 17px system-ui}
 code{display:block;background:#f2f2f7;border-radius:8px;padding:10px;font-size:13px;word-break:break-all}.ok{color:#248a3d}.bad{color:#d70015}.m{padding:10px 12px;border-radius:10px;background:#fff4d6;margin-bottom:14px}
 td{padding:6px 4px;vertical-align:top;font-size:14px}a{color:#007aff}</style></head><body><main>
+<?php if (!$first): ?><a href="./#more" style="display:inline-block;margin:0 0 4px;font-size:17px;text-decoration:none">‹ Dashboard</a><?php endif; ?>
 <h1>☀️ Rana House · Setup</h1>
 <?php if ($msg): ?><div class="m"><?= $h($msg) ?></div><?php endif; ?>
 <form method="post" class="card"><h2><?= $first ? '1. Choose a password' : 'Change settings' ?></h2>
@@ -159,4 +160,4 @@ td{padding:6px 4px;vertical-align:top;font-size:14px}a{color:#007aff}</style></h
 <label style="display:flex;gap:8px;align-items:center;color:#1c1c1e"><input type="checkbox" name="send_now" value="1" style="width:auto"> Send last month's report now as a test</label><button>Save</button></form>
 <p style="font-size:14px;color:#6e6e73">Bills (estimate and actual), solar used and saved, power cuts, forecast check, next month. Check your spam folder the first time.</p></div>
 <?php endif; ?>
-</main></body></html>
+<?php if (!$first): ?><p style="text-align:center"><a href="./#more">‹ Back to the dashboard</a></p><?php endif; ?></main></body></html>
