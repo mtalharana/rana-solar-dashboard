@@ -441,7 +441,7 @@ function potentialCard(){
   const conn=connected()||"M1",C=cycleOf(now),rate=marginal(conn,meterState(conn,now,C).fc,C.B);
   let h=`<div class="sec">Sun potential</div><div class="three">`;
   if(Y&&pY){const used=selfUse(Y),un=Math.max(0,pY-used);
-    h+=`<div class="tile"><div class="ic">📈</div><div class="v">${Math.round(Math.min(1,used/pY)*100)}%</div><div class="k">used yesterday</div></div>
+    h+=`<div class="tile"><div class="ic">📈</div><div class="v">${Math.round(Math.min(1,used/pY)*100)}%</div><div class="k">used yesterday (${dLab(new Date(Date.now()-DAY))})</div></div>
     <div class="tile"><div class="ic">🌥</div><div class="v">${f1(un)}</div><div class="k">units unused</div></div>`}
   h+=`<div class="tile"><div class="ic">⏱</div><div class="v">${f1(full)}</div><div class="k">full hours today</div></div></div>`;
   if(Y&&pY){const un=Math.max(0,pY-selfUse(Y));if(un>1)h+=`<div class="small" style="margin:8px 4px 0">≈ ${rs(un*rate)} of sun unused yesterday · run loads 11–3</div>`}
@@ -758,6 +758,11 @@ function learn(){const t0=ymd(new Date()),days=solisDays().filter(d=>d.date<t0);
   }catch(e){console.error(e);v=null}
   LRN={key,v};return v}
 // one-line "what it learned" note for each tab
+// dates beside "today", "tomorrow" etc.
+const WDN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function dLab(d){d=typeof d==="string"?pd(d):d;return `${WDN[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()]}`}
+function dTag(x){return `<span style="font-weight:500;font-size:14px;color:var(--mute);text-transform:none;letter-spacing:0;white-space:nowrap"> · ${x}</span>`}
+function dRange(a,b){a=typeof a==="string"?pd(a):a;b=typeof b==="string"?pd(b):b;return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MN[b.getMonth()]}`:`${a.getDate()} ${MN[a.getMonth()]} – ${b.getDate()} ${MN[b.getMonth()]}`}
 function learnNote(tab){const L=learn();if(!L)return"";const n=x=>`<div class="small" style="margin:8px 4px 0">🧠 ${x}</div>`;
   try{
   if(tab==="bill"){const ms=["M1","M2"].map(m=>[m,L.meters&&L.meters[m]]).filter(x=>x[1]&&x[1].n);if(!ms.length)return n("Meter forecasts are checked against each new reading you add.");
@@ -812,17 +817,17 @@ function aheadPane(){
   let h="",DX="";try{
   const pm=predMonth(),tm=predTomorrow(),py=predYear(),P=py.P,cal=calib(),RB=retroBills(),RD=retroDaily(),BN=MFULL[+pm.B.slice(5)-1];
   // this month
-  h+=`<div class="sec" style="margin-top:8px">${BN} bills</div><div class="card hero"><div style="font-size:48px;line-height:1">🎯</div><div><div class="amt">${rs(pm.rs[1])}</div>
+  h+=`<div class="sec" style="margin-top:8px">${BN} bills${(()=>{const C=cycleOf(new Date(+pm.B.slice(0,4),+pm.B.slice(5)-1,15));return dTag(dRange(C.s,new Date(C.e.getTime()-DAY)))})()}</div><div class="card hero"><div style="font-size:48px;line-height:1">🎯</div><div><div class="amt">${rs(pm.rs[1])}</div>
    <div class="lbl">most likely, both meters<br>8 in 10 chance: ${rs(pm.rs[0])} – ${rs(pm.rs[2])}</div></div></div>
    <div class="two" style="margin-top:12px">${["M1","M2"].map(m=>{const x=pm.m[m];return`<div class="tile"><div class="k">${S.meters[m].name}</div><div class="v">${Math.round(x.u[1])} u</div><div class="k">${rs(x.rs[1])} · ${Math.round(x.u[0])}–${Math.round(x.u[2])} u</div></div>`}).join("")}</div>
    ${pm.m.M1.p200>=.02?`<div class="banner amber" style="margin-top:10px">⚠️ Meter 1 has a ${Math.round(pm.m.M1.p200*100)}% chance of crossing 200 units</div>`:pm.m.M1.p100>=.15&&pm.m.M1.p100<=.85?`<div class="small" style="margin:8px 4px 0">Meter 1 may cross 100 units (${Math.round(pm.m.M1.p100*100)}%), which raises its rate</div>`:""}`;
   // tomorrow
   const hmF=m=>ampm(m);
-  h+=`<div class="sec">Tomorrow</div><div class="three">
+  h+=`<div class="sec">Tomorrow${dTag(dLab(tm.date))}</div><div class="three">
    <div class="tile"><div class="ic">${wxIcon(tm.w)||"☀️"}</div><div class="v">${tm.pos!=null?"~"+Math.round(tm.pos):"–"}</div><div class="k">units possible</div></div>
    <div class="tile"><div class="ic">🏠</div><div class="v">${tm.sol?f1(tm.sol[1]):"–"}</div><div class="k">solar units used</div></div>
    <div class="tile"><div class="ic">🔌</div><div class="v">${Math.round(tm.cutP*100)}%</div><div class="k">power cut</div></div></div>
-   <div class="small" style="margin:8px 4px 0">${tm.cutP>=.5&&tm.win?`Cut ${chance(tm.cutP)}, around <b>${hmF(tm.win[0])}–${hmF(tm.win[1])}</b>${tm.dur?`, about ${dur(tm.dur)}`:""}`:`Cut ${chance(tm.cutP)}`} · last 7 days: ${tm.cm.last7[0]} of ${tm.cm.last7[1]}${tm.cm.prev7[1]?`, week before: ${tm.cm.prev7[0]} of ${tm.cm.prev7[1]}`:""}</div>
+   <div class="small" style="margin:8px 4px 0">${tm.cutP>=.5&&tm.win?`Cut ${chance(tm.cutP)}, around <b>${hmF(tm.win[0])}–${hmF(tm.win[1])}</b>${tm.dur?`, about ${dur(tm.dur)}`:""}`:`Cut ${chance(tm.cutP)}`} · last 7 days (${dRange(new Date(Date.now()-7*DAY),new Date(Date.now()-DAY))}): ${tm.cm.last7[0]} of ${tm.cm.last7[1]}${tm.cm.prev7[1]?`, week before: ${tm.cm.prev7[0]} of ${tm.cm.prev7[1]}`:""}</div>
    ${tm.load||tm.grid?`<div class="small" style="margin:4px 4px 0">${tm.load?`House ~<b>${f1(tm.load[1])}</b> units`:""}${tm.load&&tm.grid?" · ":""}${tm.grid?`LESCO ~<b>${f1(tm.grid[1])}</b> units (${f1(tm.grid[0])}–${f1(tm.grid[2])})`:""}</div>`:""}`;
   // daily learning (one line here, details below)
   const LR=learn();
@@ -830,11 +835,11 @@ function aheadPane(){
     if(nd)h+=`<div class="small" style="margin:8px 4px 0">🧠 Re-checked against the last ${nd} days this morning${gain>.02?` · daily forecasts now <b>${Math.round(gain*100)}% closer</b> than a plain 7-day average`:""}</div>`}
   // your day (hourly)
   const hp=hourlyProfile();
-  if(hp)DX+=`<div class="sec">Your day</div><div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div>
+  if(hp)DX+=`<div class="sec">Your day${dTag("typical hours, "+dRange(new Date(Date.now()-hp.days*DAY),new Date(Date.now()-DAY)))}</div><div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div>
    <div class="small" style="margin-top:6px">Average of last ${hp.days} days. About <b>${f1(hp.spare)} units</b> of sun a day go unused${hp.peak?`, most around <b>${ampm(hp.peak.h*60)}–${ampm(hp.peak.h*60+60)}</b> (${f1(hp.peak.g/1000)} kW spare)`:""}.</div></div>`;
   // year
   if(py.months.length){
-   h+=`<div class="sec">Next 12 months</div><div class="card"><table><tr><td>Bills with solar</td><td class="n"><b>${rs(py.year.w[1])}</b></td></tr><tr><td class="sub">Without solar</td><td class="n sub">${rs(py.year.wo)}</td></tr><tr class="tot"><td>Solar saves</td><td class="n" style="color:#248a3d">${rs(py.year.sv[1])}</td></tr></table></div>`;
+   h+=`<div class="sec">Next 12 months${py.months.length?dTag((a=>a.slice(0,4)===py.months[py.months.length-1].B.slice(0,4)?MN[+a.slice(5)-1]:MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[0].B)+" – "+(B=>MN[+B.slice(5)-1]+" "+B.slice(0,4))(py.months[py.months.length-1].B)):""}</div><div class="card"><table><tr><td>Bills with solar</td><td class="n"><b>${rs(py.year.w[1])}</b></td></tr><tr><td class="sub">Without solar</td><td class="n sub">${rs(py.year.wo)}</td></tr><tr class="tot"><td>Solar saves</td><td class="n" style="color:#248a3d">${rs(py.year.sv[1])}</td></tr></table></div>`;
    DX+=`<div class="sec">Month by month</div><div class="card"><div class="chart" style="height:220px"><canvas id="cAhead"></canvas></div>
     <table style="margin-top:8px"><tr><th>Bill</th><th class="n">Likely</th><th class="n">No solar</th><th class="n">Saves</th></tr>
     ${py.months.map(x=>`<tr><td style="white-space:nowrap">${mName(x.B)}</td><td class="n" style="white-space:nowrap">${rs(x.w[1])}</td><td class="n sub" style="white-space:nowrap">${rs(x.wo)}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(x.sv[1])}</td></tr>`).join("")}
@@ -988,17 +993,17 @@ function todaySection(st,C,conn,td,today){
   const selfPct=home>0?Math.max(0,Math.min(100,Math.round((home-grid)/home*100))):0;
   const rate=conn?marginal(conn,st[conn].fc,C.B):0,cost=grid*rate,saved=Math.max(0,home-grid)*rate;
   const dlt=(v,y,inv)=>{if(y==null||new Date().getHours()<21)return"";const d=v-y;if(Math.abs(d)<0.05)return`<div class="delta" style="color:var(--mute)">same as yesterday</div>`;const good=inv?d<0:d>0;return`<div class="delta ${good?"dn":"up"}">${d>0?"▲":"▼"} ${f1(Math.abs(d))} vs yesterday</div>`};
-  let h=`<div class="sec">Right now</div><div class="card">`;
+  let h=`<div class="sec">Right now${dTag(T&&T.fetched_at?(d=>dLab(d)+", "+ampm(d.getHours()*60+d.getMinutes()))(new Date(T.fetched_at)):dLab(new Date()))}</div><div class="card">`;
   if(n){h+=flowSVG(n,conn);
     const age=n.ts?Math.round((Date.now()-n.ts)/60000):null,on=+L.state===1;
     h+=`<div class="health"><span>${on?"🟢 Online":"🔴 Offline"}</span>${L.inverterTemperature!=null?`<span>🌡 <b>${f1(L.inverterTemperature)}°C</b></span>`:""}${L.uAc1?`<span>🔌 <b>${Math.round(L.uAc1)} V</b></span>`:""}${L.fac?`<span>〰️ <b>${(+L.fac).toFixed(1)} Hz</b></span>`:""}${(()=>{const c=stick();return c?`<span>📶 ${c.on?"Wi-Fi ok":"<b style='color:var(--red)'>Wi-Fi off</b>"}</span>`:""})()}${age!=null?`<span>${age<1?"now":age+" min ago"}</span>`:""}</div>`;
     if(!on)h+=`<div class="banner red">Inverter offline</div>`;
   }else h+=`<div class="small" style="text-align:center">Tap Refresh for live data</div>`;
-  h+=`</div><div class="sec">So far today</div><div class="three">
+  h+=`</div><div class="sec">So far today${dTag(dLab(new Date()))}</div><div class="three">
    <div class="tile"><div class="ic">☀️</div><div class="v">${f1(solar)}</div><div class="k">sun</div>${dlt(solar,yd&&yd.solar_kwh)}</div>
    <div class="tile"><div class="ic">⚡️</div><div class="v">${f1(grid)}</div><div class="k">LESCO</div>${dlt(grid,yd&&yd.grid_import_kwh,true)}</div>
    <div class="tile"><div class="ic">💰</div><div class="v">${rs(saved)}</div><div class="k">saved</div></div></div>`;
-  const todayMore=`<div class="sec">More today</div><div class="three">
+  const todayMore=`<div class="sec">More today${dTag(dLab(new Date()))}</div><div class="three">
    <div class="tile"><div class="ic">🏠</div><div class="v">${f1(home)}</div><div class="k">home</div>${dlt(home,yd&&yd.load_kwh,true)}</div>
    <div class="tile"><div class="ic">🌗</div><div class="v">${selfPct}%</div><div class="k">on solar</div></div>
    <div class="tile"><div class="ic">💸</div><div class="v">${rs(cost)}</div><div class="k">LESCO cost</div></div></div>`;
