@@ -63,6 +63,7 @@ svg text{fill:var(--mute);font:10px -apple-system,sans-serif}
 .story .line{font-size:19px;line-height:1.3;font-weight:500}.story .soft{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.4}
 .glance{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.glance>div{background:var(--card);border-radius:18px;padding:14px 12px}
 .glance b{display:block;font:700 24px/1.1 -apple-system,"SF Pro Rounded",sans-serif;margin-top:4px}.glance span{font-size:13px;color:var(--mute)}
+.hl{font:600 19px/1.32 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.01em;margin:-4px 4px 14px}.hl .soft{display:block;font:400 14px/1.4 -apple-system,sans-serif;color:var(--mute);margin-top:4px}
 .okline{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:16px 6px 0}
 .rowcard{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mini{border:none;background:var(--fill);color:var(--m1);font:600 15px -apple-system,sans-serif;border-radius:12px;padding:10px 14px;cursor:pointer;white-space:nowrap}
@@ -254,10 +255,10 @@ function breakdown(b,lohi){
   return `<table>
   ${r(`Energy <span class="sub">${esc(b.E.slab)}</span>`,b.E.e)}
   ${r(`Fixed charge <span class="sub">${b.E.fixRate} × ${S.meters[b.meter].kw} kW</span>`,b.fixed)}
-  ${r(`Adjustment <span class="sub">(calibrated)</span>`,b.adj)}
-  ${r(`FPA <span class="sub">${b.fca.ffca?"Fixed FFCA "+b.fca.rate+" × this month's "+f1(b.ru)+" u":mName(b.ref)+" FCA "+b.fca.rate+" × "+b.ru+" u"}</span>`,b.fpa,b.fca.est?' <span class="est">EST.</span>':"")}
+  ${r(`Adjustment`,b.adj)}
+  ${r(`Fuel charge <span class="sub">Rs ${b.fca.rate} × ${b.fca.ffca?f1(b.ru):b.ru} units</span>`,b.fpa,b.fca.est?' <span class="est">estimate</span>':"")}
   ${r(`Taxes <span class="sub">${S.meters[b.meter].tax}%</span>`,b.taxes)}
-  <tr class="tot"><td>Total ${lohi?`<span class="sub">range ${rs(lohi[0])} – ${rs(lohi[1])}</span>`:""}</td><td class="n">${rs(b.total)}</td></tr></table>`;
+  <tr class="tot"><td>Total ${lohi?`<span class="sub">likely ${rs(lohi[0])} – ${rs(lohi[1])}</span>`:""}</td><td class="n">${rs(b.total)}</td></tr></table>`;
 }
 function marginal(meter,u,B){return bill(meter,u+1,B).total-bill(meter,u,B).total}
 function protStreak(meter){let n=0;for(let i=S.history.length-1;i>=0;i--){const h=S.history[i][meter];if(h&&h.u<=200)n++;else break}return n}
@@ -412,15 +413,15 @@ function savingsSection(){
   return h;
 }
 function savingsTable(){const R=solarSavings();if(!R.length)return"";const total=R.reduce((s,r)=>s+r.savedSoFar,0);
-  let h=`<div class="sec">Bill by bill</div><div class="card"><table><tr><th>Bill</th><th class="n">Solar units</th><th class="n">Bill without solar</th><th class="n">Saved</th></tr>`;
+  let h=`<div class="sec">Bill by bill</div><div class="card"><table><tr><th>Bill</th><th class="n">Solar</th><th class="n">Without solar</th><th class="n">Saved</th></tr>`;
   for(const r of[...R].reverse())h+=`<tr style="cursor:pointer" onclick="openSaving('${r.B}')"><td>${mName(r.B)}${r.est?' <span class="est">estimate</span>':""}</td><td class="n">${Math.round(r.sun)}</td><td class="n">${rs(r.without)}</td><td class="n" style="color:#248a3d;font-weight:600">${rs(r.saved)}</td></tr>`;
   return h+`<tr class="tot"><td>Total</td><td></td><td></td><td class="n" style="color:#248a3d">${rs(total)}</td></tr></table></div>`}
 function openSaving(B){const r=solarSavings().find(x=>x.B===B);if(!r)return;
   const row=(l,v,c="")=>`<tr><td>${l}</td><td class="n"${c}>${v}</td></tr>`;
-  let h=`<h2>Solar savings · ${mName(B)} bill</h2><p>${r.live?"Estimate":"Billed"} · ${f1(r.sun)} ☀️ units</p>`;
+  let h=`<div class="story" style="margin:4px 4px 14px"><div class="kick">${MFULL[+B.slice(5)-1]} ${B.slice(0,4)} bill${r.live?" · estimate":""}</div><div class="big" style="font-size:44px;color:var(--green)">${rs(r.saved)}</div><div class="line">saved by ${f1(r.sun)} solar units.</div></div>`;
   for(const m of["M1","M2"]){const x=r.m[m];if(!x)continue;
     h+=`<div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px;font-size:17px">${S.meters[m].name}</h3><table>
-    ${row("Units",`${Math.round(x.u)} + ${Math.round(x.s)} ☀️`)}
+    ${row("Units from LESCO + solar",`${Math.round(x.u)} + ${Math.round(x.s)}`)}
     ${row("Bill without solar",rs(x.without))}${row("Bill with solar",rs(x.with))}
     ${x.later>0.5?row("Fuel charge later",rs(x.later)):""}
     <tr class="tot"><td>Saved</td><td class="n" style="color:#248a3d">${rs(x.saved)}</td></tr></table>
@@ -458,33 +459,34 @@ function potentialCard(){
   const now=new Date(),yd=ymd(new Date(now-DAY)),tm=ymd(new Date(now.getTime()+DAY)),Y=solisDays().find(d=>d.date===yd),pY=possible(yd),pT=possible(tm),w=wx(tm);
   const T=todayData(),L=(T&&T.live)||{},solarT=L.eToday!=null?+L.eToday:0,full=solarT/kwp();
   const conn=connected()||"M1",C=cycleOf(now),rate=marginal(conn,meterState(conn,now,C).fc,C.B);
-  let h=`<div class="sec">Sun potential${dTag("yesterday "+dLab(new Date(now-DAY))+" · today")}</div><div class="three">`;
+  let h=`<div class="sec">Sun</div>`;
+  if(Y&&pY){const used=selfUse(Y),un=Math.max(0,pY-used);h+=hl(`Yesterday you used <b>${Math.round(Math.min(1,used/pY)*100)}%</b> of the sun your panels could make.`,un>1?`About ${rs(un*rate)} of free power was left on the roof. Run heavy loads 11 am – 3 pm.`:"")}
+  h+=`<div class="three">`;
   if(Y&&pY){const used=selfUse(Y),un=Math.max(0,pY-used);
     h+=`<div class="tile"><div class="ic">📈</div><div class="v">${Math.round(Math.min(1,used/pY)*100)}%</div><div class="k">of sun used yesterday</div></div>
     <div class="tile"><div class="ic">🌥</div><div class="v">${f1(un)}</div><div class="k">units unused yesterday</div></div>`}
   h+=`<div class="tile"><div class="ic">⏱</div><div class="v">${f1(full)}</div><div class="k">hours of full sun today</div></div></div>`;
-  if(Y&&pY){const un=Math.max(0,pY-selfUse(Y));if(un>1)h+=`<div class="small" style="margin:8px 4px 0">≈ ${rs(un*rate)} of sun unused yesterday · run loads 11–3</div>`}
-  if(pT)h+=`<div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>${wxIcon(w)} Tomorrow</span><b>~${Math.round(pT)} units possible</b></div>`;
   return h}
 function stringCard(){
   const T=todayData();if(!T&&!(EX&&EX.strings))return"";const s=strings(),L=s.L;
   const cell=(n,u,i,p)=>`<div class="tile"><div class="k">${n}</div><div class="v">${Math.round(+p||0)} W</div><div class="k">${f1(+u||0)} V · ${f1(+i||0)} A</div></div>`;
-  return`<div class="sec">Panel strings</div><div class="two">${cell("PV1",L.uPv1,L.iPv1,L.pow1)}${cell("PV2",L.uPv2,L.iPv2,L.pow2)}</div>
-   <div class="small" style="margin:8px 4px 0;${s.bad?"color:var(--red);font-weight:600":""}">${esc(s.note)}</div>`}
+  return`<div class="sec">Panels</div>${hl(s.bad?`<span style="color:var(--red)">${esc(s.note)}</span>`:esc(s.note))}<div class="two">${cell("PV1",L.uPv1,L.iPv1,L.pow1)}${cell("PV2",L.uPv2,L.iPv2,L.pow2)}</div>`}
 function yearCard(){
   const M=(EX&&EX.months)||[],LT=EX&&EX.lifetime;if(!M.length&&!LT)return"";
-  let h=`<div class="sec">By month</div><div class="card">`;
+  let h=`<div class="sec">Month by month</div>${LT&&LT.load_kwh>0?hl(`Since ${(d=>d.getDate()+" "+MN[d.getMonth()])(pd((S.solar||{}).installed||"2026-11-22"))}, <b>${Math.round(LT.solar_kwh/LT.load_kwh*100)}%</b> of your power came from the sun.`,`${Math.round(LT.solar_kwh)} solar units · ${Math.round(LT.grid_import_kwh)} from LESCO`):""}<div class="card">`;
   if(M.length)h+=`<div class="chart" style="height:200px"><canvas id="cMonths"></canvas></div>`;
-  if(LT)h+=`<div class="small" style="margin-top:8px;text-align:center">Since ${(d=>d.getDate()+" "+MN[d.getMonth()])(pd((S.solar||{}).installed||"2026-11-22"))}: <b style="color:var(--ink)">${Math.round(LT.solar_kwh)}</b> solar units · <b style="color:var(--ink)">${Math.round(LT.grid_import_kwh)}</b> from LESCO · <b style="color:var(--ink)">${Math.round(LT.load_kwh)}</b> used at home</div>`;
   return h+`</div>`}
 function monthsChart(){const M=((EX&&EX.months)||[]).filter(x=>x.solar_kwh>0||x.grid_import_kwh>0).slice(-12);if(!M.length)return;
   const o=chartBase();o.scales.x.ticks.callback=function(v){return this.getLabelForValue(v).split(" ")[0]};o.scales.y.title={display:true,text:"units"};
   o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${f1(c.raw)}`};
   const bar=(l,d,c)=>({label:l,data:d,backgroundColor:c,borderRadius:4,borderSkipped:false,maxBarThickness:18});
   mk("cMonths",{type:"bar",data:{labels:M.map(x=>mName(x.month)),datasets:[bar("Sun",M.map(x=>x.solar_kwh),cssv("--sun")),bar("LESCO",M.map(x=>x.grid_import_kwh),cssv("--m1"))]},options:o})}
+const ALN={"NO-Grid":"🔌 Power cut (no LESCO)","Overload":"⚡ Overload: too many appliances","UN-VBackup":"🔋 Backup voltage low","UN03-G-V":"〰️ LESCO voltage too low","OV-G-V":"〰️ LESCO voltage too high","GRID-INTF":"〰️ LESCO supply unstable"};
+const alName=a=>ALN[a.alarmMsg]||ALN[a.alarmCode]||("⚠️ "+(a.alarmMsg||a.alarmCode));
 function openAlarms(){const A=((EX&&EX.alarms)||[]).slice().sort((a,b)=>(+b.alarmBeginTime||0)-(+a.alarmBeginTime||0)).slice(0,20),act=activeAlarms();
   const d=t=>t?new Date(+t).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
-  sheet(`<h2>Inverter alarms</h2><p>${act.length?act.length+" active":"None active"}</p><div class="card">${A.length?`<table>${A.map(a=>`<tr><td>${act.includes(a)?"🔴":"⚪️"} ${esc(a.alarmMsg||a.alarmCode)}<div class="sub">${d(a.alarmBeginTime)}${a.alarmEndTime?" – "+d(a.alarmEndTime):""}</div></td></tr>`).join("")}</table>`:`<div class="small" style="text-align:center">No alarms recorded</div>`}</div>
+  const cnt={};for(const a of A){const k=alName(a);cnt[k]=(cnt[k]||0)+1}
+  sheet(`<div class="story" style="margin:4px 4px 14px"><div class="kick">Inverter alarms</div><div class="line">${act.length?`<b style="color:var(--red)">${act.length} active now.</b>`:"Nothing wrong right now."}</div><div class="soft">Recent: ${Object.entries(cnt).map(([k,v])=>`${v}× ${k.replace(/^\S+ /,"")}`).join(" · ")||"none"}</div></div><div class="card">${A.length?`<table>${A.map(a=>`<tr><td>${act.includes(a)?"🔴 ":""}${esc(alName(a))}<div class="sub">${d(a.alarmBeginTime)}${a.alarmEndTime?" – "+d(a.alarmEndTime):""}</div></td></tr>`).join("")}</table>`:`<div class="small" style="text-align:center">No alarms recorded</div>`}</div>
   <button class="btn gray" onclick="closeSheet()">Done</button>`)}
 /* ---------- power cuts (from inverter alarms) ---------- */
 function alarmSpans(re){const now=Date.now();
@@ -503,18 +505,14 @@ function cutStats(){const C=cuts(),now=Date.now(),w=C.filter(c=>c.b>now-7*DAY),m
 function cutsCard(){if(!(EX&&EX.alarms))return"";const S2=cutStats();if(!S2.C.length)return`<div class="sec">Power cuts</div><div class="card small" style="text-align:center">No power cuts recorded ✓</div>`;
   const now=new Date(),H0=6,H1=22,pct=t=>{const d=new Date(t);return Math.min(100,Math.max(0,((d.getHours()+d.getMinutes()/60)-H0)/(H1-H0)*100))};
   const um=S2.usual!=null?ampm(S2.usual):"–";
-  let h=`<div class="sec">Power cuts</div><div class="three">
-   <div class="tile"><div class="ic">🔌</div><div class="v">${S2.w.length}</div><div class="k">cuts ${dRange(new Date(Date.now()-6*DAY),new Date())}</div></div>
-   <div class="tile"><div class="ic">⏳</div><div class="v">${f1(S2.mo/3600e3)} h</div><div class="k">off since 1 ${MN[new Date().getMonth()]}</div></div>
-   <div class="tile"><div class="ic">🕓</div><div class="v" style="font-size:20px">${um}</div><div class="k">usual start</div></div></div>
-   <div class="card" style="margin-top:12px"><div style="display:flex;gap:8px"><span style="width:50px;flex:none"></span><div class="small" style="position:relative;flex:1;height:18px">${[[6,"6a"],[12,"12"],[18,"6p"],[22,"10p"]].map(([hh,l])=>`<span style="position:absolute;left:${(hh-H0)/(H1-H0)*100}%;transform:translateX(${hh===H0?0:hh===H1?-100:-50}%)">${l}</span>`).join("")}</div></div>`;
+  let h=`<div class="sec">Power cuts</div>${hl(`<b>${S2.w.length}</b> cut${S2.w.length===1?"":"s"} in the last 7 days${S2.usual!=null?`, usually around <b>${um}</b>`:""}.`,`${f1(S2.mo/3600e3)} hours without LESCO since 1 ${MN[new Date().getMonth()]}${S2.ov.length?` · ${S2.ov.length} overload${S2.ov.length>1?"s":""} during cuts: switch off big loads when the power goes`:""}`)}
+   <div class="card"><div style="display:flex;gap:8px"><span style="width:50px;flex:none"></span><div class="small" style="position:relative;flex:1;height:18px">${[[6,"6a"],[12,"12"],[18,"6p"],[22,"10p"]].map(([hh,l])=>`<span style="position:absolute;left:${(hh-H0)/(H1-H0)*100}%;transform:translateX(${hh===H0?0:hh===H1?-100:-50}%)">${l}</span>`).join("")}</div></div>`;
   const OV=overloads();
   for(let i=13;i>=0;i--){const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i).getTime(),d1=d0+DAY;
     const seg=(arr,col,top,ht)=>arr.filter(c=>c.e>d0&&c.b<d1).map(c=>{const a=pct(Math.max(c.b,d0)),b=pct(Math.min(c.e,d1-1));return`<div title="${hm(c.b)}–${hm(c.e)}" style="position:absolute;left:${a}%;width:${Math.max(1.2,b-a)}%;top:${top}px;height:${ht}px;border-radius:3px;background:${col}"></div>`}).join("");
     const dd=new Date(d0);h+=`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span class="sub" style="width:50px;flex:none;white-space:nowrap">${dd.getDate()} ${MN[dd.getMonth()]}</span>
      <div style="position:relative;flex:1;height:14px;background:var(--fill,rgba(127,127,127,.12));border-radius:3px">${seg(S2.C,"var(--red)",0,14)}${seg(OV,"#ff9f0a",10,4)}</div></div>`}
-  h+=`<div class="small" style="margin-top:6px"><span style="color:var(--red)">■</span> grid off · <span style="color:#ff9f0a">■</span> overload</div></div>`;
-  if(S2.ov.length)h+=`<div class="small" style="margin:8px 4px 0">⚡ ${S2.ov.length} overload${S2.ov.length>1?"s":""} during cuts · switch off big loads when power goes</div>`;
+  h+=`<div class="small" style="margin-top:6px"><span style="color:var(--red)">■</span> no LESCO · <span style="color:#ff9f0a">■</span> overload</div></div>`;
   return h}
 /* ---------- bill checker: is LESCO charging you correctly? ---------- */
 function meterAt(meter,T){const R=S.readings.filter(r=>r.m===meter&&r.src!=="bill").map(r=>({T:pd(r.t).getTime(),r:+r.r})).sort((a,b)=>a.T-b.T);
@@ -552,7 +550,8 @@ function checkHtml(b,compact){const C=billChecks(b),bad=C.filter(x=>x.ok===false
   const list=`<div style="margin-top:4px">${C.filter(x=>!compact||x.ok!==true).map(x=>`<div class="small" style="padding:3px 0">${x.ok===true?"✅":x.ok===false?"⚠️":"ℹ️"} ${esc(x.t)}${x.ok===false&&x.rs>20?` <b>(${rs(x.rs)})</b>`:""}</div>`).join("")}</div>`;
   return head+list+(bad.length?`<div class="small" style="margin-top:6px">To dispute: LESCO helpline 118, or the bill's SDO office with this bill and your reading photos.</div>`:"")}
 function billCheckCard(){const now=new Date(),cur=cycleOf(now).B,recent=S.bills.filter(b=>b.m>=mAdd(cur,-1));if(!recent.length)return"";
-  return`<div class="sec">Bill check</div>`+recent.map(b=>`<div class="card" style="margin-bottom:10px"><b>${S.meters[b.meter].name} · ${mName(b.m)} · ${rs(b.total)}</b>${checkHtml(b,true)}</div>`).join("")}
+  const bad=recent.filter(b=>/⚠️/.test(checkHtml(b,true)));
+  return`<div class="sec">Last bills</div>${hl(bad.length?`<span style="color:var(--red)">${bad.length} bill${bad.length>1?"s":""} look${bad.length>1?"":"s"} wrong.</span>`:"LESCO charged you correctly.")}`+recent.map(b=>`<div class="card" style="margin-bottom:10px"><div class="rowcard"><b>${S.meters[b.meter].name} · ${MFULL[+b.m.slice(5)-1]}</b><b>${rs(b.total)}</b></div>${checkHtml(b,true)}</div>`).join("")}
 /* ---------- breaker reminder + WhatsApp alerts ---------- */
 const hmMin=s=>{const[a,b]=String(s||"0:0").split(":");return(+a)*60+(+b)};
 function switchDue(){const c=WA||{solar_time:"08:30",wapda_time:"15:30"},now=new Date(),d=ymd(now),m=now.getHours()*60+now.getMinutes();
@@ -786,19 +785,20 @@ const WDN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 function dLab(d){d=typeof d==="string"?pd(d):d;return `${WDN[d.getDay()]} ${d.getDate()} ${MN[d.getMonth()]}`}
 function dTag(x){return `<span style="font-weight:500;font-size:14px;color:var(--mute);text-transform:none;letter-spacing:0;white-space:nowrap"> · ${x}</span>`}
 function dRange(a,b){a=typeof a==="string"?pd(a):a;b=typeof b==="string"?pd(b):b;return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MN[b.getMonth()]}`:`${a.getDate()} ${MN[a.getMonth()]} – ${b.getDate()} ${MN[b.getMonth()]}`}
+const hl=(t,soft)=>`<div class="hl">${t}${soft?`<span class="soft">${soft}</span>`:""}</div>`;
 function confPct(k,meter){const L=learn()||{};const x=meter?(L.meters||{})[meter]:L[k];if(x&&x.n>=5&&x.inside!=null)return Math.round(x.inside/x.n*100);return 80}
 function confTag(p){return `<span style="color:${p>=80?"var(--mute)":p>=60?"#b26a00":"#d70015"};white-space:nowrap">· ${p}% confident</span>`}
-function learnNote(tab){const L=learn();if(!L)return"";const n=x=>`<div class="small" style="margin:8px 4px 0">🧠 ${x}</div>`;
+function learnNote(tab){const L=learn();if(!L)return"";const n=x=>`<div class="sec">How accurate</div>${hl(x)}`;
   try{
   if(tab==="bill"){const ms=["M1","M2"].map(m=>[m,L.meters&&L.meters[m]]).filter(x=>x[1]&&x[1].n);if(!ms.length)return n("Meter forecasts are checked against each new reading you add.");
     const tot=ms.reduce((s,x)=>s+x[1].n,0),fix=ms.filter(x=>Math.abs(x[1].bias)>=.05).map(x=>`${S.meters[x[0]].name} ${x[1].bias>0?"+":""}${f1(x[1].bias)}/day`),cb=calib();
-    return n(`Checked against ${tot} of your past meter readings: the forecast is usually within ${f1(ms.reduce((s,x)=>s+x[1].mae*x[1].n,0)/tot)} units a day${fix.length?` (auto-corrected ${fix.join(", ")})`:""}${cb.n?` · bills ${cb.f>=1?"+":""}${Math.round((cb.f-1)*100)}% from ${cb.n} real bill${cb.n>1?"s":""}`:""}`)}
+    return n(`Usually within <b>${f1(ms.reduce((s,x)=>s+x[1].mae*x[1].n,0)/tot)} units a day</b>, checked on ${tot} of your readings${fix.length?`. Auto-corrected ${fix.join(", ")}.`:"."}${cb.n?` · bills ${cb.f>=1?"+":""}${Math.round((cb.f-1)*100)}% from ${cb.n} real bill${cb.n>1?"s":""}`:""}`)}
   if(tab==="today"){const t=[];if(L.sol&&L.sol.mae!=null)t.push(`Solar forecast checked on ${L.sol.n} days: usually within ${f1(L.sol.mae)} units`);
     if(L.sun&&L.sun.n)t.push(`your home uses about ${Math.round(L.sun.share*100)}% of the sun the panels could turn into power; the rest is lost because nothing is running`);if(L.sun&&L.sun.pr&&L.sun.pr.n)t.push(`panel efficiency learned: ${Math.round(L.sun.pr.v*100)}%`);
     if(L.sunfc&&L.sunfc.n)t.push(`sun forecast checked on ${L.sunfc.n} day${L.sunfc.n>1?"s":""}${L.sunfc.n>=3&&Math.abs(L.sunfc.f-1)>=.03?`, corrected ${L.sunfc.f>=1?"+":""}${Math.round((L.sunfc.f-1)*100)}%`:""}`);
-    return t.length?n(t.join(" · ")):""}
+    return t.length?`<div class="sec">How accurate</div>${hl(t[0]+".",t.slice(1).join(" · "))}`:""}
   if(tab==="history"){const c=calibSv(),R=retroSavings();
-    return n(R.length?`Savings forecast checked on ${R.length} finished bill${R.length>1?"s":""}: actual came in ${Math.abs(Math.round((c.f-1)*100))}% ${c.f>=1?"higher":"lower"} · payback corrected`:`The December saving is an estimate (about ${L.sol&&L.sol.next!=null?f1(L.sol.next):"–"} solar units a day). It gets checked against the real bill once you upload it.`)}
+    return n(R.length?`Savings forecast checked on ${R.length} finished bill${R.length>1?"s":""}: actual came in ${Math.abs(Math.round((c.f-1)*100))}% ${c.f>=1?"higher":"lower"} · payback corrected`:`Checked when the bill arrives.`)}
   }catch(e){console.error(e)}return""}
 // learned daily grid units (falls back to the 7-day average)
 function gridDaily(){const L=learn();return L&&L.grid&&L.grid.next!=null?L.grid.next:avg7()}
@@ -842,10 +842,6 @@ function aheadPane(){
   let h="",DX="";try{
   const pm=predMonthC(),tm=predTomorrow(),py=predYear(),P=py.P,cal=calib(),RB=retroBills(),RD=retroDaily(),BN=MFULL[+pm.B.slice(5)-1];
   // this month
-  DX+=`<div class="sec">${BN} bills${(()=>{const C=cycleOf(new Date(+pm.B.slice(0,4),+pm.B.slice(5)-1,15));return dTag(dRange(C.s,new Date(C.e.getTime()-DAY)))})()}</div><div class="card hero"><div style="font-size:48px;line-height:1">🎯</div><div><div class="amt">${rs(pm.rs[1])}</div>
-   <div class="lbl">expected bill, both meters<br>${rs(pm.rs[0])} – ${rs(pm.rs[2])} ${confTag(Math.min(confPct(0,"M1"),confPct(0,"M2")))}</div></div></div>
-   <div class="two" style="margin-top:12px">${["M1","M2"].map(m=>{const x=pm.m[m];return`<div class="tile"><div class="k">${S.meters[m].name}</div><div class="v">${Math.round(x.u[1])} units</div><div class="k">${rs(x.rs[1])}<br>${Math.round(x.u[0])===Math.round(x.u[2])?Math.round(x.u[0]):Math.round(x.u[0])+"–"+Math.round(x.u[2])} units ${confTag(confPct(0,m))}</div></div>`}).join("")}</div>
-   ${pm.m.M1.p200>=.02?`<div class="banner amber" style="margin-top:10px">⚠️ Meter 1 has a ${Math.round(pm.m.M1.p200*100)}% chance of crossing 200 units</div>`:pm.m.M1.p100>=.15&&pm.m.M1.p100<=.85?`<div class="small" style="margin:8px 4px 0">Meter 1 may cross 100 units (${Math.round(pm.m.M1.p100*100)}%), which raises its rate</div>`:""}`;
   if(py.months.length)h=`<div class="story"><div class="kick">Next 12 months · ${(a=>MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[0].B)} – ${(a=>MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[py.months.length-1].B)}</div>
     <div class="big" style="color:var(--green)">${rs(py.year.sv[1])}</div>
     <div class="line">is what solar should save you.</div>
@@ -865,20 +861,20 @@ function aheadPane(){
   // daily learning (one line here, details below)
   const LR=learn();
   if(LR){const ks=["load","sol","grid"].filter(k=>LR[k]&&LR[k].mae!=null),gain=ks.length?ks.reduce((s,k)=>s+(LR[k].old>0?1-LR[k].mae/LR[k].old:0),0)/ks.length:0,nd=ks.length?Math.max(...ks.map(k=>LR[k].n)):0;
-    if(nd)DX+=`<div class="small" style="margin:8px 4px 0">🧠 Checked against what really happened over the last ${nd} days${gain>.02?`: these forecasts are <b>${Math.round(gain*100)}% more accurate</b> than a simple average`:""}</div>`}
+    if(0)DX+=`<div class="small" style="margin:8px 4px 0">🧠 Checked against what really happened over the last ${nd} days${gain>.02?`: these forecasts are <b>${Math.round(gain*100)}% more accurate</b> than a simple average`:""}</div>`}
   // your day (hourly)
   const hp=hourlyProfile();
-  if(hp)DX+=`<div class="sec">Your day${dTag("typical hours, "+dRange(new Date(Date.now()-hp.days*DAY),new Date(Date.now()-DAY)))}</div><div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div>
-   <div class="small" style="margin-top:6px">Average of last ${hp.days} days. About <b>${f1(hp.spare)} units</b> of sun a day go unused${hp.peak?`, most around <b>${ampm(hp.peak.h*60)}–${ampm(hp.peak.h*60+60)}</b> (${f1(hp.peak.g/1000)} kW spare)`:""}.</div></div>`;
+  if(0&&hp)DX+=`<div class="sec">Your typical day</div>${hl(`About <b>${f1(hp.spare)} units</b> of sun go unused every day${hp.peak?`, most around <b>${ampm(hp.peak.h*60)}</b>`:""}.`,`Average of ${dRange(new Date(Date.now()-hp.days*DAY),new Date(Date.now()-DAY))}`)}<div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div></div>`;
   // year
   if(py.months.length){
-   DX+=`<div class="sec">Next 12 months${py.months.length?dTag((a=>a.slice(0,4)===py.months[py.months.length-1].B.slice(0,4)?MN[+a.slice(5)-1]:MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[0].B)+" – "+(B=>MN[+B.slice(5)-1]+" "+B.slice(0,4))(py.months[py.months.length-1].B)):""}</div><div class="card"><table><tr><td>Bills with solar</td><td class="n"><b>${rs(py.year.w[1])}</b></td></tr><tr><td class="sub">Without solar</td><td class="n sub">${rs(py.year.wo)}</td></tr><tr class="tot"><td>Solar saves</td><td class="n" style="color:#248a3d">${rs(py.year.sv[1])}</td></tr></table></div>`;
-   DX+=`<div class="sec">Month by month</div><div class="card"><div class="chart" style="height:220px"><canvas id="cAhead"></canvas></div>
-    <table style="margin-top:8px"><tr><th>Bill</th><th class="n">Expected bill</th><th class="n">Without solar</th><th class="n">Solar saves</th></tr>
-    ${py.months.map(x=>`<tr><td style="white-space:nowrap">${mName(x.B)}</td><td class="n" style="white-space:nowrap">${rs(x.w[1])}</td><td class="n sub" style="white-space:nowrap">${rs(x.wo)}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(x.sv[1])}</td></tr>`).join("")}
-    <tr class="tot"><td>Year</td><td class="n" style="white-space:nowrap">${rs(py.year.w[1])}</td><td class="n sub" style="white-space:nowrap">${rs(py.year.wo)}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(py.year.sv[1])}</td></tr></table>
-    <div class="small" style="margin-top:6px">Temperature model + 6 years of Lahore weather, last year's month pattern, today's tariff. Summer bills include Meter 2.</div></div>`;
-   if(py.pay)DX+=`<div class="card hero" style="margin-top:12px"><div style="font-size:48px;line-height:1">⏳</div><div><div class="amt">${py.pay[1]>=40?"40+":f1(py.pay[1])} yrs</div>
+   if(0)DX+=`<div class="sec">Next 12 months${py.months.length?dTag((a=>a.slice(0,4)===py.months[py.months.length-1].B.slice(0,4)?MN[+a.slice(5)-1]:MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[0].B)+" – "+(B=>MN[+B.slice(5)-1]+" "+B.slice(0,4))(py.months[py.months.length-1].B)):""}</div><div class="card"><table><tr><td>Bills with solar</td><td class="n"><b>${rs(py.year.w[1])}</b></td></tr><tr><td class="sub">Without solar</td><td class="n sub">${rs(py.year.wo)}</td></tr><tr class="tot"><td>Solar saves</td><td class="n" style="color:#248a3d">${rs(py.year.sv[1])}</td></tr></table></div>`;
+   const pk=py.months.reduce((a,b)=>b.w[1]>a.w[1]?b:a);
+   DX+=`<div class="sec">Month by month</div>${hl(`${MFULL[+pk.B.slice(5)-1]} will be the biggest bill: about <b>${rs(pk.w[1])}</b>.`,`Solar should take ${rs(pk.sv[1])} off it.`)}<div class="card"><div class="chart" style="height:220px"><canvas id="cAhead"></canvas></div>
+    <table style="margin-top:8px"><tr><th>Bill</th><th class="n">Expected</th><th class="n">Solar saves</th></tr>
+    ${py.months.map(x=>`<tr><td style="white-space:nowrap">${mName(x.B)}</td><td class="n" style="white-space:nowrap">${rs(x.w[1])}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(x.sv[1])}</td></tr>`).join("")}
+    <tr class="tot"><td>Year</td><td class="n" style="white-space:nowrap">${rs(py.year.w[1])}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(py.year.sv[1])}</td></tr></table>
+    <div class="small" style="margin-top:6px">Based on 6 years of Lahore weather and today's tariff.</div></div>`;
+   if(0)DX+=`<div class="card hero" style="margin-top:12px"><div style="font-size:48px;line-height:1">⏳</div><div><div class="amt">${py.pay[1]>=40?"40+":f1(py.pay[1])} yrs</div>
     <div class="lbl">to pay back ${rs(py.cost)}<br>${f1(py.pay[0])}–${py.pay[2]>=40?"40+":f1(py.pay[2])} years ${confTag(80)}</div></div></div>`;
   }
   // findings
@@ -903,35 +899,30 @@ function aheadPane(){
   const ul=a=>`<div class="card"><ul style="margin:0;padding-left:18px;line-height:1.55">${a.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ul></div>`;
   const KEY=F.filter(x=>/^⚠️|Plan for a power cut|go to waste|Biggest lever/.test(x)).slice(0,2),REST=F.filter(x=>!KEY.includes(x)&&!/will most likely total|pays for itself/.test(x));
   if(KEY.length)h+=`<div class="sec">What to do</div>`+ul(KEY.map(x=>x.replace(/^Right now about ([\d.]+) units of sun a day go to waste, mostly around ([^.]+)\. Running the motor, iron or washing then is free\./,"Run the motor, iron or washing around $2: about $1 units of sun go unused every day.").replace(/^Biggest lever: shifting 10% more of your power use into the daytime would save about (.+) more a year\./,"Move 10% of your power use to daytime: saves $1 more a year.")));
-  if(REST.length)DX+=`<div class="sec">Other findings</div>`+ul(REST);
-  // look-back
-  if(LR){const nm={load:"🏠 House use",sol:"☀️ Solar used",grid:"⚡ LESCO units"},rows=[];
-    for(const k of["load","sol","grid"]){const x=LR[k];if(!x)continue;
-      if(x.mae==null){rows.push(`<tr><td>${nm[k]}</td><td class="n sub" colspan="3">needs ${x.need} days (${x.n} yet)</td></tr>`);continue}
-      const c=Math.round((x.f-1)*100);
-      rows.push(`<tr><td>${nm[k]}<div class="sub">last ${x.N} days${Math.abs(c)>=2?`, ${c>0?"+":""}${c}% correction`:""}</div></td><td class="n">±${f1(x.mae)}<div class="sub">was ±${f1(x.old)}</div></td><td class="n">${x.inside}/${x.n}<div class="sub">in range</div></td><td class="n">${f1(x.next)}<div class="sub">tomorrow</div></td></tr>`)}
-    for(const m of["M1","M2"]){const x=LR.meters&&LR.meters[m];if(!x||!x.n)continue;
-      rows.push(`<tr><td>📟 ${S.meters[m].name} readings<div class="sub">${Math.abs(x.bias)>=.05?`${x.bias>0?"+":""}${f1(x.bias)} units/day correction`:"no steady error"}</div></td><td class="n">±${f1(x.mae)}/d<div class="sub">was ±${f1(x.old)}</div></td><td class="n">${x.inside}/${x.n}<div class="sub">in range</div></td><td class="n">${Math.round(meterState(m,new Date(),cycleOf(new Date())).fc)}<div class="sub">bill day</div></td></tr>`)}
-    {const R=retroSavings(),c=calibSv();rows.push(`<tr><td>💰 Monthly saving<div class="sub">${R.length?`${c.f>=1?"+":""}${Math.round((c.f-1)*100)}% correction`:"first check after this bill"}</div></td><td class="n" colspan="2">${R.length?R.map(x=>`${mName(x.B)}: ${rs(x.p)} → ${rs(x.a)}`).join("<br>"):"–"}</td><td class="n">${(()=>{const r=solarSavings().find(x=>x.live);return r?rs(r.saved):"–"})()}<div class="sub">this bill</div></td></tr>`)}
-    {const x=LR.sunfc;rows.push(`<tr><td>🌤 Sun forecast<div class="sub">${x&&x.n>=3?`${x.f>=1?"+":""}${Math.round((x.f-1)*100)}% correction`:"saved every evening"}</div></td><td class="n" colspan="2">${x&&x.n?`off by ${Math.round(x.miss*100)}% typically<div class="sub">${x.n} day${x.n>1?"s":""} checked</div>`:"first check tomorrow"}</td><td class="n">${(()=>{const p=possible(ymd(new Date(Date.now()+DAY)));return p!=null?"~"+Math.round(p):"–"})()}<div class="sub">tomorrow</div></td></tr>`)}
-    {const cb=calib(),cy=calibYr(),RY=retroYear();
-      rows.push(`<tr><td>🧾 Bill (Rs)<div class="sub">${cb.n?`${cb.f>=1?"+":""}${Math.round((cb.f-1)*100)}% from ${cb.n} bill${cb.n>1?"s":""}, used on Bill tab too`:"first check when this bill is uploaded"}</div></td><td class="n" colspan="3">${RB.length?RB.slice(0,3).map(x=>`${mName(x.B)}: ${rs(x.rsP[1])} → ${rs(x.rsA)}`).join("<br>"):"–"}</td></tr>`);
-      rows.push(`<tr><td>📅 12-month table<div class="sub">${cy.n?`${cy.f>=1?"+":""}${Math.round((cy.f-1)*100)}% from ${cy.n} month${cy.n>1?"s":""}`:"saved monthly, checked as each bill arrives"}</div></td><td class="n" colspan="3">${RY.length?RY.slice(-3).map(x=>`${mName(x.B)}: ${rs(x.p)} → ${rs(x.a)}`).join("<br>"):"–"}</td></tr>`)}
-    if(LR.sun&&LR.sun.n)rows.push(`<tr><td>🔆 Sun potential<div class="sub">efficiency ${Math.round(LR.sun.pr.v*100)}%${LR.sun.pr.n?` (from ${LR.sun.pr.n} days)`:""}</div></td><td class="n" colspan="3">${Math.round(LR.sun.share*100)}% of possible sun used (last ${LR.sun.n} days)</td></tr>`);
-    const cu=LR.cut;
-    DX+=`<div class="sec">What it learned today</div><div class="card"><table><tr><th>What's forecast</th><th class="n">Usually off by</th><th class="n">Days in range</th><th class="n">Forecast</th></tr>${rows.join("")}</table>
-     <div class="small" style="margin-top:8px">${cu&&cu.hl?`🔌 Power cuts: looking mostly at the last <b>${cu.hl} days</b> predicted past cuts best.${cu.wh?` Cut time window caught <b>${cu.wh.hit} of ${cu.wh.n}</b> past cuts.`:""}${cu.dn>=4&&Math.abs(cu.df-1)>=.05?` Length corrected ×${cu.df.toFixed(2)} from ${cu.dn} cuts.`:""}`:`🔌 Power-cut tuning starts after ${cu&&cu.need||5} days of alarm data.`}</div>
-     <div class="small" style="margin-top:6px">Every day it replays each past day using only what was known before it, tries 2–14 day memories, keeps the best, corrects any steady over- or under-shoot and sets the range from real misses. Meter-reading, saving and bill corrections feed the Bill, History and Ahead tabs automatically.</div></div>`}
-  DX+=`<div class="sec">How good were past predictions?</div><div class="card">`;
-  if(RB.length){DX+=`<table><tr><th>Bill</th><th class="n">Predicted</th><th class="n">Actual</th><th class="n">Off by</th></tr>${RB.map(x=>{const e=x.rsA-x.rsP[1];return`<tr><td>${mName(x.B)}<div class="sub">said on ${+x.ent.d.slice(8)} ${MN[+x.ent.d.slice(5,7)-1]}</div></td><td class="n">${rs(x.rsP[1])}<div class="sub">${rs(x.rsP[0])}–${rs(x.rsP[2])}</div></td><td class="n">${rs(x.rsA)}</td><td class="n">${e>=0?"+":""}${rs(e)}<div class="sub">${x.inside?"in range ✓":"outside ✗"}</div></td></tr>`}).join("")}</table>`;
-    if(cal.n)DX+=`<div class="small" style="margin-top:6px">Learned: real bills came in ${Math.abs(Math.round((cal.f-1)*100))}% ${cal.f>=1?"higher":"lower"} than predicted. Forecasts are now corrected.</div>`}
-  else DX+=`<div class="small">First bill check after the ${BN} bill arrives (upload it under More).</div>`;
-  if(RD.n)DX+=`<div class="small" style="margin-top:8px">🔌 Power-cut calls right on <b>${RD.right} of ${RD.n}</b> days${RD.win.n?` · cut time right on <b>${RD.win.hit} of ${RD.win.n}</b>`:""}${RD.sol.length?` · ☀️ solar use in range <b>${RD.sol.filter(x=>x.in).length} of ${RD.sol.length}</b>`:""}${RD.load.length?` · 🏠 house <b>${RD.load.filter(x=>x.in).length} of ${RD.load.length}</b>`:""}${RD.grid.length?` · ⚡ LESCO <b>${RD.grid.filter(x=>x.in).length} of ${RD.grid.length}</b>`:""}</div>`;
-  else DX+=`<div class="small" style="margin-top:8px">Daily forecasts are saved from today and scored the next day.</div>`;
-  DX+=`</div>`;
+  if(0)DX+=`<div class="sec">Good to know</div>`+ul(REST.filter(x=>!/^Meter 1 is safe|Each 1 °C/.test(x)).slice(0,4));
+  // look-back: one clean list
+  if(LR){const it=[],pend=[];
+    const row=(ic,name,big,sub)=>`<div class="rowcard" style="padding:12px 0;border-top:.5px solid var(--sep)"><div><b>${ic} ${name}</b><div class="small">${sub}</div></div><div style="text-align:right;font:700 20px -apple-system,'SF Pro Rounded',sans-serif">${big}</div></div>`;
+    const nm={load:["🏠","House use"],sol:["☀️","Solar use"],grid:["⚡","LESCO units"]};
+    for(const k of["load","sol","grid"]){const x=LR[k];if(!x)continue;if(x.mae==null){pend.push(`${nm[k][1]} (after ${x.need} days)`);continue}
+      it.push(row(nm[k][0],nm[k][1],`±${f1(x.mae)}`,`${x.inside} of ${x.n} days in range`))}
+    for(const m of["M1","M2"]){const x=LR.meters&&LR.meters[m];if(!x||!x.n)continue;it.push(row("📟",S.meters[m].name+" readings",`±${f1(x.mae)}/day`,`${x.inside} of ${x.n} readings in range`))}
+    if(LR.cut&&LR.cut.wh)it.push(row("🔌","Power-cut time",`${LR.cut.wh.hit}/${LR.cut.wh.n}`,"past cuts inside the predicted window"));
+    {const x=LR.sunfc;if(x&&x.n)it.push(row("🌤","Sun forecast",`±${Math.round(x.miss*100)}%`,`${x.n} day${x.n>1?"s":""} checked`));else pend.push("sun forecast (tomorrow)")}
+    {const cb=calib(),RS=retroSavings(),RY=retroYear();
+      if(cb.n)it.push(row("🧾","Bill amount",`${cb.f>=1?"+":""}${Math.round((cb.f-1)*100)}%`,`learned from ${cb.n} real bill${cb.n>1?"s":""}`));else pend.push("bill amount and saving (when you upload the December bill)");
+      if(RY.length)it.push(row("📅","12-month table",`${RY.length} months`,"checked against real bills"))}
+    DX+=`<div class="sec">How accurate</div>${hl("Every forecast is checked against what really happened.","± = how far off it usually is. It corrects itself from its own misses each day.")}<div class="card" style="padding-top:6px">${it.join("")}</div>${pend.length?`<div class="small" style="margin:8px 6px 0">Starts soon: ${pend.join(" · ")}</div>`:""}`}
+  let TRK="";TRK+=`<div class="sec">Track record</div><div class="card">`;
+  if(RB.length){TRK+=`<table><tr><th>Bill</th><th class="n">Predicted</th><th class="n">Actual</th><th class="n">Off by</th></tr>${RB.map(x=>{const e=x.rsA-x.rsP[1];return`<tr><td>${mName(x.B)}<div class="sub">said on ${+x.ent.d.slice(8)} ${MN[+x.ent.d.slice(5,7)-1]}</div></td><td class="n">${rs(x.rsP[1])}<div class="sub">${rs(x.rsP[0])}–${rs(x.rsP[2])}</div></td><td class="n">${rs(x.rsA)}</td><td class="n">${e>=0?"+":""}${rs(e)}<div class="sub">${x.inside?"in range ✓":"outside ✗"}</div></td></tr>`}).join("")}</table>`;
+    if(cal.n)TRK+=`<div class="small" style="margin-top:6px">Learned: real bills came in ${Math.abs(Math.round((cal.f-1)*100))}% ${cal.f>=1?"higher":"lower"} than predicted. Forecasts are now corrected.</div>`}
+  else TRK+=`<div class="small">First bill check after the ${BN} bill arrives (upload it under More).</div>`;
+  if(RD.n)TRK+=`<div class="small" style="margin-top:8px">🔌 Power-cut calls right on <b>${RD.right} of ${RD.n}</b> days${RD.win.n?` · cut time right on <b>${RD.win.hit} of ${RD.win.n}</b>`:""}${RD.sol.length?` · ☀️ solar use in range <b>${RD.sol.filter(x=>x.in).length} of ${RD.sol.length}</b>`:""}${RD.load.length?` · 🏠 house <b>${RD.load.filter(x=>x.in).length} of ${RD.load.length}</b>`:""}${RD.grid.length?` · ⚡ LESCO <b>${RD.grid.filter(x=>x.in).length} of ${RD.grid.length}</b>`:""}</div>`;
+  else TRK+=`<div class="small" style="margin-top:8px">Daily forecasts are saved from today and scored the next day.</div>`;
+  TRK+=`</div>`;
   // how it works (live)
   const D=py.D,pr=prSys(),tb=tune("bill"),tsl=tune("sol");
-  DX+=`<div class="sec">How the forecasts work</div><div class="card"><table>
+  void `<div class="sec">Behind the numbers</div><div class="card"><table>
    <tr><td>🌡 Temperature</td><td class="n" style="white-space:nowrap">${D?`matches past bills ${Math.round(D.r2*100)}%`:"not enough data"}</td></tr>
    ${D?`<tr><td class="sub" colspan="2">units = ${Math.round(D.a)} + ${D.b.toFixed(2)} × degree-days above ${D.base} °C · fitted on ${D.n} bills · tested over ${climYears().length} years of weather</td></tr>`:""}
    <tr><td>☀️ Sun physics</td><td class="n" style="white-space:nowrap">${Math.round(pr.v*100)}% efficiency</td></tr>
@@ -941,9 +932,15 @@ function aheadPane(){
    <tr><td>🏠 Solar use</td><td class="n" style="white-space:nowrap">${tsl.n>=tsl.need?`tuned ×${tsl.s.toFixed(2)}`:`after ${tsl.need} days (${tsl.n} yet)`}</td></tr>
    <tr><td>🔌 Power cuts</td><td class="n" style="white-space:nowrap">recent count more</td></tr>
    <tr><td class="sub" colspan="2">a day 5 days ago counts half as much as yesterday</td></tr></table></div>`;
-  // assumptions
+  DX+=`<div class="foot">"% confident" = how often a range like this one held the real value when checked against your past data (80% until there are 5 checks). Tariff assumed unchanged.</div>`;
+  h+=moreBox("ahead","Show details",DX);
+  window._HP=hp;
+  window._PY=py;
+  }catch(e){console.error(e);h+=`<div class="card small">Couldn't build predictions: ${esc(e.message)}</div>`}
+  return h}
+function assumptionsHtml(){const P=predYearC().P;let DX="";
   const v=(k,x)=>S.pred&&S.pred[k]!=null&&S.pred[k]!==""?S.pred[k]:"";
-  DX+=`<div class="sec">Your assumptions</div><div class="card">
+  DX+=`<h2>Forecast assumptions</h2><p>Leave blank to use what your data shows.</p><div class="card">
    <div class="pgrid">
     <label>Use change %<input id="pa_growth" type="number" step="1" value="${v("growth")}" placeholder="auto ${P.tr.f>=1?"+":""}${Math.round((P.tr.f-1)*100)}"></label>
     <label>Daytime share %<input id="pa_day" type="number" step="1" value="${v("day")}" placeholder="measured ${P.ds!=null?Math.round(P.ds*100):30}"></label>
@@ -951,18 +948,11 @@ function aheadPane(){
     <label>Net-meter rate Rs/unit<input id="pa_buy" type="number" step="0.1" value="${v("buy")}" placeholder="0 = none"></label>
     <label>Panel performance %<input id="pa_perf" type="number" step="1" value="${v("perf")}" placeholder="100"></label></div>
    <button class="btn" onclick="savePred()">Save &amp; recalculate</button>
-   <div class="small" style="margin-top:8px">Leave blank to use what your data shows.</div></div>`;
-  // inputs used
-  const sd=solisDays().length,nr=S.readings.length,nh=S.history.length,nw=((EX&&EX.weather)||[]).length,nc=cuts().length;
-  const chips=[`📟 ${nr} meter readings`,`🧾 ${nh} past bills`,`☀️ ${sd} days of solar data`,`🌤 ${nw} days of weather`,`🔌 ${nc} power cuts`,`⚡ ${overloads().length} overloads`,`📐 LESCO slabs, taxes, fixed charges`,`⛽ NEPRA fuel charge`,`🔆 ${kwp()} kW system, ${rs(py.cost)}`,`🌡 ${CL&&CL.rows?CL.rows.length:0} days of Lahore weather history`,`⏱ ${HRLY?Object.keys(HRLY).length:0} days of hourly load`,`🎯 ${(S.predLog||[]).length} saved forecasts`];
-  DX+=`<div class="sec">Built from</div><div class="card small" style="display:flex;flex-wrap:wrap;gap:6px">${chips.map(c=>`<span style="background:var(--fill,rgba(127,127,127,.12));border-radius:8px;padding:4px 8px">${c}</span>`).join("")}</div>
-   <div class="foot">"% confident" = how often a range like this one held the real value when checked against your past data (80% until there are 5 checks). Tariff assumed unchanged.</div>`;
-  h+=moreBox("ahead","Show details",DX);
-  window._HP=hp;
-  window._PY=py;
-  }catch(e){console.error(e);h+=`<div class="card small">Couldn't build predictions: ${esc(e.message)}</div>`}
-  return h}
-function savePred(){const g=k=>{const x=$("#pa_"+k).value.trim();return x===""?null:+x};S.pred={growth:g("growth"),day:g("day"),cap:g("cap"),buy:g("buy"),perf:g("perf")};save();TOAST="Recalculated";render()}
+</div><button class="btn gray" onclick="closeSheet()">Close</button>`;
+  return DX}
+function openAssumptions(){try{sheet(assumptionsHtml())}catch(e){sheet(`<p>${esc(e.message)}</p>`)}}
+
+function savePred(){const g=k=>{const x=$("#pa_"+k).value.trim();return x===""?null:+x};S.pred={growth:g("growth"),day:g("day"),cap:g("cap"),buy:g("buy"),perf:g("perf")};save();TOAST="Recalculated";closeSheet();render()}
 function hourChart(){const hp=window._HP;if(!hp)return;const o=chartBase();o.scales.y.ticks.callback=v=>(v/1000).toFixed(1)+" kW";
   o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${(c.raw/1000).toFixed(2)} kW`};const L=Array.from({length:24},(_,h)=>h%3?"":(h%12||12)+(h<12?"a":"p"));
   mk("cHour",{type:"line",data:{labels:L,datasets:[
@@ -1050,7 +1040,8 @@ function todaySection(st,C,conn,td,today){
     if(day.length>=12&&capped/day.length>=.5)h+=`<div class="note" style="margin-top:10px;border-radius:12px;padding:10px 12px;background:rgba(255,159,10,.12);font-size:14px">☀️ Solar capped ${Math.round(capped/day.length*100)}% of daylight · run big loads 11–3</div>`;
     h+=`</div>`;
   }
-  h+=moreBox("today","Show details",todayMore+potentialCard()+stringCard()+learnNote("today"));
+  {const sg=strings();if(sg&&sg.bad)h+=`<div class="banner red">☀️ ${esc(sg.note)}</div>`}
+  h+=moreBox("today","Show details",potentialCard());
   return h;
 }
 /* ---------- new UI ---------- */
@@ -1123,11 +1114,11 @@ function render(){
   for(const m of["M1","M2"]){const s=st[m],b=bl[m],M=S.meters[m],L=limitFor(m,s.fc),md=mood(m,s),col=`var(--${m.toLowerCase()})`;
     h+=`<div class="card meter" onclick="openMeter('${m}')"><h3><span class="dot" style="background:${col}"></span>${M.name}${conn===m?' <span title="solar connected">☀️</span>':""}</h3>
     <div class="ring">${ring(s.units/L,s.fc/L,col,Math.round(s.units),"so far · of "+L)}</div>
-    <div class="small" style="text-align:center">→ <b style="color:var(--ink)">${Math.round(s.fc)}</b> units by ${dLab(new Date(C.e.getTime()-DAY))}</div>
+    <div class="small" style="text-align:center">→ <b style="color:var(--ink)">${Math.round(s.fc)}</b> by ${(d=>d.getDate()+" "+MN[d.getMonth()])(new Date(C.e.getTime()-DAY))}</div>
     <div style="text-align:center"><span class="pill ${md.c}">${md.t}</span></div>
     <div class="billrow"><span class="small">${MN[+C.B.slice(5)-1]} bill</span><b>${rs(b.total)}</b></div></div>`}
   h+=`</div>`;
-  const cycleCard=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Units ${dRange(C.s,new Date(C.e.getTime()-DAY))}</b><span class="small">dashed = forecast</span></div><div class="chart" style="height:220px"><canvas id="cCycle"></canvas></div></div>`;
+  const cycleCard=`<div class="sec">This bill, day by day</div>${hl(`${conn?S.meters[conn].name:"Meter 1"} is adding about <b>${f1(st[conn||"M1"].rate)} units a day</b>.`,dRange(C.s,new Date(C.e.getTime()-DAY))+" · dashed line = forecast")}<div class="card"><div class="chart" style="height:220px"><canvas id="cCycle"></canvas></div></div>`;
   {const now2=new Date(),cur2=cycleOf(now2).B,rec=S.bills.filter(b=>b.m>=mAdd(cur2,-1));
    if(rec.length){const bad=rec.filter(b=>/⚠️/.test(checkHtml(b,true)));h+=bad.length?billCheckCard():`<div class="okline">✓ ${[...new Set(rec.map(b=>MFULL[+b.m.slice(5)-1]))].join(" & ")} bills checked · ${rec.length===2?"both":"all"} correct</div>`}}
   const todayH=todaySection(st,C,conn,td,today);
@@ -1140,9 +1131,9 @@ function render(){
   /* tips */
   {const TP=plainTips(st,bl,C),pri=t=>/🚨|⚠️|🎯|🔌 Power usually|🔌.*Move solar/.test(t[0]+" "+t[1])?0:1,srt=[...TP].sort((a,b)=>pri(a)-pri(b)),li=a=>`<ul class="tips">${a.map(([e,x])=>`<li><span class="em">${e}</span><span>${x}</span></li>`).join("")}</ul>`;
    h+=`<div class="card" style="margin-top:12px">${li(srt.slice(0,1))}</div>`;
-   h+=moreBox("bill","Show details",learnNote("bill")+cycleCard+(srt.length>1?`<div class="sec">More tips</div><div class="card">${li(srt.slice(1))}</div>`:"")+billCheckCard())}
+   h+=moreBox("bill","Show details",cycleCard)}
   /* charts */
-  let hist=savingsSection()+moreBox("hist","Show details",learnNote("history")+savingsTable()+yearCard()+cutsCard()+`<div class="sec">Sun vs LESCO</div>${(()=>{const u=sunUse(14);return u?`<div class="small" style="margin:-4px 4px 8px">Last ${u.k} days (${dRange(new Date(Date.now()-u.k*DAY),new Date(Date.now()-DAY))}): used ${Math.round(u.pct*100)}% of possible sun</div>`:""})()}<div class="card"><div class="chart" style="height:210px"><canvas id="cDaily"></canvas></div></div>`+`<div class="sec">Your bills</div><div class="card"><div class="chart" style="height:230px"><canvas id="cBills"></canvas></div></div>`);
+  let hist=savingsSection()+moreBox("hist","Show details",cutsCard()+`<div class="sec">Your LESCO bills</div>${(()=>{const H=(S.history||[]).slice(-12);if(H.length<3)return"";const t=H.map(x=>({B:x.B||x.m,r:((x.M1&&x.M1.rs)||0)+((x.M2&&x.M2.rs)||0)})).filter(x=>x.B&&x.r>0);if(!t.length)return"";const mx=t.reduce((a,b)=>b.r>a.r?b:a);return hl(`Your biggest bill was <b>${MFULL[+String(mx.B).slice(5,7)-1]||""}</b>: ${rs(mx.r)}.`,"Summer AC is what solar is really for.")})()}<div class="card"><div class="chart" style="height:230px"><canvas id="cBills"></canvas></div></div>`);
   /* more */
   let more=`<div class="list" style="margin-top:8px">
    <a onclick="openAdv('bills')"><span>📄 Upload a new bill (PDF)</span><span class="chev">›</span></a>
@@ -1153,6 +1144,7 @@ function render(){
    <a onclick="openAlarms()"><span>⚠️ Inverter alarms${activeAlarms().length?` (${activeAlarms().length})`:""}</span><span class="chev">›</span></a>
    <a onclick="openAdv('logs')"><span>Switch &amp; reading history</span><span class="chev">›</span></a>
    <a onclick="openAdv('settings')"><span>Settings &amp; backup</span><span class="chev">›</span></a>
+   <a onclick="openAssumptions()"><span>Forecast assumptions</span><span class="chev">›</span></a>
    ${AUTH?`<a href="setup.php"><span>🛠 Website setup: alerts, Drive backup, updates</span><span class="chev">›</span></a>`:""}
    ${AUTH?`<a href="logout"><span>Sign out</span><span class="chev">›</span></a>`:""}</div>
   <div class="foot">LESCO tariff S.R.O. 279(I)/2026 · ${S.meters.M1.ref} · ${S.meters.M2.ref}</div>`;
@@ -1328,9 +1320,9 @@ function saveReadings(){const t=localISO(new Date());let n=0;
     if(l&&v<l.r&&!confirm(`${S.meters[m].name}: ${v} is lower than the last reading (${l.r}). Save anyway?`))return;S.readings.push({t,m,r:v,src:"manual"});n++}
   closeSheet();if(n)after()}
 function openMeter(m){const now=new Date(),C=cycleOf(now),s=meterState(m,now,C),b=bill(m,s.fc,C.B);b.meter=m;
-  sheet(`<h2>${S.meters[m].name} · ${mName(C.B)} bill</h2><p>${Math.round(s.units)} units so far · about ${Math.round(s.fc)} by ${dLab(new Date(C.e.getTime()-DAY))} (${Math.round(s.lo)}–${Math.round(s.hi)})</p>
+  sheet(`<div class="story" style="margin:4px 4px 14px"><div class="kick">${S.meters[m].name} · ${MFULL[+C.B.slice(5)-1]} bill</div><div class="big" style="font-size:44px">${rs(b.total)}</div><div class="line">${Math.round(s.units)} units so far, about ${Math.round(s.fc)} by ${dLab(new Date(C.e.getTime()-DAY))}.</div></div>
   <div class="card">${breakdown(b,[bill(m,s.lo,C.B).total,bill(m,s.hi,C.B).total])}</div>
-  <details style="margin-top:10px"><summary class="sub">How</summary><p style="text-align:left;font-size:13px">${s.basis.map(esc).join("; ")}</p></details>
+  <details style="margin-top:10px"><summary class="sub">How this is worked out</summary><p style="text-align:left;font-size:13px">${s.basis.map(esc).join("; ")}</p></details>
   <button class="btn gray" onclick="closeSheet()">Done</button>`)}
 function paybackCard(saved){
   const P=S.solar||{};if(!(+P.cost>0))return"";
