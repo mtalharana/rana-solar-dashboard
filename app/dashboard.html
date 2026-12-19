@@ -676,7 +676,7 @@ function predMonth(){const now=new Date(),C=cycleOf(now),r=rng(+C.B.replace("-",
     const st=meterState(m,now,C);out.m[m].u[1]=st.fc;out.m[m].rs[1]=bill(m,st.fc,C.B).total}
   out.rs[1]=out.m.M1.rs[1]+out.m.M2.rs[1];out.rs[0]=Math.min(out.rs[0],out.rs[1]);out.rs[2]=Math.max(out.rs[2],out.rs[1]);return out}
 
-function predTomorrow(){const now=new Date(),tm=ymd(new Date(now.getTime()+DAY)),pos=possible(tm),w=wx(tm),t0=ymd(now);
+function predTomorrow(){const now=new Date(),early=now.getHours()<6,tm=early?ymd(now):ymd(new Date(now.getTime()+DAY)),pos=possible(tm),w=wx(tm),t0=ymd(now);
   const used=solisDays().filter(d=>d.date<t0).slice(-7).map(selfUse),ts=tune("sol"),L=learn()||{};
   const lq=x=>x&&x.next!=null?[Math.max(0,x.next+x.lo),x.next,Math.max(0,x.next+x.hi)]:null;
   let sol=null;
@@ -684,7 +684,7 @@ function predTomorrow(){const now=new Date(),tm=ymd(new Date(now.getTime()+DAY))
   else if(used.length>=3){const q=widen([qt(used,.25),med(used),qt(used,.75)],ts.s).map(v=>Math.max(0,v));sol=pos!=null?q.map(v=>Math.min(v,pos)):q}
   const load=lq(L.load),grid=lq(L.grid);
   const cm=cutModel(),ov=overloads().filter(o=>o.b>=now.getTime()-14*DAY).length,nc=cuts().filter(c=>c.b>=now.getTime()-14*DAY).length;
-  return{date:tm,pos,w,sol,load,grid,cutP:cm.p,cutDays:cm.last7[0]+cm.prev7[0],n:cm.last7[1]+cm.prev7[1],win:cm.win,dur:cm.dur,cm,ovRate:nc?Math.min(1,ov/nc):0,ts}}
+  return{early,date:tm,pos,w,sol,load,grid,cutP:cm.p,cutDays:cm.last7[0]+cm.prev7[0],n:cm.last7[1]+cm.prev7[1],win:cm.win,dur:cm.dur,cm,ovRate:nc?Math.min(1,ov/nc):0,ts}}
 
 function predYear(){const now=new Date(),C=cycleOf(now),P=PA(),r=rng(+C.B.replace("-","")*7+1),N=300,M=[],pm=predMonth(),D=ddModel(),YS=climYears(),pr=prSys().v;
   for(let i=1;i<=12;i++){const B=mAdd(C.B,i),ly=lastYear(B),cl=[];
@@ -848,12 +848,13 @@ function aheadPane(){
     <div class="soft">Bills about ${rs(py.year.w[1])} instead of ${rs(py.year.wo)}${py.pay?` · pays back in ${py.pay[1]>=40?"40+":f1(py.pay[1])} years (${f1(py.pay[0])}–${py.pay[2]>=40?"40+":f1(py.pay[2])}) ${confTag(80)}`:""}</div></div>`+h;
   // tomorrow
   const hmF=m=>ampm(m);
-  h+=`<div class="sec">Tomorrow${dTag(dLab(tm.date))}</div><div class="glance">
+  const TL=tm.early?"Today":"Tomorrow";
+  h+=`<div class="sec">${TL}${dTag(dLab(tm.date))}</div><div class="glance">
    <div>${wxIcon(tm.w)||"☀️"}<b>${tm.pos!=null?"~"+Math.round(tm.pos):"–"}</b><span>units of sun</span></div>
    <div>🏠<b>${tm.sol?f1(tm.sol[1]):"–"}</b><span>solar you'll use</span></div>
    <div>🔌<b>${Math.round(tm.cutP*100)}%</b><span>power-cut chance</span></div></div>
    ${tm.cutP>=.5&&tm.win?`<div class="okline">Power cut likely around ${hmF(tm.win[0])}–${hmF(tm.win[1])}${tm.dur?`, about ${dur(tm.dur)}`:""}.</div>`:""}`;
-  DX+=`<div class="sec">Tomorrow in detail</div><div class="card small" style="font-size:15px;line-height:1.5">
+  DX+=`<div class="sec">${TL} in detail</div><div class="card small" style="font-size:15px;line-height:1.5">
    ${tm.sol?`Solar you'll use: ${f1(tm.sol[0])}–${f1(tm.sol[2])} units ${confTag(confPct("sol"))}<br>`:""}
    ${tm.load?`House: ~${f1(tm.load[1])} units (${f1(tm.load[0])}–${f1(tm.load[2])}) ${confTag(confPct("load"))}<br>`:""}
    ${tm.grid?`From LESCO: ~${f1(tm.grid[1])} units (${f1(tm.grid[0])}–${f1(tm.grid[2])}) ${confTag(confPct("grid"))}<br>`:""}
@@ -882,7 +883,7 @@ function aheadPane(){
   F.push(`Your ${BN} bills will most likely total <b>${rs(pm.rs[1])}</b>. Expect anything from ${rs(pm.rs[0])} to ${rs(pm.rs[2])}.`);
   if(pm.m.M1.p200<.02)F.push(`Meter 1 is safe: there's ${pm.m.M1.p200<.005?"practically no":"very little"} chance it crosses 200 units in the ${MFULL[+pm.B.slice(5)-1]} bill.`);
   else F.push(`⚠️ Meter 1 has a ${Math.round(pm.m.M1.p200*100)}% chance of crossing 200 units in the ${MFULL[+pm.B.slice(5)-1]} bill. Move heavy loads to daytime or Meter 2.`);
-  if(tm.cutP>=.5&&tm.win)F.push(`Plan for a power cut tomorrow around ${hmF(tm.win[0])}. Finish heavy work before then.`);
+  if(tm.cutP>=.5&&tm.win)F.push(`Plan for a power cut ${tm.early?"today":"tomorrow"} around ${hmF(tm.win[0])}. Finish heavy work before then.`);
   if(py.months.length){
     const sum=py.months.filter(x=>+x.B.slice(5)>=6&&+x.B.slice(5)<=9),ss=sum.reduce((s,x)=>s+x.sv[1],0),share=py.year.sv[1]>0?ss/py.year.sv[1]:0;
     if(sum.length)F.push(`Summer is where solar earns: June–September should save about <b>${rs(ss)}</b>, ${Math.round(share*100)}% of the whole year's saving.`);
@@ -1011,15 +1012,18 @@ function dayCurve(T){
 function todaySection(st,C,conn,td,today){
   const T=todayData(),n=T?liveNow(T):null,L=(T&&T.live)||{};
   const daysArr=solisDays(),yd=daysArr.find(d=>d.date===ymd(new Date(Date.now()-DAY)));
+  if(td&&td.date!==ymd(new Date()))td=null;   // never show an older day's numbers as "today"
   const solar=L.eToday!=null?+L.eToday:(td?td.solar_kwh:0),grid=L.gridPurchasedTodayEnergy!=null?+L.gridPurchasedTodayEnergy:(td?td.grid_import_kwh:0),
         home=L.homeLoadTodayEnergy!=null?+L.homeLoadTodayEnergy:(td?td.load_kwh:solar+grid);
   const selfPct=home>0?Math.max(0,Math.min(100,Math.round((home-grid)/home*100))):0;
   const rate=conn?marginal(conn,st[conn].fc,C.B):0,cost=grid*rate,saved=Math.max(0,home-grid)*rate;
   const dlt=(v,y,inv)=>{if(y==null||new Date().getHours()<21)return"";const d=v-y;if(Math.abs(d)<0.05)return`<div class="delta" style="color:var(--mute)">same as yesterday</div>`;const good=inv?d<0:d>0;return`<div class="delta ${good?"dn":"up"}">${d>0?"▲":"▼"} ${f1(Math.abs(d))} vs yesterday</div>`};
-  let h=`<div class="story"><div class="kick">Today · ${dLab(new Date())}</div>
-   <div class="big">${home>0?selfPct+"%":"–"}</div>
-   <div class="line">${home>0?"of your home ran on solar today.":"No solar data yet today."}</div>
-   <div class="soft">${f1(solar)} solar units · ${f1(grid)} from LESCO · ${rs(saved)} saved</div></div>`;
+  const pre=new Date().getHours()<6&&solar<0.05&&yd;   // night: today hasn't started for the panels yet
+  const sY=pre?+yd.solar_kwh||0:solar,gY=pre?+yd.grid_import_kwh||0:grid,hY=pre?(+yd.load_kwh||sY+gY):home,pY=hY>0?Math.max(0,Math.min(100,Math.round((hY-gY)/hY*100))):0,svY=pre?Math.max(0,hY-gY)*rate:saved;
+  let h=`<div class="story"><div class="kick">${pre?"Yesterday · "+dLab(new Date(Date.now()-DAY)):"Today · "+dLab(new Date())}</div>
+   <div class="big">${hY>0?pY+"%":"–"}</div>
+   <div class="line">${hY>0?`of your home ran on solar ${pre?"yesterday":"today"}.`:"No solar data yet today."}</div>
+   <div class="soft">${f1(sY)} solar units · ${f1(gY)} from LESCO · ${rs(svY)} saved${pre?" · today starts at sunrise":""}</div></div>`;
   h+=`<div class="sec">Right now${T&&T.fetched_at?dTag((d=>ampm(d.getHours()*60+d.getMinutes()))(new Date(T.fetched_at))):""}</div><div class="card">`;
   if(n){h+=flowSVG(n,conn);
     const age=n.ts?Math.round((Date.now()-n.ts)/60000):null,on=+L.state===1;
@@ -1097,7 +1101,7 @@ function render(){
   const endD=new Date(C.e-DAY);
   const upd=fa?Math.round((now-fa)/60000):null,TT=TT_({bill:"Bill",today:"Today",history:"History",ahead:"Ahead",more:"More"});
   let top=`<div class="topbar"><div><div class="eyebrow">${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":Math.round(upd/60)+" h ago"):""}</div><h1>${TT}</h1></div>
-   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+readingBanner();
+   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+readingBanner()+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
   const pmB=(()=>{try{return predMonthC()}catch(e){return null}})();
   let h=`<div class="story"><div class="kick">${MFULL[+C.B.slice(5)-1]} bill · ${left} day${left===1?"":"s"} to go</div>
    <div class="big">${rs(total)}</div>
