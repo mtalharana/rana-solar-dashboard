@@ -89,6 +89,23 @@ form.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}form.r
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;font:600 14px -apple-system,sans-serif;padding:9px 16px;border-radius:20px;z-index:30;animation:fade .2s}
 .rbtn.spin span{display:inline-block;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .pane{animation:fade .18s ease-out}@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* motion: cards rise in one after another, rings fill, sheets slide up like iOS */
+.pane.enter>*{animation:rise .55s cubic-bezier(.2,.8,.2,1) both}
+.pane.enter>*:nth-child(2){animation-delay:.04s}.pane.enter>*:nth-child(3){animation-delay:.08s}.pane.enter>*:nth-child(4){animation-delay:.12s}
+.pane.enter>*:nth-child(5){animation-delay:.16s}.pane.enter>*:nth-child(6){animation-delay:.2s}.pane.enter>*:nth-child(n+7){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.pane.enter .arc{animation:arcfill 1.2s cubic-bezier(.2,.8,.2,1) .15s both}@keyframes arcfill{from{stroke-dasharray:0 1000}}
+.pane.enter .glance>div{animation:pop .5s cubic-bezier(.3,1.4,.5,1) both}.pane.enter .glance>div:nth-child(2){animation-delay:.07s}.pane.enter .glance>div:nth-child(3){animation-delay:.14s}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+dialog[open]{animation:sheetup .38s cubic-bezier(.2,.9,.25,1)}@keyframes sheetup{from{opacity:.4;transform:translateY(40px) scale(.98)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(0,0,0,.32);animation:dim .3s ease}@keyframes dim{from{background:rgba(0,0,0,0)}}
+.flow .sunrays{transform-origin:45px 55px;animation:spinr 24s linear infinite}@keyframes spinr{to{transform:rotate(360deg)}}
+.flow .glow{transform-box:fill-box;transform-origin:center;animation:breathe 3.2s ease-in-out infinite}@keyframes breathe{50%{transform:scale(1.12);opacity:.75}}
+.flow .home{transform-box:fill-box;transform-origin:center}.flow .home.busy{animation:thump 1.6s ease-in-out infinite}@keyframes thump{50%{transform:scale(1.05)}}
+.flow .off{opacity:.35}
+.sky{display:block;width:100%;height:auto;margin:2px 0 10px}
+.btn:active,.mini:active,.rbtn:active,.card[onclick]:active,.mlist>div:active,.tabbar button:active{transform:scale(.97);transition:transform .08s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
  background:rgba(249,249,249,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);z-index:20}
@@ -980,19 +997,37 @@ function liveNow(T){const L=(T&&T.live)||{},p=(T&&T.points)||[],last=p[p.length-
   const unit=(v,u)=>v==null?null:(String(u||"").toLowerCase()==="kw"?v*1000:v);
   let pv=unit(L.pac,L.pacStr),load=unit(L.familyLoadPower,L.familyLoadPowerStr),grid=L.psum!=null?-L.psum*1000:null;
   if(pv==null)pv=last.pv||0;if(load==null||load===0)load=last.load||Math.max(0,(pv||0)+(grid||0));if(grid==null)grid=(last.imp||0)-(last.exp||0);
-  const ts=L.timeStr?new Date(L.timeStr.replace(" ","T")):null;return{pv:Math.max(0,pv),load:Math.max(0,load),grid,ts,L}}
+  const ts=L.timeStr?new Date(L.timeStr.replace(" ","T")):null;let off=false;try{off=activeAlarms().some(a=>/NO-Grid/i.test(a.alarmMsg||a.alarmCode||""))}catch(e){}
+  return{pv:Math.max(0,pv),load:Math.max(0,load),grid,ts,L,off}}
 function flowSVG(n,conn){
-  const g=Math.max(0,n.grid),col=conn?`var(--${conn.toLowerCase()})`:"var(--un)";
-  const ln=(d,on,c)=>`<path d="${d}" class="ln ${on?"mv":""}" stroke="${on?c:"var(--fill)"}"/>`;
-  return `<svg class="flow" viewBox="0 0 340 170">
-  ${ln("M70 60 C 120 60, 130 95, 160 105",n.pv>30,"var(--sun)")}
-  ${ln("M270 60 C 220 60, 210 95, 180 105",g>30,col)}
-  <circle cx="45" cy="55" r="30" fill="rgba(255,159,10,.15)"/><text x="45" y="64" text-anchor="middle" style="font-size:26px">☀️</text>
-  <circle cx="295" cy="55" r="30" fill="var(--fill)"/><text x="295" y="64" text-anchor="middle" style="font-size:24px">⚡️</text>
-  <circle cx="170" cy="120" r="34" fill="var(--fill)"/><text x="170" y="130" text-anchor="middle" style="font-size:28px">🏠</text>
-  <text x="45" y="108" text-anchor="middle" class="nd">${kW(n.pv)}</text><text x="45" y="123" text-anchor="middle" class="lb">solar</text>
-  <text x="295" y="108" text-anchor="middle" class="nd">${kW(g)}</text><text x="295" y="123" text-anchor="middle" class="lb">LESCO${conn?" · "+S.meters[conn].name:""}</text>
-  <text x="170" y="168" text-anchor="middle" class="nd" style="font-size:14px">${kW(n.load)} <tspan class="lb">home</tspan></text></svg>`}
+  const g=Math.max(0,n.grid),col=conn?`var(--${conn.toLowerCase()})`:"var(--un)",hr=new Date().getHours(),night=n.pv<30&&(hr<6||hr>=18);
+  const P1="M72 60 C 120 60, 130 95, 140 112",P2="M268 60 C 220 60, 210 95, 200 112";
+  // energy dots: more power = more dots, moving faster (like current in a wire)
+  const dots=(path,w,c)=>{if(w<30)return"";const kw=w/1000,k=Math.max(2,Math.min(9,Math.round(2+kw*2.2))),dur=Math.max(.7,Math.min(2.6,2.6-kw*.45));
+    let o="";for(let i=0;i<k;i++)o+=`<circle r="${(3.2+Math.min(2,kw*.5)).toFixed(1)}" fill="${c}" filter="url(#gl)"><animateMotion dur="${dur.toFixed(2)}s" begin="-${(i*dur/k).toFixed(2)}s" repeatCount="indefinite" path="${path}" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .55 1"/></circle>`;return o};
+  const wire=(d,on)=>`<path d="${d}" fill="none" stroke="${on?"var(--sep)":"var(--fill)"}" stroke-width="5" stroke-linecap="round"/>`;
+  const sunI=Math.min(1,n.pv/3000);   // 3 kW = full glow
+  const rays=Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return`<line x1="${45+Math.cos(a)*35}" y1="${55+Math.sin(a)*35}" x2="${45+Math.cos(a)*42}" y2="${55+Math.sin(a)*42}" stroke="var(--sun)" stroke-width="3" stroke-linecap="round" opacity="${(.25+.6*sunI).toFixed(2)}"/>`}).join("");
+  const gridOff=n.grid<=0&&n.off;
+  return `<svg class="flow" viewBox="0 0 340 172"><defs><filter id="gl" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   <radialGradient id="sg"><stop offset="0" stop-color="#ffcc00" stop-opacity="${(.35+.5*sunI).toFixed(2)}"/><stop offset="1" stop-color="#ff9f0a" stop-opacity="0"/></radialGradient></defs>
+  ${wire(P1,n.pv>30)}${wire(P2,g>30)}${dots(P1,n.pv,"var(--sun)")}${dots(P2,g,col)}
+  ${night?`<circle cx="45" cy="55" r="30" fill="var(--fill)"/><text x="45" y="64" text-anchor="middle" style="font-size:26px">🌙</text>`
+   :`<circle cx="45" cy="55" r="44" fill="url(#sg)" class="glow"/><g class="sunrays">${rays}</g><circle cx="45" cy="55" r="27" fill="rgba(255,159,10,.16)"/><text x="45" y="64" text-anchor="middle" style="font-size:26px">☀️</text>`}
+  <g class="${gridOff?"off":""}"><circle cx="295" cy="55" r="30" fill="var(--fill)"/><text x="295" y="64" text-anchor="middle" style="font-size:24px">${gridOff?"🔌":"⚡️"}</text></g>
+  <g class="home ${n.load>1500?"busy":""}"><circle cx="170" cy="122" r="34" fill="var(--fill)"/><text x="170" y="132" text-anchor="middle" style="font-size:28px">🏠</text></g>
+  <text x="45" y="110" text-anchor="middle" class="nd">${night?"–":kW(n.pv)}</text><text x="45" y="125" text-anchor="middle" class="lb">${night?"night":"solar"}</text>
+  <text x="295" y="110" text-anchor="middle" class="nd">${gridOff?"off":kW(g)}</text><text x="295" y="125" text-anchor="middle" class="lb">LESCO${conn?" · "+S.meters[conn].name:""}</text>
+  <text x="170" y="170" text-anchor="middle" class="nd" style="font-size:14px">${kW(n.load)} <tspan class="lb">home</tspan></text></svg>`}
+// where the sun is right now: a sky arc from sunrise to sunset (Lahore: about 7:00 am – 5:15 pm in December, 5:00 am – 7:10 pm in June)
+function skySVG(){const now=new Date(),m=now.getHours()*60+now.getMinutes(),doy=Math.floor((now-new Date(now.getFullYear(),0,0))/DAY);
+  const dl=12.15+1.95*Math.sin((doy-80)/365*2*Math.PI),noon=12*60+8,rise=noon-dl*30,set=noon+dl*30,f=(m-rise)/(set-rise),up=f>=0&&f<=1;
+  const W=340,H=70,x=20+(W-40)*Math.max(0,Math.min(1,f)),y=H-8-Math.sin(Math.PI*Math.max(0,Math.min(1,f)))*(H-22);
+  const hm=t=>ampm(Math.round(t));
+  return `<svg class="sky" viewBox="0 0 ${W} ${H+14}"><path d="M20 ${H-8} Q ${W/2} ${-H+30} ${W-20} ${H-8}" fill="none" stroke="var(--sep)" stroke-width="2" stroke-dasharray="3 5"/>
+   <line x1="10" x2="${W-10}" y1="${H-8}" y2="${H-8}" stroke="var(--sep)"/>
+   ${up?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#ffcc00" opacity=".25" class="glow"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#ff9f0a"/>`:`<text x="${W/2}" y="${H-18}" text-anchor="middle" style="font-size:18px">🌙</text>`}
+   <text x="20" y="${H+8}" class="lb" style="font-size:11px;fill:var(--mute)">${hm(rise)}</text><text x="${W-20}" y="${H+8}" text-anchor="end" style="font-size:11px;fill:var(--mute)">${hm(set)}</text></svg>`}
 function dayCurve(T){
   const raw=T.points;if(!raw.length)return"";const mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),B={};
   for(const q of raw){const k=Math.floor(mins(q.t)/15)*15;(B[k]=B[k]||[]).push(q)}
@@ -1025,7 +1060,7 @@ function todaySection(st,C,conn,td,today){
    <div class="line">${hY>0?`of your home ran on solar ${pre?"yesterday":"today"}.`:"No solar data yet today."}</div>
    <div class="soft">${f1(sY)} solar units · ${f1(gY)} from LESCO · ${rs(svY)} saved${pre?" · today starts at sunrise":""}</div></div>`;
   h+=`<div class="sec">Right now${T&&T.fetched_at?dTag((d=>ampm(d.getHours()*60+d.getMinutes()))(new Date(T.fetched_at))):""}</div><div class="card">`;
-  if(n){h+=flowSVG(n,conn);
+  if(n){h+=skySVG()+flowSVG(n,conn);
     const age=n.ts?Math.round((Date.now()-n.ts)/60000):null,on=+L.state===1;
     h+=`<div class="health"><span>${on?"🟢 Online":"🔴 Offline"}</span>${L.inverterTemperature!=null?`<span>🌡 <b>${f1(L.inverterTemperature)}°C</b></span>`:""}${L.uAc1?`<span>🔌 <b>${Math.round(L.uAc1)} V</b></span>`:""}${L.fac?`<span>〰️ <b>${(+L.fac).toFixed(1)} Hz</b></span>`:""}${(()=>{const c=stick();return c?`<span>📶 ${c.on?"Wi-Fi ok":"<b style='color:var(--red)'>Wi-Fi off</b>"}</span>`:""})()}${age!=null?`<span>${age<1?"now":age+" min ago"}</span>`:""}</div>`;
     if(!on)h+=`<div class="banner red">Inverter offline</div>`;
@@ -1053,8 +1088,8 @@ function ring(frac,fracFc,col,center,sub,size=132){
   const r=size/2-10,C=2*Math.PI*r,cl=v=>Math.max(0,Math.min(1,v));
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--fill)" stroke-width="12"/>
-  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*cl(fracFc)} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/>
-  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*cl(frac)} ${C}" transform="rotate(-90 ${size/2} ${size/2})"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".3" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*cl(fracFc)} ${C}" transform="rotate(-90 ${size/2} ${size/2})" class="arc"/>
+  <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*cl(frac)} ${C}" transform="rotate(-90 ${size/2} ${size/2})" class="arc"/>
   <text x="50%" y="${size/2+2}" text-anchor="middle" style="fill:var(--ink);font:700 ${size/4.4}px -apple-system,'SF Pro Rounded',sans-serif">${center}</text>
   <text x="50%" y="${size/2+20}" text-anchor="middle" style="font-size:12px">${sub}</text></svg>`;
 }
@@ -1154,10 +1189,20 @@ function render(){
   <div class="foot">LESCO tariff S.R.O. 279(I)/2026 · ${S.meters.M1.ref} · ${S.meters.M2.ref}</div>`;
   more=more.replace('<a onclick="openMeter(\'M1\')"><span>Meter 1 bill breakdown</span><span class="chev">›</span></a>','').replace('<a onclick="openMeter(\'M2\')"><span>Meter 2 bill breakdown</span><span class="chev">›</span></a>','');
   const tabs={bill:h,today:todayH,history:hist,ahead:VIEW==="ahead"?aheadPane():"",more};
-  $("#app").innerHTML=top+`<div class="pane">${tabs[VIEW]||h}</div>`+tabbar(upd);
+  const fresh=LASTVIEW!==VIEW;LASTVIEW=VIEW;
+  $("#app").innerHTML=top+`<div class="pane${fresh?" enter":""}">${tabs[VIEW]||h}</div>`+tabbar(upd);
+  if(fresh)countUp();
   document.title=TT+" · Rana House";
   drawCharts(st,C);
 }
+let LASTVIEW=null;
+// headline numbers count up from zero (ease-out), like Apple's Health/Fitness summaries
+function countUp(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  document.querySelectorAll(".pane .story .big, .pane .glance b").forEach(el=>{const t=el.textContent,m=t.match(/[\d,]+(\.\d+)?/);if(!m)return;
+    const target=parseFloat(m[0].replace(/,/g,"")),dec=(m[1]||"").length-1,pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length);if(!(target>0))return;
+    const fmt=v=>dec>0?v.toFixed(dec):Math.round(v).toLocaleString("en-US"),t0=performance.now(),D=Math.min(1100,500+target*.02);
+    const step=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=pre+fmt(target*e)+post;if(k<1)requestAnimationFrame(step);else el.textContent=t};
+    el.textContent=pre+fmt(0)+post;requestAnimationFrame(step)})}
 function lastReadText(){const r=[...S.readings].sort((a,b)=>pd(b.t)-pd(a.t))[0];if(!r)return"No readings yet";const d=pd(r.t),days=Math.floor((new Date()-d)/DAY);
   return `Last reading: ${d.getDate()} ${MN[d.getMonth()]}${days>=4?` · <span class="pos">${days} days ago</span>`:""}`}
 function dailyChart2(){
