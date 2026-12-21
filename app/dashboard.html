@@ -105,6 +105,23 @@ dialog::backdrop{background:rgba(0,0,0,.32);animation:dim .3s ease}@keyframes di
 .flow .off{opacity:.35}
 .sky{display:block;width:100%;height:auto;margin:2px 0 10px}
 .btn:active,.mini:active,.rbtn:active,.card[onclick]:active,.mlist>div:active,.tabbar button:active{transform:scale(.97);transition:transform .08s}
+/* live dot, skeleton, pull-to-refresh, chart scrub, recap */
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 0 rgba(52,199,89,.6);animation:livep 2s infinite}
+@keyframes livep{70%{box-shadow:0 0 0 7px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
+.sk{border-radius:16px;background:linear-gradient(90deg,var(--fill) 25%,rgba(255,255,255,.55) 37%,var(--fill) 63%);background-size:400% 100%;animation:shim 1.3s ease infinite}
+@keyframes shim{0%{background-position:100% 50%}100%{background-position:0 50%}}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--m1);z-index:50;transform:translateY(-60px);opacity:0;pointer-events:none}
+#ptr.go span{animation:spin .8s linear infinite;display:inline-block}
+.scrub{position:relative}.scrub .tip{position:absolute;top:2px;transform:translateX(-50%);background:rgba(28,28,30,.88);color:#fff;font:600 12px -apple-system,sans-serif;padding:5px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.scrub .vl{position:absolute;top:0;bottom:20px;width:1.5px;background:var(--ink);opacity:.35;pointer-events:none}
+.recapbtn{display:flex;align-items:center;gap:12px;cursor:pointer;background:linear-gradient(135deg,#ff9f0a,#ff375f);color:#fff;border-radius:20px;padding:16px;margin:14px 0}
+.recapbtn b{font-size:17px}.recapbtn .sub{color:rgba(255,255,255,.85)}
+.recap{position:fixed;inset:0;z-index:100;color:#fff;display:flex;flex-direction:column;touch-action:pan-y}
+.recap .bars{display:flex;gap:4px;padding:calc(env(safe-area-inset-top) + 10px) 12px 0}.recap .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}.recap .bars i b{display:block;height:100%;background:#fff;width:0}
+.recap .bars i.done b{width:100%}.recap .bars i.now b{animation:fillbar 5s linear forwards}@keyframes fillbar{to{width:100%}}
+.recap .slide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px;animation:rise .5s cubic-bezier(.2,.8,.2,1)}
+.recap .k{font:600 15px -apple-system,sans-serif;opacity:.85;text-transform:uppercase;letter-spacing:.05em}.recap .n{font:800 64px/1 -apple-system,"SF Pro Rounded",sans-serif;letter-spacing:-.03em;margin:12px 0}
+.recap .t{font:600 22px/1.3 -apple-system,sans-serif}.recap .x{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 22px);background:rgba(0,0,0,.25);border:none;color:#fff;width:34px;height:34px;border-radius:17px;font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
@@ -122,13 +139,18 @@ details.more>summary::-webkit-details-marker{display:none}details.more>summary::
 </style>
 </head>
 <body>
-<main id="app">Loading…</main>
+<main id="app"><div style="padding-top:calc(env(safe-area-inset-top) + 16px)"><div class="sk" style="height:14px;width:40%;margin:8px 4px"></div><div class="sk" style="height:34px;width:55%;margin:10px 4px 22px"></div>
+<div class="sk" style="height:56px;width:70%;margin:0 4px 10px"></div><div class="sk" style="height:18px;width:85%;margin:0 4px 24px"></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="sk" style="height:220px"></div><div class="sk" style="height:220px"></div></div><div class="sk" style="height:70px;margin-top:14px"></div></div></main>
+<div id="ptr"><span>↻</span></div>
 <dialog id="dlg"><div class="sheet" id="sheet"></div></dialog>
 <script type="application/json" id="seed">{"v":2,"meters":{"M1":{"name":"Meter 1","ref":"10 11236 0524023","no":"S-P 811907","kw":2,"status":"protected","tax":19.3,"calib":99,"direct":0.5},"M2":{"name":"Meter 2","ref":"10 11236 0524001U","no":"S-009940","kw":1,"status":"unprotected","tax":23.37,"calib":294,"direct":0.5}},"tariff":{"prot":[[100,10.54,200],[200,13.01,300]],"unprot":[[100,22.44,275],[200,28.91,300],[300,33.1,350],[400,36.46,400],[500,38.95,500],[600,40.22,675],[700,41.85,675],[100000,47.2,675]]},"fca":{"2026-07":2.058,"2026-08":1.11,"2026-09":2.36,"2026-10":null,"2026-11":null},"fcaEst":2.36,"history":[{"m":"2025-11","M1":{"u":101,"rs":1270},"M2":{"u":49,"rs":1264}},{"m":"2025-12","M1":{"u":150,"rs":2163},"M2":{"u":0,"rs":-163}},{"m":"2026-01","M1":{"u":178,"rs":2638},"M2":{"u":47,"rs":1244}},{"m":"2026-02","M1":{"u":104,"rs":1729},"M2":{"u":53,"rs":1766}},{"m":"2026-03","M1":{"u":163,"rs":3449},"M2":{"u":1,"rs":447}},{"m":"2026-04","M1":{"u":182,"rs":3594},"M2":{"u":23,"rs":1131}},{"m":"2026-05","M1":{"u":183,"rs":3434},"M2":{"u":368,"rs":18099}},{"m":"2026-06","M1":{"u":172,"rs":3185},"M2":{"u":795,"rs":51198}},{"m":"2026-07","M1":{"u":163,"rs":2721},"M2":{"u":951,"rs":60263}},{"m":"2026-08","M1":{"u":184,"rs":3090},"M2":{"u":549,"rs":30899}},{"m":"2026-09","M1":{"u":175,"rs":3569},"M2":{"u":724,"rs":50073}},{"m":"2026-10","M1":{"u":170,"rs":3497},"M2":{"u":259,"rs":12612}},{"m":"2026-11","M1":{"u":104,"rs":2647},"M2":{"u":77,"rs":4942}}],"readings":[{"t":"2026-11-22T00:00","m":"M1","r":4695,"src":"bill"},{"t":"2026-11-22T00:00","m":"M2","r":74481,"src":"bill"},{"t":"2026-12-01T09:37","m":"M1","r":4722.8,"src":"manual"},{"t":"2026-12-01T09:37","m":"M2","r":74483.5,"src":"manual"}],"switches":[{"t":"2026-11-22T00:00","m":"M1","note":"inferred: M2 barely moved 22 Nov-1 Dec"}],"bills":[{"m":"2026-11","meter":"M1","units":104,"base":1805,"fpa":496,"taxes":345,"total":2647},{"m":"2026-11","meter":"M2","units":77,"base":4005.77,"fpa":null,"taxes":936.23,"total":4942}],"solarInstall":"2026-11","solar":{"cost":477375,"kwp":4.26,"installed":"2026-11-22"}}</script>
 <script>
 "use strict";
 const DAY=864e5, MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MFULL=["January","February","March","April","May","June","July","August","September","October","November","December"];
-let FCL=[];let S=null, SOL={days:[]}, SERVER=null, online=false, BUSY=false, TOAST=null, VIEW=(()=>{const h=(location.hash||"").slice(1);if(["bill","today","history","ahead","more"].includes(h))return h;try{return localStorage.getItem("ranaTab")||"bill"}catch(e){return"bill"}})(), TD=null, EX=null, WA=null, CL=null, HRLY=null;
+const OPEN_READING=(location.hash||"")==="#reading";
+let FCL=[];let S=null, SOL={days:[]}, SERVER=null, online=false, BUSY=false, TOAST=null,
+VIEW=(()=>{let h=(location.hash||"").slice(1);if(h==="history"||h==="savings"||h==="reading")h="bill";if(["bill","today","ahead","more"].includes(h))return h;let v="bill";try{v=localStorage.getItem("ranaTab")||"bill"}catch(e){}return v==="history"?"bill":v})(), TD=null, EX=null, WA=null, CL=null, HRLY=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rs=v=>"Rs "+Math.round(v).toLocaleString("en-US");
@@ -144,7 +166,7 @@ let AUTH=false;
 /* ---------- storage ---------- */
 async function load(){
   const seed=JSON.parse($("#seed").textContent);
-  try{const r=await fetch("api/data",{cache:"no-store"});if(r.status===401){location.reload();return}if(r.ok){const j=await r.json();online=true;S=j.state;SOL=j.solis||{days:[]};SERVER=j.server;TD=j.today||null;EX=j.extra||null;CL=j.climate||null;HRLY=j.hourly||null;FCL=j.fclog||[];AUTH=!!j.auth}}catch(e){}
+  try{const r=await fetch("api/data",{cache:"no-store"});if(r.status===401){location.reload();return}if(r.ok){const j=await r.json();online=!r.headers.get("X-Rana-Offline");S=j.state;SOL=j.solis||{days:[]};SERVER=j.server;TD=j.today||null;EX=j.extra||null;CL=j.climate||null;HRLY=j.hourly||null;FCL=j.fclog||[];AUTH=!!j.auth}}catch(e){}
   if(online){try{const w=await fetch("api/whatsapp",{cache:"no-store"});if(w.ok)WA=await w.json()}catch(e){}}
   if(!S){try{S=JSON.parse(localStorage.getItem("ranaState"))}catch(e){}}
   if(!S){S=seed;save()}
@@ -158,8 +180,12 @@ async function save(){
     if(r.status===401){location.reload();return}if(r.status===409){const j=await r.json();S=j.state;render();alert("This screen was out of date. It changed on another device, so it has been refreshed. Please redo your last change.")}}
   catch(e){alert("Could not save. Check your internet connection and try again.")}
 }
-async function reloadState(){if(!online||($("#dlg")&&$("#dlg").open))return;
-  try{const j=await(await fetch("api/data",{cache:"no-store"})).json();TD=j.today||TD;EX=j.extra||EX;if(j.state&&(j.state.rev||0)!==(S.rev||0)){S=j.state;SOL=j.solis||SOL;SERVER=j.server}render()}catch(e){}}
+async function reloadState(){if(!online||($("#dlg")&&$("#dlg").open)||BUSY)return;
+  try{const j=await(await fetch("api/data",{cache:"no-store"})).json();TD=j.today||TD;EX=j.extra||EX;SOL=j.solis||SOL;SERVER=j.server||SERVER;HRLY=j.hourly||HRLY;FCL=j.fclog||FCL;
+    if(j.state&&(j.state.rev||0)>(S.rev||0))S=j.state;const y=scrollY;render();scrollTo(0,y)}catch(e){}}
+// keep the numbers fresh while the dashboard is open, and when you come back to it
+setInterval(()=>{if(document.visibilityState==="visible")reloadState()},5*60e3);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reloadState()});
 
 
 /* ---------- tariff & bill model ---------- */
@@ -291,15 +317,15 @@ function cmpTable(b,i){
 
 
 const TT_=o=>o[VIEW]||o.bill;
-function tabbar(upd){const T=[["bill","🧾","Bill"],["today","☀️","Today"],["history","📊","History"],["ahead","🔮","Ahead"],["more","⋯","More"]];
+function tabbar(upd){const T=[["bill","🧾","Bill"],["today","☀️","Today"],["ahead","🔮","Ahead"],["more","⋯","More"]];
   return `<nav class="tabbar">${T.map(([k,ic,l])=>`<button class="${VIEW===k?"on":""}" onclick="go('${k}')"><span class="ti">${ic}</span><span>${l}</span></button>`).join("")}</nav>`}
-function go(v,fromHistory){if(VIEW===v){if(!fromHistory)window.scrollTo({top:0,behavior:"smooth"});return}VIEW=v;try{localStorage.setItem("ranaTab",v)}catch(e){}
+function go(v,fromHistory){if(v==="history"){v="bill";setTimeout(()=>{const e=document.getElementById("savings");e&&e.scrollIntoView({behavior:"smooth"})},80)}if(VIEW===v){if(!fromHistory)window.scrollTo({top:0,behavior:"smooth"});return}VIEW=v;try{localStorage.setItem("ranaTab",v)}catch(e){}
   if(!fromHistory)try{history.pushState({tab:v},"","#"+v)}catch(e){}
   render();window.scrollTo(0,0)}
 try{history.replaceState({tab:VIEW},"","#"+VIEW)}catch(e){}
 let BACKING=0,SHEET_H=false;
 window.addEventListener("popstate",e=>{if(BACKING>0){BACKING--;return}const d=$("#dlg");if(d&&d.open){SHEET_H=false;d.close();return}
-  const h=(location.hash||"").slice(1);if(["bill","today","history","ahead","more"].includes(h))go(h,true)});
+  const h=(location.hash||"").slice(1);if(["bill","today","ahead","more","history"].includes(h))go(h,true)});
 
 /* ---------- charts (Chart.js) ---------- */
 const CH={};
@@ -316,7 +342,7 @@ function chartBase(){
 function drawCharts(st,C){
   if(!window.Chart){fallbackCharts();return}
   try{
-    if(VIEW==="bill")cycleChart(st,C);
+    if(VIEW==="bill"){cycleChart(st,C);billsChart3()}
     if(VIEW==="today")todayChart();
     if(VIEW==="history"){dailyChart3();billsChart3();monthsChart()}
     if(VIEW==="ahead")aheadChart();
@@ -420,15 +446,13 @@ function savingsSection(){
   if(!R.length)return `<div class="story"><div class="kick">Savings</div><div class="line">No solar data yet · tap Refresh</div></div>`;
   const total=R.reduce((s,r)=>s+r.savedSoFar,0),inst=pd((S.solar||{}).installed||"2026-11-22");
   let py=null;try{py=predYearC()}catch(e){}
-  let h=`<div class="story"><div class="kick">Since ${inst.getDate()} ${MN[inst.getMonth()]} ${inst.getFullYear()}</div>
-   <div class="big" style="color:var(--green)">${rs(total)}</div>
-   <div class="line">saved by solar so far.</div>
-   ${py&&py.pay&&py.cost?`<div class="soft">Pays for itself in about ${py.pay[1]>=40?"40+":f1(py.pay[1])} years · about ${rs(py.year.sv[1])} a year</div>`:""}</div>`;
+  let h=`<div class="sec" id="savings">Solar savings</div>${hl(`<span style="color:var(--green)">${rs(total)}</span> saved since ${inst.getDate()} ${MN[inst.getMonth()]}.`,py&&py.pay&&py.cost?`Pays for itself in about ${py.pay[1]>=40?"40+":f1(py.pay[1])} years · about ${rs(py.year.sv[1])} a year`:"")}`;
   const lost=R.filter(r=>r.lost200.length);
   if(lost.length){const r=lost[lost.length-1];h+=`<div class="banner amber">🛡 Solar keeps ${r.lost200.map(m=>S.meters[m].name).join(" & ")} under 200</div>`}
-  h+=`<div class="sec">By bill</div><div class="card mlist">`+[...R].reverse().map(r=>`<div onclick="openSaving('${r.B}')"><span>${MFULL[+r.B.slice(5)-1]} ${r.B.slice(0,4)}${r.est?' <span class="sub">· so far, estimate</span>':""}</span><b style="color:#248a3d">${rs(r.live?r.saved:r.savedSoFar)} <span class="chev">›</span></b></div>`).join("")+`</div>`;
+  h+=`<div class="card mlist">`+[...R].reverse().map(r=>`<div onclick="openSaving('${r.B}')"><span>${MFULL[+r.B.slice(5)-1]} ${r.B.slice(0,4)}${r.est?' <span class="sub">· so far, estimate</span>':""}</span><b style="color:#248a3d">${rs(r.live?r.saved:r.savedSoFar)} <span class="chev">›</span></b></div>`).join("")+`</div>`;
   return h;
 }
+const BILLSCH=`<div class="sec">Your LESCO bills</div><div class="small" style="margin:-6px 6px 8px">Tap a bar to see that month.</div><div class="card"><div class="chart" style="height:230px"><canvas id="cBills"></canvas></div></div>`;
 function savingsTable(){const R=solarSavings();if(!R.length)return"";const total=R.reduce((s,r)=>s+r.savedSoFar,0);
   let h=`<div class="sec">Bill by bill</div><div class="card"><table><tr><th>Bill</th><th class="n">Solar</th><th class="n">Without solar</th><th class="n">Saved</th></tr>`;
   for(const r of[...R].reverse())h+=`<tr style="cursor:pointer" onclick="openSaving('${r.B}')"><td>${mName(r.B)}${r.est?' <span class="est">estimate</span>':""}</td><td class="n">${Math.round(r.sun)}</td><td class="n">${rs(r.without)}</td><td class="n" style="color:#248a3d;font-weight:600">${rs(r.saved)}</td></tr>`;
@@ -1074,7 +1098,7 @@ function todaySection(st,C,conn,td,today){
    <div class="tile"><div class="ic">🌗</div><div class="v">${selfPct}%</div><div class="k">of home on solar</div></div>
    <div class="tile"><div class="ic">💸</div><div class="v">${rs(cost)}</div><div class="k">LESCO cost today</div></div></div>`;
   if(T&&T.points.length){
-    h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Today's power</b></div><div class="chart" style="height:200px"><canvas id="cToday"></canvas></div>`;
+    h+=`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Today's power</b><span class="small">tap to see any time</span></div><div class="chart" style="height:200px"><canvas id="cToday"></canvas></div>`;
     const day=T.points.filter(x=>x.pv>40),capped=day.filter(x=>Math.abs(x.pv-x.load)<=Math.max(15,x.load*.05)&&x.imp<20).length,spikes=T.points.filter(x=>x.pv>40&&x.imp>300).length;
     if(day.length>=12&&capped/day.length>=.5)h+=`<div class="note" style="margin-top:10px;border-radius:12px;padding:10px 12px;background:rgba(255,159,10,.12);font-size:14px">☀️ Solar capped ${Math.round(capped/day.length*100)}% of daylight · run big loads 11–3</div>`;
     h+=`</div>`;
@@ -1135,19 +1159,20 @@ function render(){
   const live=SOL&&SOL.live,fa=SOL&&SOL.fetched_at?new Date(SOL.fetched_at):null;
   const endD=new Date(C.e-DAY);
   const upd=fa?Math.round((now-fa)/60000):null,TT=TT_({bill:"Bill",today:"Today",history:"History",ahead:"Ahead",more:"More"});
-  let top=`<div class="topbar"><div><div class="eyebrow">${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":Math.round(upd/60)+" h ago"):""}</div><h1>${TT}</h1></div>
+  let top=`<div class="topbar"><div><div class="eyebrow">${upd!=null&&upd<=12?'<span class="live"></span>Live · ':""}${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":Math.round(upd/60)+" h ago"):""}</div><h1>${TT}</h1></div>
    <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+readingBanner()+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
   const pmB=(()=>{try{return predMonthC()}catch(e){return null}})();
   let h=`<div class="story"><div class="kick">${MFULL[+C.B.slice(5)-1]} bill · ${left} day${left===1?"":"s"} to go</div>
    <div class="big">${rs(total)}</div>
    <div class="line">Expected for both meters, ${dRange(C.s,endD)}.</div>
    ${pmB?`<div class="soft">Likely ${rs(pmB.rs[0])} – ${rs(pmB.rs[2])} ${confTag(Math.min(confPct(0,"M1"),confPct(0,"M2")))}</div>`:""}</div>`;
+  h+=recapCard();
   {const lastB=ymd(C.s).slice(0,7),miss=["M1","M2"].filter(m=>!S.bills.some(b=>b.m===lastB&&b.meter===m));
    if(miss.length&&(now-C.s)/DAY>=4)h+=`<div class="banner amber" style="cursor:pointer" onclick="openAdv('bills')">📄 ${mName(lastB)} bill out? <b>Upload PDF</b></div>`;}
   if(SERVER&&SERVER.last_error)h+=`<div class="banner red">SolisCloud not responding${SERVER.last_fetch?" · "+SERVER.last_fetch.slice(11,16):""}</div>`;
   else if(online&&fa&&(now-fa)>12*3600e3)h+=`<div class="banner amber" style="cursor:pointer" onclick="refresh()">Solar data ${Math.round((now-fa)/3600e3)} h old · <b>tap to refresh</b></div>`;
   if(NEPRA_NOTE)h+=`<div class="banner amber">⛽ ${esc(NEPRA_NOTE)}</div>`;
-  if(!online)h+=`<div class="banner amber">Offline: saving on this device only</div>`;
+  if(!online)h+=`<div class="banner amber">📴 Offline · showing the last data saved on this phone</div>`;
   if(unas>0.05)h+=`<div class="banner amber">${f1(unas)} units not assigned to a meter</div>`;
   h+=`<div class="two" style="margin-top:12px">`;
   for(const m of["M1","M2"]){const s=st[m],b=bl[m],M=S.meters[m],L=limitFor(m,s.fc),md=mood(m,s),col=`var(--${m.toLowerCase()})`;
@@ -1170,7 +1195,7 @@ function render(){
   /* tips */
   {const TP=plainTips(st,bl,C),pri=t=>/🚨|⚠️|🎯|🔌 Power usually|🔌.*Move solar/.test(t[0]+" "+t[1])?0:1,srt=[...TP].sort((a,b)=>pri(a)-pri(b)),li=a=>`<ul class="tips">${a.map(([e,x])=>`<li><span class="em">${e}</span><span>${x}</span></li>`).join("")}</ul>`;
    h+=`<div class="card" style="margin-top:12px">${li(srt.slice(0,1))}</div>`;
-   h+=moreBox("bill","Show details",cycleCard)}
+   h+=savingsSection()+moreBox("bill","Show details",cycleCard+cutsCard()+BILLSCH)}
   /* charts */
   let hist=savingsSection()+moreBox("hist","Show details",cutsCard()+`<div class="sec">Your LESCO bills</div>${(()=>{const H=(S.history||[]).slice(-12);if(H.length<3)return"";const t=H.map(x=>({B:x.B||x.m,r:((x.M1&&x.M1.rs)||0)+((x.M2&&x.M2.rs)||0)})).filter(x=>x.B&&x.r>0);if(!t.length)return"";const mx=t.reduce((a,b)=>b.r>a.r?b:a);return hl(`Your biggest bill was <b>${MFULL[+String(mx.B).slice(5,7)-1]||""}</b>: ${rs(mx.r)}.`,"Summer AC is what solar is really for.")})()}<div class="card"><div class="chart" style="height:230px"><canvas id="cBills"></canvas></div></div>`);
   /* more */
@@ -1184,6 +1209,7 @@ function render(){
    <a onclick="openAdv('logs')"><span>Switch &amp; reading history</span><span class="chev">›</span></a>
    <a onclick="openAdv('settings')"><span>Settings &amp; backup</span><span class="chev">›</span></a>
    <a onclick="openAssumptions()"><span>Forecast assumptions</span><span class="chev">›</span></a>
+   <a onclick="recapData()?openRecap():alert('The first monthly story appears after a full bill with solar data.')"><span>✨ Last bill's story</span><span class="chev">›</span></a>
    ${AUTH?`<a href="setup.php"><span>🛠 Website setup: alerts, Drive backup, updates</span><span class="chev">›</span></a>`:""}
    ${AUTH?`<a href="logout"><span>Sign out</span><span class="chev">›</span></a>`:""}</div>
   <div class="foot">LESCO tariff S.R.O. 279(I)/2026 · ${S.meters.M1.ref} · ${S.meters.M2.ref}</div>`;
@@ -1360,10 +1386,33 @@ function doSwitch(m,earlier){const t=earlier?$("#swt").value:localISO(new Date()
 function setMode(m){S.switchMode=m;after()}
 function lastR(m){return[...S.readings].filter(r=>r.m===m).sort((a,b)=>pd(b.t)-pd(a.t))[0]}
 function openReading(){const a=lastR("M1"),b=lastR("M2");
-  sheet(`<h2>Meter readings</h2><p>Read <b>both</b> meters</p>
+  sheet(`<h2>Meter readings</h2><p>Read <b>both</b> meters, or scan a photo</p>
+  <label class="btn gray" style="display:block;text-align:center;margin:0 0 12px;cursor:pointer">📷 Scan a meter<input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanMeter(this)"></label>
+  <div id="scanmsg" class="small" style="margin:-4px 4px 10px;text-align:center"></div>
   <div class="field"><label><span class="dot" style="background:var(--m1)"></span> Meter 1<br><span class="hint">last: ${a?a.r:"–"}</span></label><input id="r1" inputmode="decimal" placeholder="Enter reading"></div>
   <div class="field"><label><span class="dot" style="background:var(--m2)"></span> Meter 2<br><span class="hint">last: ${b?b.r:"–"}</span></label><input id="r2" inputmode="decimal" placeholder="Enter reading"></div>
   <button class="btn" onclick="saveReadings()">Save</button><button class="btn gray" onclick="closeSheet()">Cancel</button>`);setTimeout(()=>$("#r1").focus(),50)}
+// read the digits from a photo of the meter (on this phone, nothing is uploaded); you always confirm the number
+let TESS=null;
+function loadTess(){return TESS||(TESS=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>ok(window.Tesseract);sc.onerror=()=>{TESS=null;no(new Error("couldn't load the reader"))};document.head.appendChild(sc)}))}
+function prepImage(file){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{
+  // middle band of the photo, grey, high contrast, both polarities (LCD digits can be dark on light or light on dark)
+  const W=Math.min(1400,im.width),sc=W/im.width,H=im.height*sc,cv=document.createElement("canvas"),cx=cv.getContext("2d");cv.width=W;cv.height=Math.round(H*.6);
+  cx.drawImage(im,0,im.height*.2,im.width,im.height*.6,0,0,W,cv.height);const d=cx.getImageData(0,0,cv.width,cv.height),p=d.data;let sum=0;
+  for(let i=0;i<p.length;i+=4){const g=.3*p[i]+.59*p[i+1]+.11*p[i+2];p[i]=p[i+1]=p[i+2]=g;sum+=g}const avg=sum/(p.length/4);
+  const out=[];for(const inv of[false,true]){const q=new Uint8ClampedArray(p);for(let i=0;i<q.length;i+=4){let v=q[i]<avg*.85?0:255;if(inv)v=255-v;q[i]=q[i+1]=q[i+2]=v}
+    const c2=document.createElement("canvas");c2.width=cv.width;c2.height=cv.height;c2.getContext("2d").putImageData(new ImageData(q,cv.width,cv.height),0,0);out.push(c2)}
+  ok([cv,...out])};im.onerror=no;im.src=URL.createObjectURL(file)})}
+async function scanMeter(inp){const f=inp.files&&inp.files[0];if(!f)return;const msg=$("#scanmsg");msg.textContent="Reading the photo… (first time takes a few seconds)";
+  try{const T=await loadTess(),imgs=await prepImage(f),nums=[];
+    for(const c of imgs){const r=await T.recognize(c,"eng",{tessedit_char_whitelist:"0123456789.",tessedit_pageseg_mode:"6"});
+      for(const m of (r.data.text||"").replace(/\s+/g," ").match(/\d{3,6}(\.\d)?/g)||[])nums.push(parseFloat(m))}
+    // match each number to the meter whose last reading it fits (same meter can only go up, by at most ~400 units)
+    let done=[];for(const[m,id]of[["M1","r1"],["M2","r2"]]){const l=lastR(m);if(!l)continue;
+      const ok=nums.filter(v=>v>=l.r&&v<=l.r+400).sort((a,b)=>(a-l.r)-(b-l.r));if(ok.length&&!$("#"+id).value){$("#"+id).value=ok[0];done.push(`${S.meters[m].name}: ${ok[0]}`)}}
+    msg.innerHTML=done.length?`Read <b>${done.join(" · ")}</b>. Check it against the meter, then Save.`:`Couldn't read a sensible number${nums.length?` (saw ${[...new Set(nums)].slice(0,3).join(", ")})`:""}. Try a closer, straight photo of just the digits, or type it.`}
+  catch(e){msg.textContent="Scan didn't work here: "+e.message+". Type the reading instead."}
+  inp.value=""}
 function saveReadings(){const t=localISO(new Date());let n=0;
   for(const[m,id]of[["M1","r1"],["M2","r2"]]){const v=parseFloat($("#"+id).value);if(isNaN(v))continue;const l=lastR(m);
     if(l&&v<l.r&&!confirm(`${S.meters[m].name}: ${v} is lower than the last reading (${l.r}). Save anyway?`))return;S.readings.push({t,m,r:v,src:"manual"});n++}
@@ -1459,7 +1508,46 @@ function restore(inp){const fl=inp.files[0];if(!fl)return;fl.text().then(t=>{con
 
 
 const _after=after;after=function(){_after();if($("#dlg").open&&!$("#sheet input[type=datetime-local]"))closeSheet()};
-load().then(()=>{if(!online&&S.solisCache)SOL=S.solisCache;render();setTimeout(logPredictions,1500)});
+/* ---------- gestures: pull down to refresh, swipe left/right to change tab ---------- */
+(()=>{let x0=0,y0=0,pull=0,track=false,swipe=true;const ptr=document.getElementById("ptr"),ORDER=["bill","today","ahead","more"];
+  const blocked=t=>t.closest&&t.closest("dialog,.chart,canvas,.scroll,table,input,textarea,select,.recap,.flow,details[open] .card");
+  addEventListener("touchstart",e=>{if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;track=scrollY<=0&&!$("#dlg").open;swipe=!blocked(e.target)&&!$("#dlg").open;pull=0},{passive:true});
+  addEventListener("touchmove",e=>{if(!track)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;if(dy<=0||Math.abs(dx)>dy){pull=0;ptr.style.opacity=0;return}
+    pull=Math.min(110,dy*.5);ptr.style.transform=`translateY(${pull-40}px) rotate(${pull*3}deg)`;ptr.style.opacity=Math.min(1,pull/60)},{passive:true});
+  addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;
+    if(track&&pull>=70){ptr.classList.add("go");ptr.style.transform="translateY(30px)";refresh().finally?.(()=>{});setTimeout(()=>{ptr.classList.remove("go");ptr.style.opacity=0;ptr.style.transform="translateY(-60px)"},1400)}
+    else{ptr.style.opacity=0;ptr.style.transform="translateY(-60px)"}
+    if(swipe&&Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)){const i=ORDER.indexOf(VIEW);const j=dx<0?i+1:i-1;if(i>=0&&j>=0&&j<ORDER.length)go(ORDER[j])}
+    track=false},{passive:true});})();
+/* ---------- offline: open instantly with the last data ---------- */
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ---------- monthly recap: a short story after each bill closes ---------- */
+function recapData(){const now=new Date(),C=cycleOf(now),prevB=mAdd(C.B,-1),pc=cycleOf(new Date(C.s.getTime()-DAY));
+  const days=solisDays().filter(d=>d.date>=ymd(pc.s)&&d.date<ymd(pc.e));if(days.length<5)return null;
+  const sol=days.reduce((a,d)=>a+(+d.solar_kwh||0),0),use=days.reduce((a,d)=>a+selfUse(d),0),load=days.reduce((a,d)=>a+(+d.load_kwh||0),0),grid=days.reduce((a,d)=>a+(+d.grid_import_kwh||0),0);
+  const best=days.reduce((a,b)=>(+b.solar_kwh||0)>(+a.solar_kwh||0)?b:a),sv=(solarSavings().find(r=>r.B===prevB)||{}).saved;
+  const cs=cuts().filter(c=>c.b>=pc.s.getTime()&&c.b<pc.e.getTime()),hrs=cs.reduce((a,c)=>a+(c.e-c.b),0)/3600e3;
+  return{B:prevB,range:dRange(pc.s,new Date(pc.e.getTime()-DAY)),sol,use,load,grid,best,sv,cuts:cs.length,hrs,pct:load>0?Math.round(use/load*100):null}}
+function recapCard(){const now=new Date(),C=cycleOf(now);if((now-C.s)/DAY>10)return"";const R=recapData();if(!R)return"";
+  try{if(localStorage.getItem("recapSeen")===R.B)return""}catch(e){}
+  return`<div class="recapbtn" onclick="openRecap()"><span style="font-size:34px">✨</span><div><b>Your ${MFULL[+R.B.slice(5)-1]} story</b><div class="sub">${R.range} · tap to watch</div></div></div>`}
+let RC=null;
+function openRecap(){const R=recapData();if(!R)return;try{localStorage.setItem("recapSeen",R.B)}catch(e){}
+  const M=MFULL[+R.B.slice(5)-1],bd=pd(R.best.date);
+  const S_=[["linear-gradient(160deg,#ff9f0a,#ff375f)",M+" · "+R.range,R.sv!=null?rs(R.sv):"☀️","saved by solar this bill."],
+    ["linear-gradient(160deg,#ffcc00,#ff9500)","Sunshine",f1(R.sol),"units your panels made. You used "+f1(R.use)+" of them."],
+    ["linear-gradient(160deg,#34c759,#30b0c7)","Your home",(R.pct!=null?R.pct+"%":"–"),"of everything you used came from the sun."],
+    ["linear-gradient(160deg,#5e5ce6,#bf5af2)","Best day",`${bd.getDate()} ${MN[bd.getMonth()]}`,f1(+R.best.solar_kwh)+" solar units in one day."],
+    ["linear-gradient(160deg,#636366,#1c1c1e)","Power cuts",String(R.cuts),R.cuts?`cuts, about ${f1(R.hrs)} hours without LESCO.`:"No power cuts. Nice."],
+    ["linear-gradient(160deg,#0a84ff,#64d2ff)","Next","→",`${MFULL[+cycleOf(new Date()).B.slice(5)-1]} bill: about ${rs(predMonthC().rs[1])}. Keep adding readings.`]];
+  RC={i:0,S:S_,t:null};const el=document.createElement("div");el.className="recap";el.id="recap";document.body.appendChild(el);
+  el.addEventListener("click",e=>{if(e.target.closest(".x"))return closeRecap();(e.clientX<innerWidth/3?recapGo(-1):recapGo(1))});recapGo(0)}
+function recapGo(d){if(!RC)return;RC.i+=d;if(RC.i>=RC.S.length)return closeRecap();if(RC.i<0)RC.i=0;const [bg,k,n,t]=RC.S[RC.i],el=$("#recap");
+  el.style.background=bg;el.innerHTML=`<div class="bars">${RC.S.map((_,j)=>`<i class="${j<RC.i?"done":j===RC.i?"now":""}"><b></b></i>`).join("")}</div><button class="x">✕</button>
+   <div class="slide"><div class="k">${k}</div><div class="n">${n}</div><div class="t">${t}</div></div>`;
+  clearTimeout(RC.t);RC.t=setTimeout(()=>recapGo(1),5000)}
+function closeRecap(){if(RC)clearTimeout(RC.t);RC=null;const e=$("#recap");e&&e.remove();render()}
+load().then(()=>{if(!online&&S.solisCache)SOL=S.solisCache;render();setTimeout(logPredictions,1500);if(OPEN_READING)setTimeout(openReading,300)});
 </script>
 </body>
 </html>

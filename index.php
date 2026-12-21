@@ -9,6 +9,10 @@ if ($path === '/index.php') $path = '/';
 $method = $_SERVER['REQUEST_METHOD'];
 $c = cfg();
 
+if ($path === '/sw.js') {   // service worker (offline + instant open); served from here so the updater needs no new file rules
+    header('Content-Type: application/javascript'); header('Cache-Control: no-cache'); header('Service-Worker-Allowed: ' . rtrim(dirname($_SERVER['SCRIPT_NAME']), '/') . '/');
+    echo str_replace('__VER__', trim((string)@file_get_contents(APP . '/VERSION')), (string)@file_get_contents(APP . '/sw.js')); exit;
+}
 if ($path === '/health') {
     foreach (['solis', 'alerts', 'auth', 'report', 'backup', 'push', 'telegram', 'update'] as $m) if (is_file(APP . "/$m.php")) require_once APP . "/$m.php";
     header('Content-Type: text/plain'); header('Cache-Control: no-store');
