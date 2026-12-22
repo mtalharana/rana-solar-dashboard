@@ -42,6 +42,17 @@ themeApply();
 :root[data-theme=city]{--mute:#a2abc6;--sep:rgba(150,165,215,.22);--fill:rgba(150,165,215,.16)}
 :root[data-theme=makkah]{--mute:#baad92;--sep:rgba(220,180,90,.22);--fill:rgba(220,180,90,.13)}
 :root[data-theme=madina]{--mute:#4f6b61;--sep:rgba(15,100,70,.17);--fill:rgba(20,110,75,.1)}
+:root[data-theme=islamic] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2272%22%20height%3D%2272%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23a3701a%22%20stroke-opacity%3D%22.075%22%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%2232%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%2232%22%20transform%3D%22rotate%2845%2036%2036%29%22%2F%3E%3Cpath%20d%3D%22M36%2013V0M36%2059V72M13%2036H0M59%2036H72%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+:root[data-theme=makkah] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2272%22%20height%3D%2272%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23dcb45a%22%20stroke-opacity%3D%22.05%22%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%2232%22%2F%3E%3Crect%20x%3D%2220%22%20y%3D%2220%22%20width%3D%2232%22%20height%3D%2232%22%20transform%3D%22rotate%2845%2036%2036%29%22%2F%3E%3Cpath%20d%3D%22M36%2013V0M36%2059V72M13%2036H0M59%2036H72%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+:root[data-theme=madina] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2280%22%3E%3Cpath%20d%3D%22M8%2080V40Q8%2020%2032%206Q56%2020%2056%2040V80%22%20fill%3D%22none%22%20stroke%3D%22%230b7550%22%20stroke-opacity%3D%22.065%22%2F%3E%3C%2Fsvg%3E")}
+:root[data-theme=village] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2290%22%20height%3D%2290%22%3E%3Cg%20stroke%3D%22%238a7424%22%20stroke-opacity%3D%22.12%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M24%2056V22M24%2030l-6-6M24%2030l6-6M24%2038l-6-6M24%2038l6-6M24%2046l-6-6M24%2046l6-6M69%2086V58M69%2066l-5-5M69%2066l5-5M69%2074l-5-5M69%2074l5-5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+:root[data-theme=city] body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2296%22%20height%3D%2296%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%238ea0d8%22%20stroke-opacity%3D%22.055%22%3E%3Cpath%20d%3D%22M8%2096V40H30V96M30%2096V20H56V96M56%2096V54H84V96M36%2028h4M46%2028h4M36%2038h4M46%2038h4M36%2048h4M46%2048h4M14%2050h4M22%2050h3M62%2064h5M74%2064h5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+:root:is([data-theme=islamic],[data-theme=makkah],[data-theme=madina]) :is(h1,.sec,.hl,.story .line,.meter h3){font-family:ui-serif,"New York",Georgia,serif}
+:root[data-theme=village] :is(h1,h2,.sec,.hl,.story .line,.story .big,.meter h3,.btn,.mini){font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif}
+:root[data-theme=city] :is(h1,.sec,.story .big){font-family:"Avenir Next Condensed","HelveticaNeue-CondensedBold","Roboto Condensed","Arial Narrow",sans-serif;letter-spacing:0}
+:root:is([data-theme=islamic],[data-theme=makkah],[data-theme=madina]) .card{border-radius:14px;border:1px solid var(--sep)}
+:root[data-theme=city] :is(.card,.tile,.glance>div,.list,.banner){border-radius:8px}
+.pane.enter .fillup{animation:fillup 1.1s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%;transform-box:fill-box}@keyframes fillup{from{transform:scaleY(0)}}
 .scene{margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px 10px;height:calc(118px + env(safe-area-inset-top));overflow:hidden;line-height:0}
 @media (min-width:600px){.scene{height:210px;border-radius:0 0 24px 24px}}
 @media (max-width:350px){.meter{padding:14px 12px}.billrow{flex-wrap:wrap}}
@@ -365,7 +376,8 @@ function cmpTable(b,i){
 
 
 const TT_=o=>o[VIEW]||o.bill;
-function tabbar(upd){const T=[["bill","🧾","Bill"],["today","☀️","Today"],["ahead","🔮","Ahead"],["more","⋯","More"]];
+const TABIC={village:["🏺","🌻","🌱","☰"],city:["🏢","🌇","🛣️","☰"],islamic:["📜","🏮","🌙","☰"],makkah:["📜","☀️","🌙","☰"],madina:["📜","🌴","🌙","☰"]};
+function tabbar(upd){const ic=TABIC[scene()]||["🧾","☀️","🔮","⋯"],T=[["bill",ic[0],"Bill"],["today",ic[1],"Today"],["ahead",ic[2],"Ahead"],["more",ic[3],"More"]];
   return `<nav class="tabbar">${T.map(([k,ic,l])=>`<button class="${VIEW===k?"on":""}" onclick="go('${k}')"><span class="ti">${ic}</span><span>${l}</span></button>`).join("")}</nav>`}
 function go(v,fromHistory){if(v==="history"){v="bill";setTimeout(()=>{const e=document.getElementById("savings");e&&e.scrollIntoView({behavior:"smooth"})},80)}if(VIEW===v){if(!fromHistory)window.scrollTo({top:0,behavior:"smooth"});return}VIEW=v;try{localStorage.setItem("ranaTab",v)}catch(e){}
   if(!fromHistory)try{history.pushState({tab:v},"","#"+v)}catch(e){}
@@ -1046,7 +1058,7 @@ function assumptionsHtml(){const P=predYearC().P;let DX="";
 function openAssumptions(){try{sheet(assumptionsHtml())}catch(e){sheet(`<p>${esc(e.message)}</p>`)}}
 
 // drawn scenes for the scenic themes (own simple drawings; no text, no people)
-function sceneSVG(k){
+function sceneSVG(k,night){
   const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(""),wrap=x=>`<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${x}</svg>`,
     sky=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="120" fill="url(#${id})"/>`,
     stars=(n,c)=>R(n,i=>`<circle cx="${(i*73+29)%400}" cy="${(i*31+9)%56}" r="${i%3?.8:1.3}" fill="${c}" opacity="${.45+(i%4)*.15}"/>`),
@@ -1058,18 +1070,19 @@ function sceneSVG(k){
       lamp=(x,l)=>`<g><line x1="${x}" x2="${x}" y1="0" y2="${l}" stroke="#d9b45b"/><circle cx="${x}" cy="${l+13}" r="17" fill="#ffd97a" opacity=".2"/><path d="M${x-4} ${l}h8l4 6-3 13h-10l-3-13Z" fill="#d9b45b"/><path d="M${x-4} ${l+7}h8l-2 9h-4Z" fill="#fff0b8"/></g>`;
     return wrap(sky("s"+k,"#0a4a3a","#15745a")+R(3,j=>R(11,i=>star(i*40+(j%2)*20,j*40+20,13)))+lamp(48,22)+lamp(88,8)+lamp(352,22)+lamp(312,8)+moon(200,34,15,"#f0cf7c")
       +`<path d="M160 120V96Q160 78 200 62Q240 78 240 96V120Z" fill="#f6f1e3"/><rect x="0" y="104" width="400" height="16" fill="#f6f1e3"/>`+mina(140,106,60,8,"#f6f1e3","#d9b45b")+mina(260,106,60,8,"#f6f1e3","#d9b45b")+`<line x1="200" x2="200" y1="54" y2="63" stroke="#d9b45b" stroke-width="2"/>`)}
+  const sunUp=`<circle cx="312" cy="46" r="26" fill="#ffd35c" opacity=".35"/><circle cx="312" cy="46" r="15" fill="#ffc531"/>`,shade=night?`<rect width="400" height="120" fill="#0b1433" opacity=".5"/>`:"";
   if(k==="village"){const tree=(x,y,r)=>`<rect x="${x-2.5}" y="${y-r*1.1}" width="5" height="${r*1.1}" fill="#6b4a2b"/><circle cx="${x}" cy="${y-r*1.7}" r="${r}" fill="#4f7d2c"/><circle cx="${x-r*.8}" cy="${y-r*1.3}" r="${r*.7}" fill="#5d8f34"/><circle cx="${x+r*.8}" cy="${y-r*1.3}" r="${r*.7}" fill="#457127"/>`,
       hut=(x,y,w,h)=>`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#c08a58"/><rect x="${x-3}" y="${y-h-4}" width="${w+6}" height="5" fill="#a06c40"/><rect x="${x+w*.38}" y="${y-h*.62}" width="${w*.24}" height="${h*.62}" fill="#5b3a22"/><rect x="${x+w*.1}" y="${y-h*.66}" width="${w*.16}" height="${h*.24}" fill="#6f4a2d"/><rect x="${x+w*.74}" y="${y-h*.66}" width="${w*.16}" height="${h*.24}" fill="#6f4a2d"/>`;
-    return wrap(sky("s"+k,"#8fcbe8","#fbe9b7")+`<circle cx="312" cy="46" r="26" fill="#ffd35c" opacity=".35"/><circle cx="312" cy="46" r="15" fill="#ffc531"/><path d="M0 84Q90 58 190 80T400 72V120H0Z" fill="#a9c471"/>`+tree(40,92,15)+tree(352,88,12)+hut(82,96,58,30)+hut(150,94,38,22)+tree(212,92,10)
-      +`<path d="M0 94Q140 82 400 92V120H0Z" fill="#dcb63f"/>`+R(9,i=>`<path d="M${200+(i-4)*12} 88L${200+(i-4)*74} 120" stroke="#b98f22" stroke-width="2.2" opacity=".55"/>`)+`<path d="M236 58q5-6 10 0q5-6 10 0M262 44q4-5 8 0q4-5 8 0" fill="none" stroke="#57513f" stroke-width="1.5"/>`)}
+    return wrap((night?sky("s"+k,"#0d1738","#3a4a78")+stars(26,"#fff"):sky("s"+k,"#8fcbe8","#fbe9b7")+sunUp)+`<path d="M0 84Q90 58 190 80T400 72V120H0Z" fill="#a9c471"/>`+tree(40,92,15)+tree(352,88,12)+hut(82,96,58,30)+hut(150,94,38,22)+tree(212,92,10)
+      +`<path d="M0 94Q140 82 400 92V120H0Z" fill="#dcb63f"/>`+R(9,i=>`<path d="M${200+(i-4)*12} 88L${200+(i-4)*74} 120" stroke="#b98f22" stroke-width="2.2" opacity=".55"/>`)+`<path d="M236 58q5-6 10 0q5-6 10 0M262 44q4-5 8 0q4-5 8 0" fill="none" stroke="#57513f" stroke-width="1.5"/>`+shade+(night?moon(312,40,13,"#f6e8b8")+`<rect x="88" y="76.2" width="9.3" height="7.2" fill="#ffd27a"/><rect x="125" y="76.2" width="9.3" height="7.2" fill="#ffd27a"/><rect x="154" y="79.5" width="6" height="5.3" fill="#ffd27a"/>`:""))}
   if(k==="city"){const B=[[0,46,34],[32,70,28],[58,54,30],[86,88,24],[108,62,34],[140,78,26],[164,50,32],[194,98,22],[214,66,32],[244,82,28],[270,56,34],[302,92,24],[324,64,32],[354,76,26],[378,50,26]];
-    return wrap(sky("s"+k,"#141a38","#5a3f73")+stars(26,"#fff")+moon(338,24,10,"#f4e6bd")+R(14,i=>`<rect x="${i*30}" y="${62+(i*17)%22}" width="26" height="70" fill="#2b2c52"/>`)
-      +B.map(([x,h,w],n)=>`<rect x="${x}" y="${112-h}" width="${w}" height="${h}" fill="${n%2?"#161b33":"#1c2140"}"/>`+R(Math.floor((h-8)/9),r=>R(Math.floor((w-6)/7),c=>(r*5+c*3+n*7)%4<2?`<rect x="${x+4+c*7}" y="${118-h+r*9}" width="3.6" height="4.6" fill="${(r+c+n)%5?"#ffcf70":"#9fd0ff"}" opacity=".9"/>`:""))).join("")
+    const dk=night!==false;return wrap((dk?sky("s"+k,"#141a38","#5a3f73")+stars(26,"#fff")+moon(338,24,10,"#f4e6bd"):sky("s"+k,"#5d9bd6","#f0d5b4")+sunUp)+R(14,i=>`<rect x="${i*30}" y="${62+(i*17)%22}" width="26" height="70" fill="#2b2c52"/>`)
+      +B.map(([x,h,w],n)=>`<rect x="${x}" y="${112-h}" width="${w}" height="${h}" fill="${n%2?"#161b33":"#1c2140"}"/>`+R(Math.floor((h-8)/9),r=>R(Math.floor((w-6)/7),c=>(r*5+c*3+n*7)%4<2?`<rect x="${x+4+c*7}" y="${118-h+r*9}" width="3.6" height="4.6" fill="${dk?(r+c+n)%5?"#ffcf70":"#9fd0ff":"#8fb4da"}" opacity="${dk?.9:.45}"/>`:""))).join("")
       +`<rect y="111" width="400" height="9" fill="#0b0f1c"/>`+R(14,i=>`<rect x="${i*30+6}" y="115" width="14" height="1.6" fill="#ffb84d"/>`))}
-  if(k==="makkah")return wrap(sky("s"+k,"#0d0f1f","#4a3a2a")+stars(24,"#fff4d2")+moon(70,24,9,"#f0d999")+mina(28,100,78,8,"#d9c7a0","#dcb45a")+mina(372,100,78,8,"#d9c7a0","#dcb45a")+mina(92,100,62,7,"#cbb88f","#dcb45a")+mina(308,100,62,7,"#cbb88f","#dcb45a")
+  if(k==="makkah")return wrap((night!==false?sky("s"+k,"#0d0f1f","#4a3a2a")+stars(24,"#fff4d2")+moon(70,24,9,"#f0d999"):sky("s"+k,"#6fa9d2","#f3e2c0"))+mina(28,100,78,8,"#d9c7a0","#dcb45a")+mina(372,100,78,8,"#d9c7a0","#dcb45a")+mina(92,100,62,7,"#cbb88f","#dcb45a")+mina(308,100,62,7,"#cbb88f","#dcb45a")
       +arches(0,400,102,24,16,"#b9a67e","#5c4d33")+`<rect y="100" width="400" height="20" fill="#e9dfc9"/><ellipse cx="200" cy="112" rx="86" ry="7" fill="#d6c8a9"/>`
       +`<path d="M164 56L208 50V110L164 106Z" fill="#17150f"/><path d="M208 50L238 57V105L208 110Z" fill="#0b0a07"/><path d="M164 67L208 62V69L164 73.6Z" fill="#dcb45a"/><path d="M208 62L238 68V74.6L208 69Z" fill="#b08a3a"/><path d="M190 84L200 83.2V109.3L190 108.4Z" fill="#dcb45a"/>`);
-  if(k==="madina")return wrap(sky("s"+k,"#7fc3d8","#f3ead0")+mina(60,104,86,9,"#f4eee0","#c9a552")+mina(340,104,86,9,"#f4eee0","#c9a552")+mina(126,104,66,8,"#ebe3d0","#c9a552")
+  if(k==="madina")return wrap((night?sky("s"+k,"#0c2338","#3c6670")+stars(24,"#fff")+moon(300,24,9,"#f4e6bd"):sky("s"+k,"#7fc3d8","#f3ead0"))+mina(60,104,86,9,"#f4eee0","#c9a552")+mina(340,104,86,9,"#f4eee0","#c9a552")+mina(126,104,66,8,"#ebe3d0","#c9a552")
       +arches(0,400,106,24,18,"#efe6d2","#b9a986")+`<rect x="176" y="66" width="52" height="18" fill="#e3d8bf"/>`+R(5,i=>`<rect x="${181+i*9.4}" y="70" width="4.6" height="9" rx="2" fill="#8a7c5c"/>`)
       +`<path d="M174 67Q170 42 202 28Q234 42 230 67Z" fill="#14774f"/><path d="M186 67Q184 44 202 30M218 67Q220 44 202 30M202 67V30" stroke="#0e5f3f" stroke-width="1.2" fill="none"/><line x1="202" x2="202" y1="17" y2="29" stroke="#c9a552" stroke-width="2.2"/><circle cx="202" cy="21" r="2.2" fill="#c9a552"/>`
       +`<rect y="105" width="400" height="15" fill="#f7f2e6"/>`+R(6,i=>{const x=i<3?28+i*48:276+(i-3)*48;return`<path d="M${x-17} 92Q${x} 84 ${x+17} 92L${x} 98Z" fill="#fffdf6" stroke="#d9cba8" stroke-width=".7"/><line x1="${x}" x2="${x}" y1="96" y2="113" stroke="#c9a552" stroke-width="1.6"/>`}));
@@ -1131,18 +1144,21 @@ function flowSVG(n,conn){
   ${wire(P1,n.pv>30)}${wire(P2,g>30)}${dots(P1,n.pv,"var(--sun)")}${dots(P2,g,col)}
   ${night?`<circle cx="45" cy="55" r="30" fill="var(--fill)"/><text x="45" y="64" text-anchor="middle" style="font-size:26px">🌙</text>`
    :`<circle cx="45" cy="55" r="44" fill="url(#sg)" class="glow"/><g class="sunrays">${rays}</g><circle cx="45" cy="55" r="27" fill="rgba(255,159,10,.16)"/><text x="45" y="64" text-anchor="middle" style="font-size:26px">☀️</text>`}
-  <g class="${gridOff?"off":""}"><circle cx="295" cy="55" r="30" fill="var(--fill)"/><text x="295" y="64" text-anchor="middle" style="font-size:24px">${gridOff?"🔌":"⚡️"}</text></g>
-  <g class="home ${n.load>1500?"busy":""}"><circle cx="170" cy="122" r="34" fill="var(--fill)"/><text x="170" y="132" text-anchor="middle" style="font-size:28px">🏠</text></g>
+  <g class="${gridOff?"off":""}"><circle cx="295" cy="55" r="30" fill="var(--fill)"/>${scene()&&!gridOff?polePic:`<text x="295" y="64" text-anchor="middle" style="font-size:24px">${gridOff?"🔌":"⚡️"}</text>`}</g>
+  <g class="home ${n.load>1500?"busy":""}"><circle cx="170" cy="122" r="34" fill="var(--fill)"/>${scene()?homePic(scene()):`<text x="170" y="132" text-anchor="middle" style="font-size:28px">🏠</text>`}</g>
   <text x="45" y="110" text-anchor="middle" class="nd">${night?"–":kW(n.pv)}</text><text x="45" y="125" text-anchor="middle" class="lb">${night?"night":"solar"}</text>
   <text x="295" y="110" text-anchor="middle" class="nd">${gridOff?"off":kW(g)}</text><text x="295" y="125" text-anchor="middle" class="lb">LESCO${conn?" · "+S.meters[conn].name:""}</text>
   <text x="170" y="170" text-anchor="middle" class="nd" style="font-size:14px">${kW(n.load)} <tspan class="lb">home</tspan></text></svg>`}
 // where the sun is right now: a sky arc from sunrise to sunset (Lahore: about 7:00 am – 5:15 pm in December, 5:00 am – 7:10 pm in June)
+// sunrise and sunset in minutes after midnight, Pakistan time (standard solar formula, Lahore 31.55 N 74.34 E)
+function sunTimes(d){const r=Math.PI/180,D=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),7)/864e5-10957.5,g=(357.529+.98560028*D)*r,q=280.459+.98564736*D,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*r,e=23.439*r;
+  const dec=Math.asin(Math.sin(e)*Math.sin(L));let ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/r/15,eq=((q/15-ra)%24+36)%24-12;const noon=12+5-74.34/15-eq,H=Math.acos((Math.sin(-.833*r)-Math.sin(31.55*r)*Math.sin(dec))/(Math.cos(31.55*r)*Math.cos(dec)))/r/15;return[(noon-H)*60,(noon+H)*60]}
 function skySVG(){const now=new Date(),m=now.getHours()*60+now.getMinutes(),doy=Math.floor((now-new Date(now.getFullYear(),0,0))/DAY);
-  const dl=12.15+1.95*Math.sin((doy-80)/365*2*Math.PI),noon=12*60+8,rise=noon-dl*30,set=noon+dl*30,f=(m-rise)/(set-rise),up=f>=0&&f<=1;
+  const Z=sunTimes(now),rise=Z[0],set=Z[1],f=(m-rise)/(set-rise),up=f>=0&&f<=1;
   const W=340,H=70,x=20+(W-40)*Math.max(0,Math.min(1,f)),y=H-8-Math.sin(Math.PI*Math.max(0,Math.min(1,f)))*(H-22);
   const hm=t=>ampm(Math.round(t));
   return `<svg class="sky" viewBox="0 0 ${W} ${H+14}"><path d="M20 ${H-8} Q ${W/2} ${-H+30} ${W-20} ${H-8}" fill="none" stroke="var(--sep)" stroke-width="2" stroke-dasharray="3 5"/>
-   <line x1="10" x2="${W-10}" y1="${H-8}" y2="${H-8}" stroke="var(--sep)"/>
+   ${scene()?horizon(scene(),H-8):""}<line x1="10" x2="${W-10}" y1="${H-8}" y2="${H-8}" stroke="var(--sep)"/>
    ${up?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="16" fill="#ffcc00" opacity=".25" class="glow"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#ff9f0a"/>`:`<text x="${W/2}" y="${H-18}" text-anchor="middle" style="font-size:18px">🌙</text>`}
    <text x="20" y="${H+8}" class="lb" style="font-size:11px;fill:var(--mute)">${hm(rise)}</text><text x="${W-20}" y="${H+8}" text-anchor="end" style="font-size:11px;fill:var(--mute)">${hm(set)}</text></svg>`}
 function dayCurve(T){
@@ -1201,7 +1217,36 @@ function todaySection(st,C,conn,td,today){
   return h;
 }
 /* ---------- new UI ---------- */
+/* ---- scene themes draw the same numbers in their own way ---- */
+const scene=()=>{const k=document.documentElement.dataset.theme;return THEMES[k]&&THEMES[k].g?k:""};
+// meter gauge: village = clay water pot, city = tower with lit windows, islamic = lantern, madina = arched window, makkah = gold star beads
+function gauge(k,frac,fc,col,center,sub){
+  const cl=v=>Math.max(0,Math.min(1,v)),a=cl(frac),b=Math.max(a,cl(fc)),T=(y,y2)=>`<text x="66" y="${y}" text-anchor="middle" style="fill:var(--ink);font:700 29px -apple-system,'SF Pro Rounded',sans-serif">${center}</text><text x="66" y="${y2}" text-anchor="middle" style="font-size:12px">${sub}</text>`,
+    W=x=>`<svg width="132" height="132" viewBox="0 0 132 132">${x}</svg>`,id="g"+k+col.replace(/\W/g,"");
+  if(k==="city"){let w="";const N=100,na=Math.round(a*N),nb=Math.round(b*N);
+    for(let i=0;i<N;i++){const c=i%10,r=9-Math.floor(i/10),on=i<na,f=i<nb;w+=`<rect x="${23+c*8.7}" y="${9+r*7.6}" width="6.2" height="5.2" rx="1" fill="${on||f?col:"var(--fill)"}" ${on?"":f?'opacity=".38"':""}/>`}
+    return W(`<path d="M66 0V5" stroke="var(--mute)" stroke-width="2"/><rect x="18" y="4" width="96" height="84" rx="4" fill="var(--fill)"/>${w}${T(114,130)}`)}
+  if(k==="makkah"){let w="";const N=32,na=Math.round(a*N),nb=Math.round(b*N);
+    for(let i=0;i<N;i++){const t=-Math.PI/2+i/N*2*Math.PI,x=66+56*Math.cos(t),y=66+56*Math.sin(t),on=i<na,f=i<nb,d=i*360/N;w+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${d})" fill="${on||f?col:"var(--fill)"}" ${on?"":f?'opacity=".38"':""}><rect x="-3.6" y="-3.6" width="7.2" height="7.2"/><rect x="-3.6" y="-3.6" width="7.2" height="7.2" transform="rotate(45)"/></g>`}
+    return W(w+T(70,88))}
+  const S={village:{d:"M50 10H82Q86 10 85 15L83 24Q118 40 118 76Q118 122 66 122Q14 122 14 76Q14 40 49 24L47 15Q46 10 50 10Z",t:24,e:122,y:80,o:`<path d="M46 15H86" stroke="${col}" stroke-width="3" stroke-linecap="round"/><path d="M26 50q8-7 16 0t16 0t16 0t16 0t16 0" fill="none" stroke="${col}" stroke-width="1.6" opacity=".55"/>`},
+    islamic:{d:"M66 14Q92 24 98 40L112 58L100 112Q99 118 92 118H40Q33 118 32 112L20 58L34 40Q40 24 66 14Z",t:16,e:118,y:78,o:`<circle cx="66" cy="8" r="5" fill="none" stroke="${col}" stroke-width="2"/><path d="M34 40H98M20 58H112M34 124H98" stroke="${col}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`},
+    madina:{d:"M18 122V62Q18 30 66 6Q114 30 114 62V122Z",t:8,e:122,y:80,o:`<path d="M27 122V65Q27 38 66 17Q105 38 105 65V122" fill="none" stroke="${col}" stroke-width="1.4" opacity=".5"/><path d="M12 123H120" stroke="${col}" stroke-width="3" stroke-linecap="round"/>`}}[k];
+  const y=f=>S.e-(S.e-S.t)*f,H=(S.e-S.t);
+  return W(`<defs><clipPath id="${id}"><path d="${S.d}"/></clipPath></defs><g transform="translate(20.5 0) scale(.69)"><path d="${S.d}" fill="var(--fill)"/><g clip-path="url(#${id})"><rect class="fillup" x="0" y="${y(b)}" width="132" height="${H*b+2}" fill="${col}" opacity=".16"/><rect class="fillup" x="0" y="${y(a)}" width="132" height="${H*a+2}" fill="${col}" opacity=".38"/>${b>a+.02?`<line x1="0" x2="132" y1="${y(b)}" y2="${y(b)}" stroke="${col}" stroke-width="2" stroke-dasharray="4 4"/>`:""}<line x1="0" x2="132" y1="${y(a)}" y2="${y(a)}" stroke="${col}" stroke-width="2"/></g><path d="${S.d}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>${S.o}</g>${T(112,129)}`)}
+// house and electricity pole in the power-flow picture
+function homePic(k){const c="var(--m1)",w="var(--card)";
+  if(k==="village")return`<g transform="translate(170 122)"><path d="M-22 2L0 -20L22 2Z" fill="#b98a4a"/><path d="M-17 0H17V18H-17Z" fill="#c9965f"/><rect x="-5" y="5" width="10" height="13" fill="#6b4527"/><path d="M-14 -4L0 -18L14 -4" stroke="#8f6530" stroke-width="1.4" fill="none"/></g>`;
+  if(k==="city")return`<g transform="translate(170 122)"><rect x="-19" y="-10" width="16" height="28" fill="#3a466f"/><rect x="-1" y="-22" width="19" height="40" fill="#4b5a8c"/>${[-6,1,8].map(y=>`<rect x="-15" y="${y}" width="3" height="4" fill="#ffcf70"/><rect x="-9" y="${y}" width="3" height="4" fill="#ffcf70"/>`).join("")}${[-17,-10,-3,4].map(y=>`<rect x="3" y="${y}" width="4" height="4" fill="#ffcf70"/><rect x="10" y="${y}" width="4" height="4" fill="#ffcf70"/>`).join("")}</g>`;
+  return`<g transform="translate(170 122)"><path d="M-21 -8H21V18H-21Z" fill="${w}" stroke="${c}" stroke-width="2"/><path d="M-24 -9H24" stroke="${c}" stroke-width="4" stroke-linecap="round"/><path d="M-6 18V6Q-6 -1 0 -4Q6 -1 6 6V18Z" fill="${c}"/><path d="M-16 8V3Q-13 -2 -10 3V8ZM10 8V3Q13 -2 16 3V8Z" fill="${c}" opacity=".55"/></g>`}
+const polePic=`<g transform="translate(295 55)" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M0 -21V21M-14 -13H14M-10 -4H10"/><path d="M-14 -13v-4M14 -13v-4M-10 -4v-4M10 -4v-4" stroke="var(--m1)"/></g>`;
+// what stands on the horizon under the sun's path
+function horizon(k,y){const f=`fill="var(--mute)" opacity=".3"`;
+  if(k==="village")return`<g ${f}><path d="M60 ${y}v-9h22v9ZM56 ${y-9}h30l-15-8ZM250 ${y}v-8h16v8Z"/><circle cx="108" cy="${y-12}" r="8"/><rect x="106.5" y="${y-8}" width="3" height="8"/><circle cx="284" cy="${y-10}" r="7"/><rect x="282.5" y="${y-7}" width="3" height="7"/><path d="M130 ${y}q35 -10 80 0Z"/></g>`;
+  if(k==="city")return`<g ${f}>${[[50,14,12],[64,24,10],[76,17,14],[92,10,12],[206,12,12],[220,27,10],[232,18,14],[248,22,10],[260,11,16],[278,16,10]].map(([x,h,w])=>`<rect x="${x}" y="${y-h}" width="${w}" height="${h}"/>`).join("")}</g>`;
+  return`<g ${f}>${[62,96,244,278].map(x=>`<path d="M${x-2} ${y}V${y-20}h-1.5v-2h1.5l2-6l2 6h1.5v2h-1.5V${y}Z"/>`).join("")}<path d="M66 ${y}V${y-7}H74Q74 ${y-15} 79 ${y-18}Q84 ${y-15} 84 ${y-7}H92V${y}ZM248 ${y}V${y-7}H256Q256 ${y-15} 261 ${y-18}Q266 ${y-15} 266 ${y-7}H274V${y}Z"/></g>`}
 function ring(frac,fracFc,col,center,sub,size=132){
+  if(size===132&&scene()&&col!=="var(--green)")return gauge(scene(),frac,fracFc,col,center,sub);
   const r=size/2-10,C=2*Math.PI*r,cl=v=>Math.max(0,Math.min(1,v));
   return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
   <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--fill)" stroke-width="12"/>
@@ -1252,7 +1297,7 @@ function render(){
   const live=SOL&&SOL.live,fa=SOL&&SOL.fetched_at?new Date(SOL.fetched_at):null;
   const endD=new Date(C.e-DAY);
   const upd=fa?Math.round((now-fa)/60000):null,TT=TT_({bill:"Bill",today:"Today",history:"History",ahead:"Ahead",more:"More"});
-  const scn=THEMES[document.documentElement.dataset.theme]&&THEMES[document.documentElement.dataset.theme].g?`<div class="scene">${sceneSVG(document.documentElement.dataset.theme)}</div>`:"";
+  const Zs=sunTimes(now),mn=now.getHours()*60+now.getMinutes(),scn=scene()?`<div class="scene">${sceneSVG(scene(),mn<Zs[0]||mn>Zs[1])}</div>`:"";
   let top=scn+`<div class="topbar"><div><div class="eyebrow">${upd!=null&&upd<=12?'<span class="live"></span>Live · ':""}${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":upd<2880?Math.round(upd/60)+" h ago":Math.round(upd/1440)+" days ago"):""}</div><h1>${TT}</h1></div>
    <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+(VIEW==="bill"?readingBanner():"")+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
   const pmB=(()=>{try{return predMonthC()}catch(e){return null}})();
@@ -1638,6 +1683,7 @@ function openRecap(){const R=recapData();if(!R)return;try{localStorage.setItem("
     ["linear-gradient(160deg,#5e5ce6,#bf5af2)","Best day",`${bd.getDate()} ${MN[bd.getMonth()]}`,f1(+R.best.solar_kwh)+" solar units in one day."],
     ["linear-gradient(160deg,#636366,#1c1c1e)","Power cuts",String(R.cuts),R.cuts?`cuts, about ${f1(R.hrs)} hours without LESCO.`:"No power cuts. Nice."],
     ["linear-gradient(160deg,#0a84ff,#64d2ff)","Next","→",`${MFULL[+cycleOf(new Date()).B.slice(5)-1]} bill: about ${rs(predMonthC().rs[1])}. Keep adding readings.`]];
+  {const G={village:["#c98a1f,#6d8f2c","#e0a92e,#b0552b","#5d8f34,#2f5d3a","#d98a2b,#8a4a22","#5a4632,#2b2118","#4b86a8,#3d7043"],city:["#33407a,#7a3f73","#ffb84d,#b0496a","#2f6f9f,#1b2238","#7a5cc0,#33407a","#3a3f52,#0f1424","#ff8a5c,#5a3f73"],islamic:["#0a4a3a,#15745a","#a3701a,#0f6b50","#15745a,#0a3a4a","#0f6b50,#a3701a","#38463f,#13201b","#0a4a3a,#a3701a"],makkah:["#14110c,#6b5426","#8a6a2a,#2a2114","#3a3324,#14110c","#a8843c,#3a2c16","#2a261d,#0b0a07","#6b5426,#14110c"],madina:["#0b7550,#3f9f92","#c9a552,#0b7550","#14774f,#0c3b4a","#3f9f92,#7b6a3c","#3d4f49,#142a24","#0b7550,#c9a552"]}[scene()];if(G)S_.forEach((x,i)=>x[0]=`linear-gradient(160deg,${G[i]})`)}
   RC={i:0,S:S_,t:null};const el=document.createElement("div");el.className="recap";el.id="recap";document.body.appendChild(el);
   el.addEventListener("click",e=>{if(e.target.closest(".x"))return closeRecap();(e.clientX<innerWidth/3?recapGo(-1):recapGo(1))});recapGo(0)}
 function recapGo(d){if(!RC)return;RC.i+=d;if(RC.i>=RC.S.length)return closeRecap();if(RC.i<0)RC.i=0;const [bg,k,n,t]=RC.S[RC.i],el=$("#recap");
