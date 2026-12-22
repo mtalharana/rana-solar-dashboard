@@ -6,6 +6,22 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rana Power">
 <meta name="theme-color" content="#f2f2f7">
+<script>
+/* themes: applied before the first paint so the page never flashes the wrong colours */
+const THEMES={auto:{n:"Automatic"},light:{n:"Light",bg:"#f2f2f7",c:"#ffffff",i:"#1c1c1e",a:"#0064d6",b:"#2aa3ba"},dark:{n:"Dark",d:1,bg:"#000000",c:"#1c1c1e",i:"#ffffff",a:"#0a84ff",b:"#40c8e0"},
+ midnight:{n:"Midnight",d:1,bg:"#0b1220",c:"#16213a",i:"#eef3ff",a:"#6cb0ff",b:"#3fd0c0"},sunrise:{n:"Sunrise",bg:"#fdf1e3",c:"#fffaf4",i:"#3a2416",a:"#bd4a17",b:"#157f86"},
+ forest:{n:"Forest",bg:"#e8f1e9",c:"#fafdfa",i:"#14271a",a:"#1d7442",b:"#9a5a1e"},dusk:{n:"Dusk",d:1,bg:"#1a1024",c:"#2a1b3a",i:"#f8efff",a:"#ff8ac2",b:"#7cc4ff"},bold:{n:"Bold",bg:"#ffffff",c:"#ffffff",i:"#000000",a:"#0037c9",b:"#00695f"},custom:{n:"My own"},
+ islamic:{n:"Islamic",g:1,bg:"#f6f1e3",c:"#fffdf6",i:"#173028",a:"#0f6b50",b:"#a3701a"},village:{n:"Village",g:1,bg:"#f3efdc",c:"#fffdf3",i:"#33291a",a:"#4b7426",b:"#b0552b"},
+ city:{n:"City",g:1,d:1,bg:"#0f1424",c:"#1b2238",i:"#eef1fb",a:"#ffb84d",b:"#6fb7ff"},makkah:{n:"Makkah",g:1,d:1,bg:"#14110c",c:"#221d15",i:"#fbf3e0",a:"#dcb45a",b:"#9fc3b4"},
+ madina:{n:"Madina",g:1,bg:"#eef5ef",c:"#fcfffc",i:"#12302a",a:"#0b7550",b:"#7b6a3c"}};
+function lum(h){const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255)}
+function themeGet(){try{return Object.assign({t:"auto",base:"light",accent:"#af52de"},JSON.parse(localStorage.getItem("ranaTheme")||"{}"))}catch(e){return{t:"auto",base:"light",accent:"#af52de"}}}
+function themeApply(){const q=themeGet(),H=document.documentElement,sys=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";
+  let k=THEMES[q.t]?q.t:"auto";if(k==="auto")k=sys;let x=THEMES[k];if(k==="custom")x=Object.assign({},THEMES[q.base==="dark"?"dark":"light"],{a:q.accent});
+  H.dataset.mode=x.d?"dark":"light";H.dataset.theme=k;const S=H.style;S.setProperty("--bg",x.bg);S.setProperty("--card",x.c);S.setProperty("--ink",x.i);S.setProperty("--m1",x.a);S.setProperty("--m2",x.b);S.setProperty("--on",lum(x.a)>.18?"#10131a":"#ffffff");
+  const m=document.querySelector("meta[name=theme-color]");if(m)m.content=x.bg}
+themeApply();
+</script>
 <title>Rana House Power</title>
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -14,8 +30,25 @@
 <script src="lib/chartjs-plugin-annotation.min.js"></script>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--ink:#1c1c1e;--mute:#8e8e93;--sep:rgba(60,60,67,.12);--fill:rgba(120,120,128,.12);
---sun:#ff9f0a;--m1:#007aff;--m2:#30b0c7;--un:#c7c7cc;--red:#ff3b30;--green:#34c759;--amber:#ff9500}
-@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--mute:#8e8e93;--sep:rgba(84,84,88,.6);--fill:rgba(120,120,128,.24)}}
+--sun:#ff9f0a;--m1:#007aff;--m2:#30b0c7;--on:#fff;--un:#c7c7cc;--red:#e0281e;--green:#1f9d46;--amber:#ff9500;--gt:#1d7a35;--ot:#b04a00;--shim:rgba(255,255,255,.55);--edge:transparent}
+:root{--mute:#6b6b70}
+:root[data-mode=dark]{--mute:#9a9aa1;--sep:rgba(140,140,150,.3);--fill:rgba(130,130,140,.24);--red:#ff5a50;--green:#34c759;--gt:#3ddc68;--ot:#ffa733;--shim:rgba(255,255,255,.08)}
+:root[data-theme=midnight]{--mute:#9dabc8;--sep:rgba(150,170,215,.22);--fill:rgba(150,170,215,.17)}
+:root[data-theme=sunrise]{--mute:#7d5d48;--sep:rgba(130,75,30,.17);--fill:rgba(170,105,50,.14)}
+:root[data-theme=forest]{--mute:#4f6a56;--sep:rgba(30,80,45,.16);--fill:rgba(40,100,60,.12)}
+:root[data-theme=dusk]{--mute:#bba6cf;--sep:rgba(200,160,235,.2);--fill:rgba(200,160,235,.15)}
+:root[data-theme=islamic]{--mute:#5f6a58;--sep:rgba(120,95,30,.22);--fill:rgba(150,120,45,.14)}
+:root[data-theme=village]{--mute:#6d6146;--sep:rgba(95,80,30,.2);--fill:rgba(120,110,40,.14)}
+:root[data-theme=city]{--mute:#a2abc6;--sep:rgba(150,165,215,.22);--fill:rgba(150,165,215,.16)}
+:root[data-theme=makkah]{--mute:#baad92;--sep:rgba(220,180,90,.22);--fill:rgba(220,180,90,.13)}
+:root[data-theme=madina]{--mute:#4f6b61;--sep:rgba(15,100,70,.17);--fill:rgba(20,110,75,.1)}
+.scene{margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px 10px;height:calc(118px + env(safe-area-inset-top));overflow:hidden;line-height:0}
+@media (min-width:600px){.scene{height:210px;border-radius:0 0 24px 24px}}
+@media (max-width:350px){.meter{padding:14px 12px}.billrow{flex-wrap:wrap}}
+.scene svg{width:100%;height:100%;display:block}
+.themes h3{grid-column:1/-1;margin:6px 2px -4px;font:600 13px -apple-system,sans-serif;color:var(--mute);text-align:left}
+.themes .pv.sc{padding:0;height:74px}.themes .pv.sc svg{width:100%;height:100%}
+:root[data-theme=bold]{--mute:#333;--sep:rgba(0,0,0,.45);--fill:rgba(0,0,0,.1);--edge:#000;--red:#b00000;--green:#006b22;--gt:#005c1d;--ot:#8a3a00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
 main{max-width:720px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
@@ -27,15 +60,15 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.
 .hero{display:flex;align-items:center;gap:18px}
 .hero .amt{font:800 44px/1 -apple-system,"SF Pro Rounded","SF Pro Display",sans-serif;letter-spacing:-.02em}
 .hero .lbl{color:var(--mute);font-size:15px;margin-top:4px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .meter{position:relative;cursor:pointer}
 .meter .ring{display:flex;justify-content:center;margin:6px 0 4px}
 .meter h3{margin:0;font-size:17px;font-weight:600;display:flex;align-items:center;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;margin-top:8px}
-.pill.ok{background:rgba(52,199,89,.15);color:#248a3d}.pill.close{background:rgba(255,149,0,.15);color:#c93400}.pill.bad{background:rgba(255,59,48,.15);color:var(--red)}
-@media (prefers-color-scheme:dark){.pill.ok{color:var(--green)}.pill.close{color:var(--amber)}}
+.pill.ok{background:rgba(52,199,89,.15);color:var(--gt)}.pill.close{background:rgba(255,149,0,.15);color:var(--ot)}.pill.bad{background:rgba(255,59,48,.15);color:var(--red)}
+
 .billrow{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep)}
 .billrow b{font-size:20px}.small{font-size:13px;color:var(--mute)}
 .tile{background:var(--card);border-radius:18px;padding:14px;text-align:left}
@@ -46,22 +79,33 @@ h1{font:700 34px/1.1 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.
 .seg button{flex:1;border:none;background:none;font:600 15px -apple-system,sans-serif;color:var(--ink);padding:10px 4px;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.12)}
 .seg button.on.m1{color:var(--m1)}.seg button.on.m2{color:var(--m2)}
-.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:600 17px -apple-system,sans-serif;background:var(--m1);color:#fff;cursor:pointer;margin-top:12px}
+.btn{display:block;width:100%;border:none;border-radius:14px;padding:15px;font:600 17px -apple-system,sans-serif;background:var(--m1);color:var(--on);cursor:pointer;margin-top:12px}
 .btn.gray{background:var(--fill);color:var(--m1)}.btn.small{padding:10px;font-size:15px}
 .list{background:var(--card);border-radius:18px;overflow:hidden}
 .list>a,.list>div.r{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-top:.5px solid var(--sep);color:var(--ink);text-decoration:none;cursor:pointer}
 .list>*:first-child{border-top:none}.chev{color:var(--un);font-size:20px}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:7px 2px;border-bottom:.5px solid var(--sep);text-align:left;vertical-align:top}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.tot td{font-weight:700;border-bottom:none}
-.sub{color:var(--mute);font-size:13px}.est{color:var(--amber);font-size:11px;font-weight:700}.pos{color:var(--red)}.neg{color:#248a3d}
+.sub{color:var(--mute);font-size:13px}.est{color:var(--amber);font-size:11px;font-weight:700}.pos{color:var(--red)}.neg{color:var(--gt)}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 svg text{fill:var(--mute);font:10px -apple-system,sans-serif}
 .banner{border-radius:16px;padding:12px 14px;font-size:15px;margin-top:12px}.banner.red{background:rgba(255,59,48,.12);color:var(--red);font-weight:600}.banner.amber{background:rgba(255,149,0,.12)}
 /* story layout (Apple-style): one headline, one sentence, details behind a tap */
+.card,.tile,.glance>div,.list{outline:1.5px solid var(--edge)}
+details.more:not([open]) .opened,details.more[open] .shut{display:none}
+.accrow{padding:12px 0;border-top:.5px solid var(--sep)}.accrow:first-child{border-top:none}
+.hl b,.story .line b{white-space:nowrap}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:6px 0 4px}
+.themes button{border:2px solid var(--sep);border-radius:18px;padding:0;overflow:hidden;background:none;font:600 13px -apple-system,sans-serif;color:var(--ink);cursor:pointer}
+.themes button.on{border-color:var(--m1);box-shadow:0 0 0 2px var(--m1)}
+.themes button:focus{outline:none}.themes button:focus-visible{outline:3px solid var(--m1);outline-offset:2px}
+.themes .pv{height:74px;padding:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left}.themes .pv i{display:block;border-radius:6px}
+.themes .nm{display:block;padding:8px 4px;background:var(--card)}
+.tset{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 2px}.tset input[type=color]{width:54px;height:36px;border:none;background:none;padding:0}
 .story{margin:14px 4px 20px}.story .kick{font:600 13px -apple-system,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .story .big{font:800 56px/1 -apple-system,"SF Pro Rounded","SF Pro Display",sans-serif;letter-spacing:-.035em;margin:8px 0 8px}
 .story .line{font-size:19px;line-height:1.3;font-weight:500}.story .soft{font-size:14px;color:var(--mute);margin-top:6px;line-height:1.4}
-.glance{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.glance>div{background:var(--card);border-radius:18px;padding:14px 12px}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px}.glance>div{background:var(--card);border-radius:18px;padding:14px 12px}
 .glance b{display:block;font:700 24px/1.1 -apple-system,"SF Pro Rounded",sans-serif;margin-top:4px}.glance span{font-size:13px;color:var(--mute)}
 .hl{font:600 19px/1.32 -apple-system,"SF Pro Display",sans-serif;letter-spacing:-.01em;margin:-4px 4px 14px}.hl .soft{display:block;font:400 14px/1.4 -apple-system,sans-serif;color:var(--mute);margin-top:4px}
 .okline{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--mute);margin:16px 6px 0}
@@ -83,7 +127,7 @@ form.row{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:8px 0}form.r
 .flow .nd{font:700 17px -apple-system,"SF Pro Rounded",sans-serif;fill:var(--ink)}.flow .lb{font-size:11px;fill:var(--mute)}
 .health{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px;justify-content:center}.health b{color:var(--ink);font-weight:600}
 .six{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.six .tile{padding:12px}.six .tile .v{font-size:21px}
-.delta{font-size:12px;font-weight:600;margin-top:2px}.up{color:var(--red)}.dn{color:#248a3d}
+.delta{font-size:12px;font-weight:600;margin-top:2px}.up{color:var(--red)}.dn{color:var(--gt)}
 .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:4px}
 .rbtn{height:36px;padding:0 14px;border-radius:18px;border:none;background:var(--card);color:var(--m1);font:600 15px -apple-system,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06);flex:none;margin-bottom:6px}
 .toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;font:600 14px -apple-system,sans-serif;padding:9px 16px;border-radius:20px;z-index:30;animation:fade .2s}
@@ -108,7 +152,7 @@ dialog::backdrop{background:rgba(0,0,0,.32);animation:dim .3s ease}@keyframes di
 /* live dot, skeleton, pull-to-refresh, chart scrub, recap */
 .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#34c759;margin-right:6px;vertical-align:1px;box-shadow:0 0 0 0 rgba(52,199,89,.6);animation:livep 2s infinite}
 @keyframes livep{70%{box-shadow:0 0 0 7px rgba(52,199,89,0)}100%{box-shadow:0 0 0 0 rgba(52,199,89,0)}}
-.sk{border-radius:16px;background:linear-gradient(90deg,var(--fill) 25%,rgba(255,255,255,.55) 37%,var(--fill) 63%);background-size:400% 100%;animation:shim 1.3s ease infinite}
+.sk{border-radius:16px;background:linear-gradient(90deg,var(--fill) 25%,var(--shim) 37%,var(--fill) 63%);background-size:400% 100%;animation:shim 1.3s ease infinite}
 @keyframes shim{0%{background-position:100% 50%}100%{background-position:0 50%}}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--card);box-shadow:0 2px 10px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--m1);z-index:50;transform:translateY(-60px);opacity:0;pointer-events:none}
 #ptr.go span{animation:spin .8s linear infinite;display:inline-block}
@@ -125,8 +169,8 @@ dialog::backdrop{background:rgba(0,0,0,.32);animation:dim .3s ease}@keyframes di
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
- background:rgba(249,249,249,.86);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);z-index:20}
-@media (prefers-color-scheme:dark){.tabbar{background:rgba(22,22,24,.86)}}
+ background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);z-index:20}
+
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pgrid label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:4px}.pgrid input{width:100%}
 details.more{margin-top:20px}details.more>summary{list-style:none;cursor:pointer;text-align:center;padding:12px;border-radius:14px;background:var(--card,#fff);color:var(--m1,#007aff);font-weight:600;font-size:15px}
 details.more>summary::-webkit-details-marker{display:none}details.more>summary::after{content:" ▾"}details.more[open]>summary::after{content:" ▴"}.morebody>.sec:first-child{margin-top:14px}
@@ -260,6 +304,8 @@ function solisFor(meter,a,b,val){
 }
 function connected(){const seg=segments();if(!seg.length)return null;const w=seg[seg.length-1].w;return w.M1>=w.M2?"M1":"M2"}
 function avg7(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).slice(-7);return d.length?d.reduce((s,x)=>s+x.grid_import_kwh,0)/d.length:null}
+function solisGap(a,b){const H=new Set(solisDays().map(d=>d.date));let g=0;for(let t=a;t<b;){const d=new Date(t),e=Math.min(b,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime());if(!H.has(ymd(d)))g+=e-t;t=e}return g/DAY}
+function solisFill(meter,a,b){const u=solisFor(meter,a,b);if(connected()!==meter||b<=a)return u;const g=solisGap(a,b),k=g>.02?gridDaily():null;return k?u+g*k:u}
 function meterState(meter,now,C){
   const M=S.meters[meter],cs=C.s.getTime(),nt=now.getTime();
   const rd=S.readings.filter(r=>r.m===meter).map(r=>({...r,T:pd(r.t).getTime()})).sort((a,b)=>a.T-b.T);
@@ -269,12 +315,14 @@ function meterState(meter,now,C){
   let direct=+M.direct,directSrc="default",units,basis=[];
   const haveSolis=solisDays().length>0;
   if(start&&latest){
-    const base=latest.r-start.r,dd=(latest.T-start.T)/DAY,sb=solisFor(meter,start.T,latest.T);
+    const base=latest.r-start.r,dd=(latest.T-start.T)/DAY,sb=solisFill(meter,start.T,latest.T);
     if(dd>=2&&haveSolis){direct=Math.max(0,(base-sb)/dd);directSrc="measured"}
-    units=base+solisFor(meter,latest.T,nt)+direct*(nt-latest.T)/DAY;
+    // the last reading is often a few days before (or hours after) the bill starts: take out what belongs to the old bill
+    const pre=start.src==="bill"?0:start.T<=cs?solisFill(meter,start.T,cs)+direct*(cs-start.T)/DAY:-(solisFill(meter,cs,start.T)+direct*(start.T-cs)/DAY);
+    units=Math.max(0,base-pre)+solisFill(meter,latest.T,nt)+direct*(nt-latest.T)/DAY;
     basis.push(`meter ${start.r}→${latest.r} (${f1(base)} u to ${latest.t.replace("T"," ")})`,`+ Solis since then`);
   }else if(haveSolis){
-    units=solisFor(meter,cs,nt)+direct*(nt-cs)/DAY;basis.push("Solis grid import on this meter + direct loads");
+    units=solisFill(meter,cs,nt)+direct*(nt-cs)/DAY;basis.push("Solis grid import on this meter + direct loads");
   }else{
     const h=S.history[S.history.length-1],r=(h&&h[meter]?h[meter].u:0)/30;direct=0;
     units=r*(nt-cs)/DAY;basis.push("no Solis data or readings: last bill's daily average");
@@ -332,10 +380,11 @@ const CH={};
 function cssv(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
 function mk(id,cfg){if(CH[id]){CH[id].destroy();delete CH[id]}const el=document.getElementById(id);if(el)CH[id]=new Chart(el,cfg)}
 function rgba(hex,a){const h=hex.replace("#","");const n=parseInt(h.length===3?h.split("").map(c=>c+c).join(""):h,16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+let CHA=true;
 function chartBase(){
   Chart.defaults.font.family='-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif';Chart.defaults.font.size=11;
   Chart.defaults.color=cssv("--mute");Chart.defaults.borderColor=cssv("--sep");
-  return{responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+  return{responsive:true,maintainAspectRatio:false,animation:{duration:CHA?500:0},interaction:{mode:"index",intersect:false},
     plugins:{legend:{position:"bottom",labels:{usePointStyle:true,pointStyle:"circle",boxWidth:7,boxHeight:7,padding:14}},
       tooltip:{backgroundColor:"rgba(28,28,30,.92)",titleFont:{weight:"600"},padding:10,cornerRadius:10,boxPadding:4,usePointStyle:true}},
     scales:{x:{grid:{display:false},border:{display:false},ticks:{maxRotation:0,autoSkipPadding:12}},y:{beginAtZero:true,border:{display:false},grid:{color:cssv("--sep")},ticks:{maxTicksLimit:5}}}}}
@@ -376,7 +425,7 @@ function todayChart(){
   for(let k=0;k<1440;k+=15){labels.push(pad(Math.floor(k/60))+":"+pad(k%60));const a=B[k];
     const av=f=>a?Math.round(a.reduce((s,x)=>s+x[f],0)/a.length):null;pv.push(av("pv"));imp.push(av("imp"));load.push(av("load"))}
   const conn=connected(),gc=cssv(conn==="M2"?"--m2":"--m1"),sun=cssv("--sun"),ink=cssv("--ink");
-  const o=chartBase();o.scales.y.title={display:true,text:"watts"};o.scales.x.ticks.callback=function(v,i){return i%24===0?this.getLabelForValue(v):""};o.scales.x.ticks.autoSkip=false;
+  const o=chartBase();o.scales.y.ticks.callback=v=>v>=1000?+(v/1000).toFixed(1)+" kW":v+" W";o.scales.x.ticks.callback=function(v,i){return i%24===0?this.getLabelForValue(v):""};o.scales.x.ticks.autoSkip=false;
   o.plugins.tooltip.callbacks={label:c=>c.raw==null?null:`${c.dataset.label}: ${kW(c.raw)}`};
   const nowK=Math.floor((new Date().getHours()*60+new Date().getMinutes())/15);
   o.plugins.annotation={annotations:{now:{type:"line",xMin:nowK,xMax:nowK,borderColor:rgba(cssv("--red"),.6),borderWidth:1,label:{display:true,content:"now",position:"start",backgroundColor:"transparent",color:cssv("--red"),font:{size:10}}}}};
@@ -449,14 +498,14 @@ function savingsSection(){
   let h=`<div class="sec" id="savings">Solar savings</div>${hl(`<span style="color:var(--green)">${rs(total)}</span> saved since ${inst.getDate()} ${MN[inst.getMonth()]}.`,py&&py.pay&&py.cost?`Pays for itself in about ${py.pay[1]>=40?"40+":f1(py.pay[1])} years · about ${rs(py.year.sv[1])} a year`:"")}`;
   const lost=R.filter(r=>r.lost200.length);
   if(lost.length){const r=lost[lost.length-1];h+=`<div class="banner amber">🛡 Solar keeps ${r.lost200.map(m=>S.meters[m].name).join(" & ")} under 200</div>`}
-  h+=`<div class="card mlist">`+[...R].reverse().map(r=>`<div onclick="openSaving('${r.B}')"><span>${MFULL[+r.B.slice(5)-1]} ${r.B.slice(0,4)}${r.est?' <span class="sub">· so far, estimate</span>':""}</span><b style="color:#248a3d">${rs(r.live?r.saved:r.savedSoFar)} <span class="chev">›</span></b></div>`).join("")+`</div>`;
+  h+=`<div class="card mlist">`+[...R].reverse().filter(r=>!r.live||r.savedSoFar>=1||R.length===1).map(r=>`<div onclick="openSaving('${r.B}')"><span>${MFULL[+r.B.slice(5)-1]} ${r.B.slice(0,4)}${r.live?'<div class="small">so far</div>':r.est?'<div class="small">estimate until the bill is uploaded</div>':""}</span><b style="color:var(--gt);white-space:nowrap">${rs(r.savedSoFar)} <span class="chev">›</span></b></div>`).join("")+`</div>`;
   return h;
 }
 const BILLSCH=`<div class="sec">Your LESCO bills</div><div class="small" style="margin:-6px 6px 8px">Tap a bar to see that month.</div><div class="card"><div class="chart" style="height:230px"><canvas id="cBills"></canvas></div></div>`;
 function savingsTable(){const R=solarSavings();if(!R.length)return"";const total=R.reduce((s,r)=>s+r.savedSoFar,0);
   let h=`<div class="sec">Bill by bill</div><div class="card"><table><tr><th>Bill</th><th class="n">Solar</th><th class="n">Without solar</th><th class="n">Saved</th></tr>`;
-  for(const r of[...R].reverse())h+=`<tr style="cursor:pointer" onclick="openSaving('${r.B}')"><td>${mName(r.B)}${r.est?' <span class="est">estimate</span>':""}</td><td class="n">${Math.round(r.sun)}</td><td class="n">${rs(r.without)}</td><td class="n" style="color:#248a3d;font-weight:600">${rs(r.saved)}</td></tr>`;
-  return h+`<tr class="tot"><td>Total</td><td></td><td></td><td class="n" style="color:#248a3d">${rs(total)}</td></tr></table></div>`}
+  for(const r of[...R].reverse())h+=`<tr style="cursor:pointer" onclick="openSaving('${r.B}')"><td>${mName(r.B)}${r.est?' <span class="est">estimate</span>':""}</td><td class="n">${Math.round(r.sun)}</td><td class="n">${rs(r.without)}</td><td class="n" style="color:var(--gt);font-weight:600">${rs(r.saved)}</td></tr>`;
+  return h+`<tr class="tot"><td>Total</td><td></td><td></td><td class="n" style="color:var(--gt)">${rs(total)}</td></tr></table></div>`}
 function openSaving(B){const r=solarSavings().find(x=>x.B===B);if(!r)return;
   const row=(l,v,c="")=>`<tr><td>${l}</td><td class="n"${c}>${v}</td></tr>`;
   let h=`<div class="story" style="margin:4px 4px 14px"><div class="kick">${MFULL[+B.slice(5)-1]} ${B.slice(0,4)} bill${r.live?" · estimate":""}</div><div class="big" style="font-size:44px;color:var(--green)">${rs(r.saved)}</div><div class="line">saved by ${f1(r.sun)} solar units.</div></div>`;
@@ -465,7 +514,7 @@ function openSaving(B){const r=solarSavings().find(x=>x.B===B);if(!r)return;
     ${row("Units from LESCO + solar",`${Math.round(x.u)} + ${Math.round(x.s)}`)}
     ${row("Bill without solar",rs(x.without))}${row("Bill with solar",rs(x.with))}
     ${x.later>0.5?row("Fuel charge later",rs(x.later)):""}
-    <tr class="tot"><td>Saved</td><td class="n" style="color:#248a3d">${rs(x.saved)}</td></tr></table>
+    <tr class="tot"><td>Saved</td><td class="n" style="color:var(--gt)">${rs(x.saved)}</td></tr></table>
     ${x.lost200?`<div class="small" style="margin-top:6px">🛡 Kept under 200</div>`:""}</div>`}
   sheet(h+`<button class="btn gray" onclick="closeSheet()">Done</button>`)}
 /* ---------- extra analytics (weather, strings, alarms, Wi-Fi stick, totals) ---------- */
@@ -506,8 +555,8 @@ function potentialCard(){
   if(Y&&pY){const used=selfUse(Y),un=Math.max(0,pY-used);
     h+=`<div class="tile"><div class="ic">📈</div><div class="v">${Math.round(Math.min(1,used/pY)*100)}%</div><div class="k">of sun used yesterday</div></div>
     <div class="tile"><div class="ic">🌥</div><div class="v">${f1(un)}</div><div class="k">units unused yesterday</div></div>`}
-  h+=`<div class="tile"><div class="ic">⏱</div><div class="v">${f1(full)}</div><div class="k">hours of full sun today</div></div></div>`;
-  return h}
+  if(T)h+=`<div class="tile"><div class="ic">⏱</div><div class="v">${f1(full)}</div><div class="k">hours of full sun today</div></div>`;
+  return T||(Y&&pY)?h+"</div>":""}
 function stringCard(){
   const T=todayData();if(!T&&!(EX&&EX.strings))return"";const s=strings(),L=s.L;
   const cell=(n,u,i,p)=>`<div class="tile"><div class="k">${n}</div><div class="v">${Math.round(+p||0)} W</div><div class="k">${f1(+u||0)} V · ${f1(+i||0)} A</div></div>`;
@@ -533,6 +582,8 @@ function openAlarms(){const A=((EX&&EX.alarms)||[]).slice().sort((a,b)=>(+b.alar
 function alarmSpans(re){const now=Date.now();
   return((EX&&EX.alarms)||[]).filter(a=>re.test(a.alarmMsg||"")&&+a.alarmBeginTime).map(a=>{const b=+a.alarmBeginTime,e=+a.alarmEndTime||now;return{b,e:Math.max(e,b+60e3),on:String(a.state)==="0"}}).sort((x,y)=>x.b-y.b)
    .reduce((o,x)=>{const l=o[o.length-1];if(l&&x.b<=l.e){l.e=Math.max(l.e,x.e);l.on=l.on||x.on}else o.push({...x});return o},[])}
+// how far the power-cut log reaches: later days are unknown, not cut-free
+function cutsUntil(){const t=EX&&(EX.alarms_at||(((EX.stale||[]).includes("alarms"))?null:EX.fetched_at));const c=cuts();return Math.max(t?new Date(t).getTime():0,c.length?Math.min(Date.now(),c[c.length-1].e):0)}
 const cuts=()=>alarmSpans(/no-?grid/i),overloads=()=>alarmSpans(/overload/i);
 const ampm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return`${h%12||12}:${String(m%60).padStart(2,"0")} ${h<12?"am":"pm"}`};
 const hm=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
@@ -546,14 +597,15 @@ function cutStats(){const C=cuts(),now=Date.now(),w=C.filter(c=>c.b>now-7*DAY),m
 function cutsCard(){if(!(EX&&EX.alarms))return"";const S2=cutStats();if(!S2.C.length)return`<div class="sec">Power cuts</div><div class="card small" style="text-align:center">No power cuts recorded ✓</div>`;
   const now=new Date(),H0=6,H1=22,pct=t=>{const d=new Date(t);return Math.min(100,Math.max(0,((d.getHours()+d.getMinutes()/60)-H0)/(H1-H0)*100))};
   const um=S2.usual!=null?ampm(S2.usual):"–";
-  let h=`<div class="sec">Power cuts</div>${hl(`<b>${S2.w.length}</b> cut${S2.w.length===1?"":"s"} in the last 7 days${S2.usual!=null?`, usually around <b>${um}</b>`:""}.`,`${f1(S2.mo/3600e3)} hours without LESCO since 1 ${MN[new Date().getMonth()]}${S2.ov.length?` · ${S2.ov.length} overload${S2.ov.length>1?"s":""} during cuts: switch off big loads when the power goes`:""}`)}
+  const CU=cutsUntil(),old=Date.now()-CU>30*3600e3;
+  let h=`<div class="sec">Power cuts</div>${hl(old?`No power-cut data since <b>${dLab(new Date(CU))}</b>.`:`<b>${S2.w.length}</b> cut${S2.w.length===1?"":"s"} in the last 7 days${S2.usual!=null?`, usually around <b>${um}</b>`:""}.`,`${f1(S2.mo/3600e3)} hours without LESCO since 1 ${MN[new Date().getMonth()]}${S2.ov.length?` · ${S2.ov.length} overload${S2.ov.length>1?"s":""} during cuts: switch off big loads when the power goes`:""}`)}
    <div class="card"><div style="display:flex;gap:8px"><span style="width:50px;flex:none"></span><div class="small" style="position:relative;flex:1;height:18px">${[[6,"6a"],[12,"12"],[18,"6p"],[22,"10p"]].map(([hh,l])=>`<span style="position:absolute;left:${(hh-H0)/(H1-H0)*100}%;transform:translateX(${hh===H0?0:hh===H1?-100:-50}%)">${l}</span>`).join("")}</div></div>`;
   const OV=overloads();
   for(let i=13;i>=0;i--){const d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i).getTime(),d1=d0+DAY;
     const seg=(arr,col,top,ht)=>arr.filter(c=>c.e>d0&&c.b<d1).map(c=>{const a=pct(Math.max(c.b,d0)),b=pct(Math.min(c.e,d1-1));return`<div title="${hm(c.b)}–${hm(c.e)}" style="position:absolute;left:${a}%;width:${Math.max(1.2,b-a)}%;top:${top}px;height:${ht}px;border-radius:3px;background:${col}"></div>`}).join("");
     const dd=new Date(d0);h+=`<div style="display:flex;align-items:center;gap:8px;margin:3px 0"><span class="sub" style="width:50px;flex:none;white-space:nowrap">${dd.getDate()} ${MN[dd.getMonth()]}</span>
-     <div style="position:relative;flex:1;height:14px;background:var(--fill,rgba(127,127,127,.12));border-radius:3px">${seg(S2.C,"var(--red)",0,14)}${seg(OV,"#ff9f0a",10,4)}</div></div>`}
-  h+=`<div class="small" style="margin-top:6px"><span style="color:var(--red)">■</span> no LESCO · <span style="color:#ff9f0a">■</span> overload</div></div>`;
+     <div style="position:relative;flex:1;height:14px;background:${d0>CU?"repeating-linear-gradient(135deg,var(--fill) 0 4px,transparent 4px 8px)":"var(--fill)"};border-radius:3px">${seg(S2.C,"var(--red)",0,14)}${seg(OV,"#ff9f0a",10,4)}</div></div>`}
+  h+=`<div class="small" style="margin-top:6px"><span style="color:var(--red)">■</span> no LESCO · <span style="color:#ff9f0a">■</span> overload${old?" · striped = no data":""}</div></div>`;
   return h}
 /* ---------- bill checker: is LESCO charging you correctly? ---------- */
 function meterAt(meter,T){const R=S.readings.filter(r=>r.m===meter&&r.src!=="bill").map(r=>({T:pd(r.t).getTime(),r:+r.r})).sort((a,b)=>a.T-b.T);
@@ -659,8 +711,9 @@ const widen=(q,s)=>[q[1]-(q[1]-q[0])*s,q[1],q[1]+(q[2]-q[1])*s];
 // power cuts: recent days count more (half-life 5 days)
 function cutModel(at,hl,qw){const now=at?new Date(at):new Date(),C=cuts().filter(c=>c.e-c.b>=10*60e3),inst=pd((S.solar||{}).installed||"2026-11-22").getTime();
   const LC=at?null:((learn()||{}).cut||{});if(hl==null)hl=at?5:LC.hl||5;if(qw==null)qw=at?.25:LC.qw||.25;
-  let sw=0,so=0,st=[];const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let k7=0,k14=0,n7=0,n14=0;
+  const CU=cutsUntil();let sw=0,so=0,st=[];const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let k7=0,k14=0,n7=0,n14=0;
   for(let a=1;a<=21;a++){const d0=day0-a*DAY;if(d0<inst)break;const w=Math.pow(.5,(a-1)/hl),cs=C.filter(c=>c.b>=d0&&c.b<d0+DAY),o=cs.length?1:0;
+    if(!o&&d0+DAY-3*3600e3>CU)continue;
     sw+=w;so+=w*o;for(const c of cs){const t=new Date(c.b);st.push({m:t.getHours()*60+t.getMinutes(),w,d:c.e-c.b})}
     if(a<=7){k7+=o;n7++}else if(a<=14){k14+=o;n14++}}
   const wq=(arr,q)=>{if(!arr.length)return null;const s=[...arr].sort((x,y)=>x.m-y.m),T=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=q*T)return x.m}return s[s.length-1].m};
@@ -670,7 +723,7 @@ function cutModel(at,hl,qw){const now=at?new Date(at):new Date(),C=cuts().filter
 function hourlyProfile(n=14){if(!HRLY)return null;const ds=Object.keys(HRLY).sort().slice(-n);if(ds.length<3)return null;
   const avg=k=>Array.from({length:24},(_,h)=>{const v=ds.map(d=>HRLY[d][k][h]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
   const w=(EX&&EX.weather)||[],pr=prSys().v,pos=Array.from({length:24},(_,h)=>{const v=ds.map(d=>{const x=w.find(y=>y.date===d);return x&&x.h?x.h[h]*kwp()*pr:null}).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
-  const load=avg("load"),pv=avg("pv"),spare=pos.reduce((s,p,h)=>s+Math.max(0,p-Math.max(load[h],pv[h])),0)/1000;
+  const load=avg("load"),pv=avg("pv").map((v,h)=>Math.min(v,load[h]*1.05+30)),spare=pos.reduce((s,p,h)=>s+Math.max(0,p-Math.max(load[h],pv[h])),0)/1000;
   let peak=null;for(let h=0;h<24;h++){const g=pos[h]-Math.max(load[h],pv[h]);if(g>0&&(!peak||g>peak.g))peak={h,g}}
   return{days:ds.length,load,pv,pos,spare,peak}}
 
@@ -768,34 +821,38 @@ function learn(){const t0=ymd(new Date()),days=solisDays().filter(d=>d.date<t0);
     const T={load:d=>+d.load_kwh||0,sol:selfUse,grid:d=>+d.grid_import_kwh||0};
     const wsum=a=>a.reduce((x,y)=>x+y,0);
     for(const k of Object.keys(T)){const y=days.map(T[k]);if(y.length<6){v[k]={n:y.length,need:6};continue}
-      let best=null,base7=null;
-      const avg=a=>a.reduce((x,z)=>x+z,0)/a.length;
+      const avg=a=>a.reduce((x,z)=>x+z,0)/a.length,G=[],i0=Math.max(2,y.length-45);
       for(const N of[2,3,5,7,10,14])for(const how of["median","average"]){const E=[];
-        for(let i=Math.max(2,y.length-30);i<y.length;i++){const prev=y.slice(Math.max(0,i-N),i);if(prev.length<2)continue;
-          let p=how==="median"?med(prev):avg(prev);if(k==="sol"){const c=possible(days[i].date);if(c!=null)p=Math.min(p,c)}
-          E.push({i,p,a:y[i],w:Math.pow(.5,(y.length-1-i)/10)})}
-        if(E.length<4)continue;const mae=wsum(E.map(e=>e.w*Math.abs(e.a-e.p)))/wsum(E.map(e=>e.w));
-        if(!best||mae<best.mae-1e-9)best={N,how,mae,E};if(N===7&&how==="average")base7=mae}
-      if(!best){v[k]={n:y.length,need:6};continue}
-      const E=best.E,n=E.length,W=wsum(E.map(e=>e.w));
-      // bias: weighted mean of log(actual/predicted), shrunk toward "no correction" while samples are few
-      const lr=wsum(E.map(e=>e.w*Math.log(Math.max(.05,e.a)/Math.max(.05,e.p))))/W,f=Math.max(.7,Math.min(1.4,Math.exp(lr*n/(n+5))));
-      const res=E.map(e=>e.a-e.p*f),lo=qt(res,.1),hi=qt(res,.9);
-      const inside=E.filter(e=>e.a>=e.p*f+lo&&e.a<=e.p*f+hi).length;
-      const mae=wsum(E.map(e=>e.w*Math.abs(e.a-e.p*f)))/W;   // after bias correction
-      const last=y.slice(-best.N),next=(best.how==="median"?med(last):avg(last))*f;
-      v[k]={N:best.N,how:best.how,f,mae:Math.min(mae,best.mae),lo,hi,n,inside,next,old:base7!=null?base7:best.mae,last:E.slice(-7).map(e=>({d:days[e.i].date,p:e.p*f,a:e.a}))}}
+        for(let i=i0;i<y.length;i++){const prev=y.slice(Math.max(0,i-N),i);let p=how==="median"?med(prev):avg(prev);
+          if(k==="sol"){const c=possibleRaw(days[i].date);if(c!=null)p=Math.min(p,c)}E.push({i,p,a:y[i]})}
+        G.push({N,how,E})}
+      const base=G.find(g=>g.N===7&&g.how==="average");
+      // the best alternative and its bias, chosen from days before index t only
+      const fit=t=>{let b=null;for(const g of G){const E=g.E.filter(e=>e.i<t);if(E.length<3)return null;const w=E.map(e=>Math.pow(.5,(t-1-e.i)/10)),W=wsum(w);
+          const mae=wsum(E.map((e,j)=>w[j]*Math.abs(e.a-e.p)))/W;if(!b||mae<b.mae-1e-9)b={g,E,w,W,mae}}
+        const n=b.E.length,lr=wsum(b.E.map((e,j)=>b.w[j]*Math.log(Math.max(.05,e.a)/Math.max(.05,e.p))))/b.W;return{g:b.g,f:Math.max(.7,Math.min(1.4,Math.exp(lr*n/(n+5))))}};
+      // range from past misses; with few days it uses the largest misses instead of guessing the tails
+      const span=(g,f,t)=>{const r=g.E.filter(e=>e.i<t).map(e=>e.a-e.p*f).sort((a,b)=>a-b),n=r.length,c=Math.min(n-1,Math.ceil((n+1)*.9)-1);return{lo:Math.min(0,r[n-1-c]),hi:Math.max(0,r[c])}};
+      let kx=1,inside=0,n=0,ae=0,a7=0,altE=0;const last=[],use=()=>n>=10&&altE<.9*a7;
+      for(let t=i0+3;t<y.length;t++){const m=fit(t);if(!m)continue;const at=g=>g.E.find(e=>e.i===t).p,pa=at(m.g)*m.f,p7=at(base),alt=use(),p=alt?pa:p7,q=span(alt?m.g:base,alt?m.f:1,t),ok=y[t]>=p+q.lo*kx-.05&&y[t]<=p+q.hi*kx+.05;
+        n++;if(ok)inside++;kx=Math.max(.7,Math.min(3,kx*(ok?.97:1.12)));ae+=Math.abs(y[t]-p);a7+=Math.abs(y[t]-p7);altE+=Math.abs(y[t]-pa);last.push({d:days[t].date,p,a:y[t]})}
+      const m=fit(y.length);if(!m||!n){v[k]={n:y.length,need:6};continue}
+      const alt=use(),g=alt?m.g:base,f=alt?m.f:1,q=span(g,f,y.length),tail=y.slice(-g.N),next=(g.how==="median"?med(tail):avg(tail))*f;
+      v[k]={N:g.N,how:g.how,f,alt,mae:ae/n,old:a7/n,lo:q.lo*kx,hi:q.hi*kx,n,inside,next,last:last.slice(-7)}}
     // meter readings (Bill tab): replay each reading from the one before it
     v.meters={};
     for(const m of["M1","M2"]){const R=S.readings.filter(r=>r.m===m&&r.src!=="bill").map(r=>({T:pd(r.t).getTime(),r:+r.r})).sort((a,b)=>a.T-b.T),E=[];
       for(let j=1;j<R.length;j++){const p0=R[j-1],c=R[j],gap=(c.T-p0.T)/DAY;if(gap<.4||gap>6)continue;
         let e=null;for(const x of R){if(x.T>=p0.T)break;const g=(p0.T-x.T)/DAY;if(g>=1.5&&g<=12&&(!e||Math.abs(g-7)<Math.abs((p0.T-e.T)/DAY-7)))e=x}
         if(!e)continue;const ge=(p0.T-e.T)/DAY,dir=Math.max(0,(p0.r-e.r-solisFor(m,e.T,p0.T))/ge);
-        const pred=p0.r+solisFor(m,p0.T,c.T)+dir*gap;E.push({T:c.T,gap,err:(c.r-pred)/gap,abs:Math.abs(c.r-pred),w:Math.pow(.5,(Date.now()-c.T)/DAY/10)})}
+        if(solisGap(e.T,c.T)>.25*(c.T-e.T)/DAY)continue;const pred=p0.r+solisFor(m,p0.T,c.T)+dir*gap;E.push({T:c.T,gap,err:(c.r-pred)/gap,abs:Math.abs(c.r-pred),w:Math.pow(.5,(Date.now()-c.T)/DAY/10)})}
       if(!E.length){v.meters[m]={n:0};continue}
-      const W=wsum(E.map(e=>e.w)),n=E.length,b=wsum(E.map(e=>e.w*e.err))/W*n/(n+4),errs=E.map(e=>e.err-b);
-      v.meters[m]={n,bias:b,mae:wsum(E.map(e=>e.w*Math.abs(e.err-b)))/W,old:wsum(E.map(e=>e.w*Math.abs(e.err)))/W,q10:b+qt(errs,.1),q90:b+qt(errs,.9),
-        inside:E.filter(e=>e.err>=b+qt(errs,.1)-1e-9&&e.err<=b+qt(errs,.9)+1e-9).length}}
+      const fitM=(X,T)=>{const w=X.map(e=>Math.pow(.5,(T-e.T)/DAY/10)),W=wsum(w)||1,n=X.length,b=wsum(X.map((e,j)=>w[j]*e.err))/W*n/(n+4),r=X.map(e=>e.err-b);
+        return{b,lo:Math.min(0,qt(r,.1)),hi:Math.max(0,qt(r,.9))}};
+      let kx=1.15,inside=0,n=0,ae=0,a0=0,cb=0;
+      for(let j=3;j<E.length;j++){const q=fitM(E.slice(0,j),E[j].T);cb+=Math.abs(E[j].err-q.b);if(!(n>=8&&cb<.95*(a0+Math.abs(E[j].err)))){q.lo=Math.min(0,q.lo+q.b);q.hi=Math.max(0,q.hi+q.b);q.b=0}const d=E[j].err-q.b,ok=d>=q.lo*kx-.05&&d<=q.hi*kx+.05;n++;if(ok)inside++;kx=Math.max(.7,Math.min(3,kx*(ok?.97:1.12)));ae+=Math.abs(d);a0+=Math.abs(E[j].err)}
+      const q=fitM(E,Date.now());if(!(n>=8&&cb<.95*a0)){q.lo=Math.min(0,q.lo+q.b);q.hi=Math.max(0,q.hi+q.b);q.b=0}
+      v.meters[m]=n?{n,bias:q.b,mae:ae/n,old:a0/n,q10:q.b+q.lo*kx,q90:q.b+q.hi*kx,inside}:{n:0}}
     // sun potential (Today tab): how much of the possible sun was actually produced
     {const R=[];for(const d of days.slice(-14)){const p=possible(d.date);if(p&&p>0)R.push(Math.min(1.5,(+d.solar_kwh||0)/p))}
       v.sun=R.length?{n:R.length,share:med(R),pr:prSys()}:{n:0}}
@@ -808,7 +865,7 @@ function learn(){const t0=ymd(new Date()),days=solisDays().filter(d=>d.date<t0);
         v.sunfc={n,f:Math.max(.6,Math.min(1.3,Math.exp(lr*n/(n+4)))),miss:med(E.map(e=>Math.abs(1-e.r))),lo:qt(E.map(e=>e.r),.1),hi:qt(E.map(e=>e.r),.9)}}else v.sunfc={n:0}}
     // power cuts: which memory length forecast past days best (Brier score)
     const C=cuts().filter(c=>c.e-c.b>=10*60e3),inst=pd((S.solar||{}).installed||"2026-11-22").getTime(),cd=new Set(C.map(c=>ymd(new Date(c.b))));
-    if(EX&&EX.alarms){const D=[];for(let a=1;a<=28;a++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-a);if(d.getTime()-7*DAY<inst)break;D.push(d)}
+    if(EX&&EX.alarms){const D=[];for(let a=1;a<=28;a++){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-a);if(d.getTime()-7*DAY<inst)break;if(d.getTime()+DAY-3*3600e3>cutsUntil()&&!cd.has(ymd(d)))continue;D.push(d)}
       let best=null;
       for(const hl of[2,3,5,8,13]){let b=0;for(const d of D){const p=cutModel(d.getTime(),hl).p;b+=(p-(cd.has(ymd(d))?1:0))**2}
         if(D.length&&(!best||b<best.b-1e-9))best={hl,b}}
@@ -827,8 +884,10 @@ function dLab(d){d=typeof d==="string"?pd(d):d;return `${WDN[d.getDay()]} ${d.ge
 function dTag(x){return `<span style="font-weight:500;font-size:14px;color:var(--mute);text-transform:none;letter-spacing:0;white-space:nowrap"> · ${x}</span>`}
 function dRange(a,b){a=typeof a==="string"?pd(a):a;b=typeof b==="string"?pd(b):b;return a.getMonth()===b.getMonth()?`${a.getDate()}–${b.getDate()} ${MN[b.getMonth()]}`:`${a.getDate()} ${MN[a.getMonth()]} – ${b.getDate()} ${MN[b.getMonth()]}`}
 const hl=(t,soft)=>`<div class="hl">${t}${soft?`<span class="soft">${soft}</span>`:""}</div>`;
-function confPct(k,meter){const L=learn()||{};const x=meter?(L.meters||{})[meter]:L[k];if(x&&x.n>=5&&x.inside!=null)return Math.round(x.inside/x.n*100);return 80}
-function confTag(p){return `<span style="color:${p>=80?"var(--mute)":p>=60?"#b26a00":"#d70015"};white-space:nowrap">· ${p}% confident</span>`}
+// measured = share of past days that really landed in the range. null = not measured yet (range is only designed for 80%)
+function confPct(k){const x=(learn()||{})[k];return x&&x.n>=5&&x.inside!=null?Math.round(x.inside/x.n*100):null}
+function confBill(){const R=retroBills();return R.length>=5?Math.round(R.filter(x=>x.inside).length/R.length*100):null}
+function confTag(p){return p==null?`<span style="white-space:nowrap">· about 80% confident</span>`:`<span style="color:${p>=70?"var(--mute)":p>=55?"var(--ot)":"var(--red)"};white-space:nowrap">· ${p}% confident</span>`}
 function learnNote(tab){const L=learn();if(!L)return"";const n=x=>`<div class="sec">How accurate</div>${hl(x)}`;
   try{
   if(tab==="bill"){const ms=["M1","M2"].map(m=>[m,L.meters&&L.meters[m]]).filter(x=>x[1]&&x[1].n);if(!ms.length)return n("Meter forecasts are checked against each new reading you add.");
@@ -886,15 +945,15 @@ function aheadPane(){
   if(py.months.length)h=`<div class="story"><div class="kick">Next 12 months · ${(a=>MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[0].B)} – ${(a=>MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[py.months.length-1].B)}</div>
     <div class="big" style="color:var(--green)">${rs(py.year.sv[1])}</div>
     <div class="line">is what solar should save you.</div>
-    <div class="soft">Bills about ${rs(py.year.w[1])} instead of ${rs(py.year.wo)}${py.pay?` · pays back in ${py.pay[1]>=40?"40+":f1(py.pay[1])} years (${f1(py.pay[0])}–${py.pay[2]>=40?"40+":f1(py.pay[2])}) ${confTag(80)}`:""}</div></div>`+h;
+    <div class="soft">Bills about ${rs(py.year.w[1])} instead of ${rs(py.year.wo)}${py.pay?` · pays back in ${py.pay[1]>=40?"40+":f1(py.pay[1])} years (${f1(py.pay[0])}–${py.pay[2]>=40?"40+":f1(py.pay[2])}) ${confTag(null)}`:""}</div></div>`+h;
   // tomorrow
-  const hmF=m=>ampm(m);
+  const hmF=m=>ampm(Math.round(m/30)*30).replace(":00","").replace("12 pm","noon");
   const TL=tm.early?"Today":"Tomorrow";
   h+=`<div class="sec">${TL}${dTag(dLab(tm.date))}</div><div class="glance">
-   <div>${wxIcon(tm.w)||"☀️"}<b>${tm.pos!=null?"~"+Math.round(tm.pos):"–"}</b><span>units of sun</span></div>
+   ${tm.pos!=null?`<div>${wxIcon(tm.w)||"☀️"}<b>~${Math.round(tm.pos)}</b><span>units of sun</span></div>`:""}
    <div>🏠<b>${tm.sol?f1(tm.sol[1]):"–"}</b><span>solar you'll use</span></div>
    <div>🔌<b>${Math.round(tm.cutP*100)}%</b><span>power-cut chance</span></div></div>
-   ${tm.cutP>=.5&&tm.win?`<div class="okline">Power cut likely around ${hmF(tm.win[0])}–${hmF(tm.win[1])}${tm.dur?`, about ${dur(tm.dur)}`:""}.</div>`:""}`;
+   ${tm.cutP>=.5&&tm.win?`<div class="okline">Power cut likely between ${hmF(tm.win[0])} and ${hmF(tm.win[1])}${tm.dur?`, for about ${tm.dur<45*60e3?"half an hour":f1(Math.round(tm.dur/1800e3)/2).replace(/\.0$/,"")+(tm.dur<75*60e3?" hour":" hours")}`:""}.</div>`:""}`;
   DX+=`<div class="sec">${TL} in detail</div><div class="card small" style="font-size:15px;line-height:1.5">
    ${tm.sol?`Solar you'll use: ${f1(tm.sol[0])}–${f1(tm.sol[2])} units ${confTag(confPct("sol"))}<br>`:""}
    ${tm.load?`House: ~${f1(tm.load[1])} units (${f1(tm.load[0])}–${f1(tm.load[2])}) ${confTag(confPct("load"))}<br>`:""}
@@ -902,29 +961,22 @@ function aheadPane(){
    Power cuts, last 7 days (${dRange(new Date(Date.now()-7*DAY),new Date(Date.now()-DAY))}): ${tm.cm.last7[0]} of ${tm.cm.last7[1]} days</div>`;
   // daily learning (one line here, details below)
   const LR=learn();
-  if(LR){const ks=["load","sol","grid"].filter(k=>LR[k]&&LR[k].mae!=null),gain=ks.length?ks.reduce((s,k)=>s+(LR[k].old>0?1-LR[k].mae/LR[k].old:0),0)/ks.length:0,nd=ks.length?Math.max(...ks.map(k=>LR[k].n)):0;
-    if(0)DX+=`<div class="small" style="margin:8px 4px 0">🧠 Checked against what really happened over the last ${nd} days${gain>.02?`: these forecasts are <b>${Math.round(gain*100)}% more accurate</b> than a simple average`:""}</div>`}
-  // your day (hourly)
   const hp=hourlyProfile();
-  if(0&&hp)DX+=`<div class="sec">Your typical day</div>${hl(`About <b>${f1(hp.spare)} units</b> of sun go unused every day${hp.peak?`, most around <b>${ampm(hp.peak.h*60)}</b>`:""}.`,`Average of ${dRange(new Date(Date.now()-hp.days*DAY),new Date(Date.now()-DAY))}`)}<div class="card"><div class="chart" style="height:190px"><canvas id="cHour"></canvas></div></div>`;
   // year
   if(py.months.length){
-   if(0)DX+=`<div class="sec">Next 12 months${py.months.length?dTag((a=>a.slice(0,4)===py.months[py.months.length-1].B.slice(0,4)?MN[+a.slice(5)-1]:MN[+a.slice(5)-1]+" "+a.slice(0,4))(py.months[0].B)+" – "+(B=>MN[+B.slice(5)-1]+" "+B.slice(0,4))(py.months[py.months.length-1].B)):""}</div><div class="card"><table><tr><td>Bills with solar</td><td class="n"><b>${rs(py.year.w[1])}</b></td></tr><tr><td class="sub">Without solar</td><td class="n sub">${rs(py.year.wo)}</td></tr><tr class="tot"><td>Solar saves</td><td class="n" style="color:#248a3d">${rs(py.year.sv[1])}</td></tr></table></div>`;
    const pk=py.months.reduce((a,b)=>b.w[1]>a.w[1]?b:a);
    DX+=`<div class="sec">Month by month</div>${hl(`${MFULL[+pk.B.slice(5)-1]} will be the biggest bill: about <b>${rs(pk.w[1])}</b>.`,`Solar should take ${rs(pk.sv[1])} off it.`)}<div class="card"><div class="chart" style="height:220px"><canvas id="cAhead"></canvas></div>
     <table style="margin-top:8px"><tr><th>Bill</th><th class="n">Expected</th><th class="n">Solar saves</th></tr>
-    ${py.months.map(x=>`<tr><td style="white-space:nowrap">${mName(x.B)}</td><td class="n" style="white-space:nowrap">${rs(x.w[1])}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(x.sv[1])}</td></tr>`).join("")}
-    <tr class="tot"><td>Year</td><td class="n" style="white-space:nowrap">${rs(py.year.w[1])}</td><td class="n" style="color:#248a3d;white-space:nowrap">${rs(py.year.sv[1])}</td></tr></table>
+    ${py.months.map(x=>`<tr><td style="white-space:nowrap">${mName(x.B)}</td><td class="n" style="white-space:nowrap">${rs(x.w[1])}</td><td class="n" style="color:var(--gt);white-space:nowrap">${rs(x.sv[1])}</td></tr>`).join("")}
+    <tr class="tot"><td>Year</td><td class="n" style="white-space:nowrap">${rs(py.year.w[1])}</td><td class="n" style="color:var(--gt);white-space:nowrap">${rs(py.year.sv[1])}</td></tr></table>
     <div class="small" style="margin-top:6px">Based on 6 years of Lahore weather and today's tariff.</div></div>`;
-   if(0)DX+=`<div class="card hero" style="margin-top:12px"><div style="font-size:48px;line-height:1">⏳</div><div><div class="amt">${py.pay[1]>=40?"40+":f1(py.pay[1])} yrs</div>
-    <div class="lbl">to pay back ${rs(py.cost)}<br>${f1(py.pay[0])}–${py.pay[2]>=40?"40+":f1(py.pay[2])} years ${confTag(80)}</div></div></div>`;
   }
   // findings
   const F=[];
   F.push(`Your ${BN} bills will most likely total <b>${rs(pm.rs[1])}</b>. Expect anything from ${rs(pm.rs[0])} to ${rs(pm.rs[2])}.`);
   if(pm.m.M1.p200<.02)F.push(`Meter 1 is safe: there's ${pm.m.M1.p200<.005?"practically no":"very little"} chance it crosses 200 units in the ${MFULL[+pm.B.slice(5)-1]} bill.`);
   else F.push(`⚠️ Meter 1 has a ${Math.round(pm.m.M1.p200*100)}% chance of crossing 200 units in the ${MFULL[+pm.B.slice(5)-1]} bill. Move heavy loads to daytime or Meter 2.`);
-  if(tm.cutP>=.5&&tm.win)F.push(`Plan for a power cut ${tm.early?"today":"tomorrow"} around ${hmF(tm.win[0])}. Finish heavy work before then.`);
+  if(tm.cutP>=.5&&tm.win)F.push(`Plan for a power cut ${tm.early?"today":"tomorrow"} between ${hmF(tm.win[0])} and ${hmF(tm.win[1])}. Turn off the iron, motor and AC as soon as the light goes.`);
   if(py.months.length){
     const sum=py.months.filter(x=>+x.B.slice(5)>=6&&+x.B.slice(5)<=9),ss=sum.reduce((s,x)=>s+x.sv[1],0),share=py.year.sv[1]>0?ss/py.year.sv[1]:0;
     if(sum.length)F.push(`Summer is where solar earns: June–September should save about <b>${rs(ss)}</b>, ${Math.round(share*100)}% of the whole year's saving.`);
@@ -941,20 +993,19 @@ function aheadPane(){
   const ul=a=>`<div class="card"><ul style="margin:0;padding-left:18px;line-height:1.55">${a.map(x=>`<li style="margin:4px 0">${x}</li>`).join("")}</ul></div>`;
   const KEY=F.filter(x=>/^⚠️|Plan for a power cut|go to waste|Biggest lever/.test(x)).slice(0,2),REST=F.filter(x=>!KEY.includes(x)&&!/will most likely total|pays for itself/.test(x));
   if(KEY.length)h+=`<div class="sec">What to do</div>`+ul(KEY.map(x=>x.replace(/^Right now about ([\d.]+) units of sun a day go to waste, mostly around ([^.]+)\. Running the motor, iron or washing then is free\./,"Run the motor, iron or washing around $2: about $1 units of sun go unused every day.").replace(/^Biggest lever: shifting 10% more of your power use into the daytime would save about (.+) more a year\./,"Move 10% of your power use to daytime: saves $1 more a year.")));
-  if(0)DX+=`<div class="sec">Good to know</div>`+ul(REST.filter(x=>!/^Meter 1 is safe|Each 1 °C/.test(x)).slice(0,4));
   // look-back: one clean list
   if(LR){const it=[],pend=[];
-    const row=(ic,name,big,sub)=>`<div class="rowcard" style="padding:12px 0;border-top:.5px solid var(--sep)"><div><b>${ic} ${name}</b><div class="small">${sub}</div></div><div style="text-align:right;font:700 20px -apple-system,'SF Pro Rounded',sans-serif">${big}</div></div>`;
+    const row=(ic,name,big,sub)=>`<div class="rowcard accrow"><div><b>${ic} ${name}</b><div class="small">${sub}</div></div><div style="text-align:right;font:700 20px -apple-system,'SF Pro Rounded',sans-serif">${big}</div></div>`;
     const nm={load:["🏠","House use"],sol:["☀️","Solar use"],grid:["⚡","LESCO units"]};
     for(const k of["load","sol","grid"]){const x=LR[k];if(!x)continue;if(x.mae==null){pend.push(`${nm[k][1]} (after ${x.need} days)`);continue}
-      it.push(row(nm[k][0],nm[k][1],`±${f1(x.mae)}`,`${x.inside} of ${x.n} days in range`))}
+      const g=Math.round((1-x.mae/x.old)*100);it.push(row(nm[k][0],nm[k][1],`±${f1(x.mae)}`,`${x.inside} of ${x.n} days in range${g>=3?` · ${g}% better than a plain average`:""}`))}
     for(const m of["M1","M2"]){const x=LR.meters&&LR.meters[m];if(!x||!x.n)continue;it.push(row("📟",S.meters[m].name+" readings",`±${f1(x.mae)}/day`,`${x.inside} of ${x.n} readings in range`))}
     if(LR.cut&&LR.cut.wh)it.push(row("🔌","Power-cut time",`${LR.cut.wh.hit}/${LR.cut.wh.n}`,"past cuts inside the predicted window"));
     {const x=LR.sunfc;if(x&&x.n)it.push(row("🌤","Sun forecast",`±${Math.round(x.miss*100)}%`,`${x.n} day${x.n>1?"s":""} checked`));else pend.push("sun forecast (tomorrow)")}
     {const cb=calib(),RS=retroSavings(),RY=retroYear();
       if(cb.n)it.push(row("🧾","Bill amount",`${cb.f>=1?"+":""}${Math.round((cb.f-1)*100)}%`,`learned from ${cb.n} real bill${cb.n>1?"s":""}`));else pend.push("bill amount and saving (when you upload the December bill)");
       if(RY.length)it.push(row("📅","12-month table",`${RY.length} months`,"checked against real bills"))}
-    DX+=`<div class="sec">How accurate</div>${hl("Every forecast is checked against what really happened.","± = how far off it usually is. It corrects itself from its own misses each day.")}<div class="card" style="padding-top:6px">${it.join("")}</div>${pend.length?`<div class="small" style="margin:8px 6px 0">Starts soon: ${pend.join(" · ")}</div>`:""}`}
+    DX+=`<div class="sec">How accurate</div>${hl("Every forecast is checked against what really happened.","± is how far off it usually is. A new method is used only after it beats the plain 7-day average.")}<div class="card" style="padding-top:6px">${it.join("")}</div>${pend.length?`<div class="small" style="margin:8px 6px 0">Starts soon: ${pend.join(" · ")}</div>`:""}`}
   let TRK="";TRK+=`<div class="sec">Track record</div><div class="card">`;
   if(RB.length){TRK+=`<table><tr><th>Bill</th><th class="n">Predicted</th><th class="n">Actual</th><th class="n">Off by</th></tr>${RB.map(x=>{const e=x.rsA-x.rsP[1];return`<tr><td>${mName(x.B)}<div class="sub">said on ${+x.ent.d.slice(8)} ${MN[+x.ent.d.slice(5,7)-1]}</div></td><td class="n">${rs(x.rsP[1])}<div class="sub">${rs(x.rsP[0])}–${rs(x.rsP[2])}</div></td><td class="n">${rs(x.rsA)}</td><td class="n">${e>=0?"+":""}${rs(e)}<div class="sub">${x.inside?"in range ✓":"outside ✗"}</div></td></tr>`}).join("")}</table>`;
     if(cal.n)TRK+=`<div class="small" style="margin-top:6px">Learned: real bills came in ${Math.abs(Math.round((cal.f-1)*100))}% ${cal.f>=1?"higher":"lower"} than predicted. Forecasts are now corrected.</div>`}
@@ -974,7 +1025,7 @@ function aheadPane(){
    <tr><td>🏠 Solar use</td><td class="n" style="white-space:nowrap">${tsl.n>=tsl.need?`tuned ×${tsl.s.toFixed(2)}`:`after ${tsl.need} days (${tsl.n} yet)`}</td></tr>
    <tr><td>🔌 Power cuts</td><td class="n" style="white-space:nowrap">recent count more</td></tr>
    <tr><td class="sub" colspan="2">a day 5 days ago counts half as much as yesterday</td></tr></table></div>`;
-  DX+=`<div class="foot">"% confident" = how often a range like this one held the real value when checked against your past data (80% until there are 5 checks). Tariff assumed unchanged.</div>`;
+  DX+=`<div class="foot">% confident = how many past days really landed inside the range, scoring each day only with what was known before it. "About 80%" = the range is built for 8 in 10, but there aren't enough real bills yet to check it. Tariff assumed unchanged.</div>`;
   h+=moreBox("ahead","Show details",DX);
   window._HP=hp;
   window._PY=py;
@@ -994,6 +1045,45 @@ function assumptionsHtml(){const P=predYearC().P;let DX="";
   return DX}
 function openAssumptions(){try{sheet(assumptionsHtml())}catch(e){sheet(`<p>${esc(e.message)}</p>`)}}
 
+// drawn scenes for the scenic themes (own simple drawings; no text, no people)
+function sceneSVG(k){
+  const R=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(""),wrap=x=>`<svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${x}</svg>`,
+    sky=(id,a,b)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="120" fill="url(#${id})"/>`,
+    stars=(n,c)=>R(n,i=>`<circle cx="${(i*73+29)%400}" cy="${(i*31+9)%56}" r="${i%3?.8:1.3}" fill="${c}" opacity="${.45+(i%4)*.15}"/>`),
+    // slim minaret: base x, foot y, height, width, colour, tip colour
+    mina=(x,y,h,w,c,t)=>`<g fill="${c}"><rect x="${x-w/2}" y="${y-h*.72}" width="${w}" height="${h*.72}"/><rect x="${x-w*.85}" y="${y-h*.46}" width="${w*1.7}" height="${w*.4}"/><rect x="${x-w*.85}" y="${y-h*.74}" width="${w*1.7}" height="${w*.4}"/><rect x="${x-w*.32}" y="${y-h*.86}" width="${w*.64}" height="${h*.14}"/><path d="M${x-w*.4} ${y-h*.86}Q${x} ${y-h*.97} ${x} ${y-h}Q${x} ${y-h*.97} ${x+w*.4} ${y-h*.86}Z" fill="${t}"/></g>`,
+    moon=(x,y,r,c,bg)=>`<path d="M${x+r*.35} ${y-r*.94}A${r} ${r} 0 1 0 ${x+r*.35} ${y+r*.94}A${r*.78} ${r*.78} 0 1 1 ${x+r*.35} ${y-r*.94}Z" fill="${c}"/>`,
+    arches=(x0,x1,y,h,w,c,d)=>`<rect x="${x0}" y="${y-h}" width="${x1-x0}" height="${h}" fill="${c}"/>`+R(Math.floor((x1-x0)/w),i=>{const a=x0+i*w+w*.2,b=a+w*.6,m=(a+b)/2;return`<path d="M${a} ${y}V${y-h*.42}Q${a} ${y-h*.68} ${m} ${y-h*.82}Q${b} ${y-h*.68} ${b} ${y-h*.42}V${y}Z" fill="${d}"/>`});
+  if(k==="islamic"){const star=(x,y,r)=>`<g transform="translate(${x} ${y})" fill="none" stroke="#d9b45b" stroke-width="1" opacity=".38"><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}"/><rect x="${-r}" y="${-r}" width="${2*r}" height="${2*r}" transform="rotate(45)"/><circle r="${r*.55}"/></g>`,
+      lamp=(x,l)=>`<g><line x1="${x}" x2="${x}" y1="0" y2="${l}" stroke="#d9b45b"/><circle cx="${x}" cy="${l+13}" r="17" fill="#ffd97a" opacity=".2"/><path d="M${x-4} ${l}h8l4 6-3 13h-10l-3-13Z" fill="#d9b45b"/><path d="M${x-4} ${l+7}h8l-2 9h-4Z" fill="#fff0b8"/></g>`;
+    return wrap(sky("s"+k,"#0a4a3a","#15745a")+R(3,j=>R(11,i=>star(i*40+(j%2)*20,j*40+20,13)))+lamp(48,22)+lamp(88,8)+lamp(352,22)+lamp(312,8)+moon(200,34,15,"#f0cf7c")
+      +`<path d="M160 120V96Q160 78 200 62Q240 78 240 96V120Z" fill="#f6f1e3"/><rect x="0" y="104" width="400" height="16" fill="#f6f1e3"/>`+mina(140,106,60,8,"#f6f1e3","#d9b45b")+mina(260,106,60,8,"#f6f1e3","#d9b45b")+`<line x1="200" x2="200" y1="54" y2="63" stroke="#d9b45b" stroke-width="2"/>`)}
+  if(k==="village"){const tree=(x,y,r)=>`<rect x="${x-2.5}" y="${y-r*1.1}" width="5" height="${r*1.1}" fill="#6b4a2b"/><circle cx="${x}" cy="${y-r*1.7}" r="${r}" fill="#4f7d2c"/><circle cx="${x-r*.8}" cy="${y-r*1.3}" r="${r*.7}" fill="#5d8f34"/><circle cx="${x+r*.8}" cy="${y-r*1.3}" r="${r*.7}" fill="#457127"/>`,
+      hut=(x,y,w,h)=>`<rect x="${x}" y="${y-h}" width="${w}" height="${h}" fill="#c08a58"/><rect x="${x-3}" y="${y-h-4}" width="${w+6}" height="5" fill="#a06c40"/><rect x="${x+w*.38}" y="${y-h*.62}" width="${w*.24}" height="${h*.62}" fill="#5b3a22"/><rect x="${x+w*.1}" y="${y-h*.66}" width="${w*.16}" height="${h*.24}" fill="#6f4a2d"/><rect x="${x+w*.74}" y="${y-h*.66}" width="${w*.16}" height="${h*.24}" fill="#6f4a2d"/>`;
+    return wrap(sky("s"+k,"#8fcbe8","#fbe9b7")+`<circle cx="312" cy="46" r="26" fill="#ffd35c" opacity=".35"/><circle cx="312" cy="46" r="15" fill="#ffc531"/><path d="M0 84Q90 58 190 80T400 72V120H0Z" fill="#a9c471"/>`+tree(40,92,15)+tree(352,88,12)+hut(82,96,58,30)+hut(150,94,38,22)+tree(212,92,10)
+      +`<path d="M0 94Q140 82 400 92V120H0Z" fill="#dcb63f"/>`+R(9,i=>`<path d="M${200+(i-4)*12} 88L${200+(i-4)*74} 120" stroke="#b98f22" stroke-width="2.2" opacity=".55"/>`)+`<path d="M236 58q5-6 10 0q5-6 10 0M262 44q4-5 8 0q4-5 8 0" fill="none" stroke="#57513f" stroke-width="1.5"/>`)}
+  if(k==="city"){const B=[[0,46,34],[32,70,28],[58,54,30],[86,88,24],[108,62,34],[140,78,26],[164,50,32],[194,98,22],[214,66,32],[244,82,28],[270,56,34],[302,92,24],[324,64,32],[354,76,26],[378,50,26]];
+    return wrap(sky("s"+k,"#141a38","#5a3f73")+stars(26,"#fff")+moon(338,24,10,"#f4e6bd")+R(14,i=>`<rect x="${i*30}" y="${62+(i*17)%22}" width="26" height="70" fill="#2b2c52"/>`)
+      +B.map(([x,h,w],n)=>`<rect x="${x}" y="${112-h}" width="${w}" height="${h}" fill="${n%2?"#161b33":"#1c2140"}"/>`+R(Math.floor((h-8)/9),r=>R(Math.floor((w-6)/7),c=>(r*5+c*3+n*7)%4<2?`<rect x="${x+4+c*7}" y="${118-h+r*9}" width="3.6" height="4.6" fill="${(r+c+n)%5?"#ffcf70":"#9fd0ff"}" opacity=".9"/>`:""))).join("")
+      +`<rect y="111" width="400" height="9" fill="#0b0f1c"/>`+R(14,i=>`<rect x="${i*30+6}" y="115" width="14" height="1.6" fill="#ffb84d"/>`))}
+  if(k==="makkah")return wrap(sky("s"+k,"#0d0f1f","#4a3a2a")+stars(24,"#fff4d2")+moon(70,24,9,"#f0d999")+mina(28,100,78,8,"#d9c7a0","#dcb45a")+mina(372,100,78,8,"#d9c7a0","#dcb45a")+mina(92,100,62,7,"#cbb88f","#dcb45a")+mina(308,100,62,7,"#cbb88f","#dcb45a")
+      +arches(0,400,102,24,16,"#b9a67e","#5c4d33")+`<rect y="100" width="400" height="20" fill="#e9dfc9"/><ellipse cx="200" cy="112" rx="86" ry="7" fill="#d6c8a9"/>`
+      +`<path d="M164 56L208 50V110L164 106Z" fill="#17150f"/><path d="M208 50L238 57V105L208 110Z" fill="#0b0a07"/><path d="M164 67L208 62V69L164 73.6Z" fill="#dcb45a"/><path d="M208 62L238 68V74.6L208 69Z" fill="#b08a3a"/><path d="M190 84L200 83.2V109.3L190 108.4Z" fill="#dcb45a"/>`);
+  if(k==="madina")return wrap(sky("s"+k,"#7fc3d8","#f3ead0")+mina(60,104,86,9,"#f4eee0","#c9a552")+mina(340,104,86,9,"#f4eee0","#c9a552")+mina(126,104,66,8,"#ebe3d0","#c9a552")
+      +arches(0,400,106,24,18,"#efe6d2","#b9a986")+`<rect x="176" y="66" width="52" height="18" fill="#e3d8bf"/>`+R(5,i=>`<rect x="${181+i*9.4}" y="70" width="4.6" height="9" rx="2" fill="#8a7c5c"/>`)
+      +`<path d="M174 67Q170 42 202 28Q234 42 230 67Z" fill="#14774f"/><path d="M186 67Q184 44 202 30M218 67Q220 44 202 30M202 67V30" stroke="#0e5f3f" stroke-width="1.2" fill="none"/><line x1="202" x2="202" y1="17" y2="29" stroke="#c9a552" stroke-width="2.2"/><circle cx="202" cy="21" r="2.2" fill="#c9a552"/>`
+      +`<rect y="105" width="400" height="15" fill="#f7f2e6"/>`+R(6,i=>{const x=i<3?28+i*48:276+(i-3)*48;return`<path d="M${x-17} 92Q${x} 84 ${x+17} 92L${x} 98Z" fill="#fffdf6" stroke="#d9cba8" stroke-width=".7"/><line x1="${x}" x2="${x}" y1="96" y2="113" stroke="#c9a552" stroke-width="1.6"/>`}));
+  return""}
+// theme picker (saved on this device, so each phone can have its own look)
+function setTheme(o){const q=Object.assign(themeGet(),o);try{localStorage.setItem("ranaTheme",JSON.stringify(q))}catch(e){}themeApply();render();openTheme()}
+function openTheme(){const q=themeGet();
+  const pv=(k,x)=>{const X=k==="custom"?Object.assign({},THEMES[q.base],{a:q.accent}):x,A=k==="auto",L=THEMES.light,D=THEMES.dark;
+    return`<span class="pv" style="background:${A?`linear-gradient(115deg,${L.bg} 50%,${D.bg} 50%)`:X.bg}"><i style="width:46%;height:9px;background:${A?L.i:X.i}"></i><span style="display:flex;gap:6px"><i style="flex:1;height:26px;background:${A?L.c:X.c};box-shadow:inset 0 -7px 0 ${A?L.a:X.a}"></i><i style="flex:1;height:26px;background:${A?D.c:X.c};box-shadow:inset 0 -7px 0 ${A?D.b:X.b}"></i></span></span>`};
+  sheet(`<h2>Theme</h2><div class="themes">${Object.entries(THEMES).map(([k,x])=>(k==="auto"?"<h3>Colours</h3>":k==="islamic"?"<h3>Scenes</h3>":"")+`<button class="${q.t===k?"on":""}" aria-pressed="${q.t===k}" onclick="setTheme({t:'${k}'})">${x.g?`<span class="pv sc">${sceneSVG(k).replace(/"s(\w+)"/,'"t$1"').replace(/#s(\w+)\)/,"#t$1)")}</span>`:pv(k,x)}<span class="nm">${x.n}</span></button>`).join("")}</div>
+   ${q.t==="custom"?`<div class="card" style="margin-top:14px;padding:6px 16px"><div class="tset"><span>Background</span><div class="seg" style="margin:0;width:170px"><button class="${q.base==="light"?"m1 on":""}" onclick="setTheme({base:'light'})">Light</button><button class="${q.base==="dark"?"m1 on":""}" onclick="setTheme({base:'dark'})">Dark</button></div></div>
+   <div class="tset" style="border-top:.5px solid var(--sep)"><label for="tacc">Main colour</label><input id="tacc" type="color" value="${q.accent}" onchange="setTheme({accent:this.value})"></div></div>`:""}
+   <p>Automatic follows your phone's light or dark setting.</p><button class="btn" onclick="closeSheet()">Done</button>`)}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(themeGet().t==="auto"){themeApply();render()}});
 function savePred(){const g=k=>{const x=$("#pa_"+k).value.trim();return x===""?null:+x};S.pred={growth:g("growth"),day:g("day"),cap:g("cap"),buy:g("buy"),perf:g("perf")};save();TOAST="Recalculated";closeSheet();render()}
 function hourChart(){const hp=window._HP;if(!hp)return;const o=chartBase();o.scales.y.ticks.callback=v=>(v/1000).toFixed(1)+" kW";
   o.plugins.tooltip.callbacks={label:c=>`${c.dataset.label}: ${(c.raw/1000).toFixed(2)} kW`};const L=Array.from({length:24},(_,h)=>h%3?"":(h%12||12)+(h<12?"a":"p"));
@@ -1011,12 +1101,15 @@ function aheadChart(){hourChart();const py=window._PY;if(!py||!py.months.length)
     {label:"Range",data:M.map(x=>[x.w[0],x.w[2]]),backgroundColor:rgba(blue.startsWith("#")?blue:"#0a84ff",.18),borderRadius:4,borderSkipped:false,maxBarThickness:16}]},options:o})}
 /* ---------- "More details" sections (remember which ones are open) ---------- */
 const OPEN=new Set((()=>{try{return JSON.parse(localStorage.getItem("ranaOpen")||"[]")}catch(e){return[]}})());
-function moreBox(id,title,html){if(!html)return"";return`<details class="more" ${OPEN.has(id)?"open":""} ontoggle="toggleMore('${id}',this.open)"><summary>${title}</summary><div class="morebody">${html}</div></details>`}
+function moreBox(id,title,html){if(!html)return"";return`<details class="more" ${OPEN.has(id)?"open":""} ontoggle="toggleMore('${id}',this.open)"><summary><span class="shut">${title}</span><span class="opened">Hide details</span></summary><div class="morebody">${html}</div></details>`}
 function toggleMore(id,o){o?OPEN.add(id):OPEN.delete(id);try{localStorage.setItem("ranaOpen",JSON.stringify([...OPEN]))}catch(e){}if(o)setTimeout(()=>window.dispatchEvent(new Event("resize")),40)}
 let PYC=null;function predYearC(){const k=(S.rev||0)+"|"+ymd(new Date())+"|"+JSON.stringify(S.pred||{});if(!PYC||PYC.k!==k)PYC={k,v:predYear()};return PYC.v}
 /* ---------- today ---------- */
 function kW(v){return v>=1000?(v/1000).toFixed(2)+" kW":Math.round(v)+" W"}
-function todayData(){if(!TD||!TD.points)return null;const now=new Date();if(TD.date!==ymd(now))return null;return TD}
+// SolisCloud sends the solar curve in mW on some days. Without export, solar = home − LESCO, so compare the sums.
+function fixPv(T){if(!T||!T.points||T.pvok)return T;let pv=0,bal=0;for(const q of T.points){pv+=+q.pv||0;bal+=Math.max(0,(+q.load||0)-(+q.imp||0)+(+q.exp||0))}
+  if(pv>20*(bal+T.points.length*5))for(const q of T.points)q.pv=Math.round(q.pv/1000);T.pvok=true;return T}
+function todayData(){if(!TD||!TD.points)return null;fixPv(TD);const now=new Date();if(TD.date!==ymd(now))return null;return TD}
 function liveNow(T){const L=(T&&T.live)||{},p=(T&&T.points)||[],last=p[p.length-1]||{};
   const unit=(v,u)=>v==null?null:(String(u||"").toLowerCase()==="kw"?v*1000:v);
   let pv=unit(L.pac,L.pacStr),load=unit(L.familyLoadPower,L.familyLoadPowerStr),grid=L.psum!=null?-L.psum*1000:null;
@@ -1080,9 +1173,9 @@ function todaySection(st,C,conn,td,today){
   const pre=new Date().getHours()<6&&solar<0.05&&yd;   // night: today hasn't started for the panels yet
   const sY=pre?+yd.solar_kwh||0:solar,gY=pre?+yd.grid_import_kwh||0:grid,hY=pre?(+yd.load_kwh||sY+gY):home,pY=hY>0?Math.max(0,Math.min(100,Math.round((hY-gY)/hY*100))):0,svY=pre?Math.max(0,hY-gY)*rate:saved;
   let h=`<div class="story"><div class="kick">${pre?"Yesterday · "+dLab(new Date(Date.now()-DAY)):"Today · "+dLab(new Date())}</div>
-   <div class="big">${hY>0?pY+"%":"–"}</div>
-   <div class="line">${hY>0?`of your home ran on solar ${pre?"yesterday":"today"}.`:"No solar data yet today."}</div>
-   <div class="soft">${f1(sY)} solar units · ${f1(gY)} from LESCO · ${rs(svY)} saved${pre?" · today starts at sunrise":""}</div></div>`;
+   ${hY>0?`<div class="big">${pY}%</div>`:""}
+   <div class="line">${hY>0?`of your home ran on solar ${pre?"yesterday":"today"}.`:"Waiting for today's solar data."}</div>
+   <div class="soft"${hY>0?"":" hidden"}>${f1(sY)} solar units · ${f1(gY)} from LESCO · ${rs(svY)} saved${pre?" · today starts at sunrise":""}</div></div>`;
   h+=`<div class="sec">Right now${T&&T.fetched_at?dTag((d=>ampm(d.getHours()*60+d.getMinutes()))(new Date(T.fetched_at))):""}</div><div class="card">`;
   if(n){h+=skySVG()+flowSVG(n,conn);
     const age=n.ts?Math.round((Date.now()-n.ts)/60000):null,on=+L.state===1;
@@ -1122,7 +1215,7 @@ function mood(meter,st){
   const M=S.meters[meter],L=limitFor(meter,st.fc);
   if(M.status==="protected"&&st.hi>200)return{c:"bad",t:"⚠︎ May pass 200"};
   if(st.fc>L)return{c:"bad",t:"Over "+L};
-  if(st.fc>100)return{c:"close",t:"Over 100 units · higher rate"};
+  if(st.fc>100)return{c:"close",t:"Higher rate"};
   if(st.hi>L)return{c:"close",t:"Close to "+L};
   return{c:"ok",t:"✓ On track"};
 }
@@ -1159,18 +1252,18 @@ function render(){
   const live=SOL&&SOL.live,fa=SOL&&SOL.fetched_at?new Date(SOL.fetched_at):null;
   const endD=new Date(C.e-DAY);
   const upd=fa?Math.round((now-fa)/60000):null,TT=TT_({bill:"Bill",today:"Today",history:"History",ahead:"Ahead",more:"More"});
-  let top=`<div class="topbar"><div><div class="eyebrow">${upd!=null&&upd<=12?'<span class="live"></span>Live · ':""}${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":Math.round(upd/60)+" h ago"):""}</div><h1>${TT}</h1></div>
-   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+readingBanner()+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
+  const scn=THEMES[document.documentElement.dataset.theme]&&THEMES[document.documentElement.dataset.theme].g?`<div class="scene">${sceneSVG(document.documentElement.dataset.theme)}</div>`:"";
+  let top=scn+`<div class="topbar"><div><div class="eyebrow">${upd!=null&&upd<=12?'<span class="live"></span>Live · ':""}${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":upd<2880?Math.round(upd/60)+" h ago":Math.round(upd/1440)+" days ago"):""}</div><h1>${TT}</h1></div>
+   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+(VIEW==="bill"?readingBanner():"")+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
   const pmB=(()=>{try{return predMonthC()}catch(e){return null}})();
   let h=`<div class="story"><div class="kick">${MFULL[+C.B.slice(5)-1]} bill · ${left} day${left===1?"":"s"} to go</div>
    <div class="big">${rs(total)}</div>
-   <div class="line">Expected for both meters, ${dRange(C.s,endD)}.</div>
-   ${pmB?`<div class="soft">Likely ${rs(pmB.rs[0])} – ${rs(pmB.rs[2])} ${confTag(Math.min(confPct(0,"M1"),confPct(0,"M2")))}</div>`:""}</div>`;
+   <div class="line">Expected for both meters,<br>${dRange(C.s,endD).replace(/ /g,"\u00a0")}.</div>
+   ${pmB?`<div class="soft">Likely ${rs(pmB.rs[0])} – ${rs(pmB.rs[2])} ${confTag(confBill())}</div>`:""}</div>`;
   h+=recapCard();
-  {const lastB=ymd(C.s).slice(0,7),miss=["M1","M2"].filter(m=>!S.bills.some(b=>b.m===lastB&&b.meter===m));
-   if(miss.length&&(now-C.s)/DAY>=4)h+=`<div class="banner amber" style="cursor:pointer" onclick="openAdv('bills')">📄 ${mName(lastB)} bill out? <b>Upload PDF</b></div>`;}
+  h+=closedCard(C);
   if(SERVER&&SERVER.last_error)h+=`<div class="banner red">SolisCloud not responding${SERVER.last_fetch?" · "+SERVER.last_fetch.slice(11,16):""}</div>`;
-  else if(online&&fa&&(now-fa)>12*3600e3)h+=`<div class="banner amber" style="cursor:pointer" onclick="refresh()">Solar data ${Math.round((now-fa)/3600e3)} h old · <b>tap to refresh</b></div>`;
+  else if(online&&fa&&(now-fa)>12*3600e3)h+=`<div class="banner amber" style="cursor:pointer" onclick="refresh()">Solar data is ${upd<2880?Math.round(upd/60)+" hours":Math.round(upd/1440)+" days"} old · <b>tap to refresh</b></div>`;
   if(NEPRA_NOTE)h+=`<div class="banner amber">⛽ ${esc(NEPRA_NOTE)}</div>`;
   if(!online)h+=`<div class="banner amber">📴 Offline · showing the last data saved on this phone</div>`;
   if(unas>0.05)h+=`<div class="banner amber">${f1(unas)} units not assigned to a meter</div>`;
@@ -1204,6 +1297,7 @@ function render(){
    <a onclick="openMeter('M1')"><span>Meter 1 bill breakdown</span><span class="chev">›</span></a>
    <a onclick="openMeter('M2')"><span>Meter 2 bill breakdown</span><span class="chev">›</span></a>
    
+   <a onclick="openTheme()"><span>🎨 Theme</span><span><span class="small">${THEMES[themeGet().t]?THEMES[themeGet().t].n:""}</span> <span class="chev">›</span></span></a>
    <a onclick="openWhatsApp()"><span>🔔 Alerts</span><span class="chev">›</span></a>
    <a onclick="openAlarms()"><span>⚠️ Inverter alarms${activeAlarms().length?` (${activeAlarms().length})`:""}</span><span class="chev">›</span></a>
    <a onclick="openAdv('logs')"><span>Switch &amp; reading history</span><span class="chev">›</span></a>
@@ -1215,7 +1309,7 @@ function render(){
   <div class="foot">LESCO tariff S.R.O. 279(I)/2026 · ${S.meters.M1.ref} · ${S.meters.M2.ref}</div>`;
   more=more.replace('<a onclick="openMeter(\'M1\')"><span>Meter 1 bill breakdown</span><span class="chev">›</span></a>','').replace('<a onclick="openMeter(\'M2\')"><span>Meter 2 bill breakdown</span><span class="chev">›</span></a>','');
   const tabs={bill:h,today:todayH,history:hist,ahead:VIEW==="ahead"?aheadPane():"",more};
-  const fresh=LASTVIEW!==VIEW;LASTVIEW=VIEW;
+  const fresh=LASTVIEW!==VIEW;LASTVIEW=VIEW;CHA=fresh;
   $("#app").innerHTML=top+`<div class="pane${fresh?" enter":""}">${tabs[VIEW]||h}</div>`+tabbar(upd);
   if(fresh)countUp();
   document.title=TT+" · Rana House";
@@ -1528,6 +1622,10 @@ function recapData(){const now=new Date(),C=cycleOf(now),prevB=mAdd(C.B,-1),pc=c
   const best=days.reduce((a,b)=>(+b.solar_kwh||0)>(+a.solar_kwh||0)?b:a),sv=(solarSavings().find(r=>r.B===prevB)||{}).saved;
   const cs=cuts().filter(c=>c.b>=pc.s.getTime()&&c.b<pc.e.getTime()),hrs=cs.reduce((a,c)=>a+(c.e-c.b),0)/3600e3;
   return{B:prevB,range:dRange(pc.s,new Date(pc.e.getTime()-DAY)),sol,use,load,grid,best,sv,cuts:cs.length,hrs,pct:load>0?Math.round(use/load*100):null}}
+function closedCard(C){const B=mAdd(C.B,-1),miss=["M1","M2"].filter(m=>histUnits(m,B)==null);if(!miss.length||(new Date()-C.s)/DAY>25)return"";
+  const P=cycleOf(new Date(C.s.getTime()-DAY)),x=["M1","M2"].map(m=>{const h=histUnits(m,B),u=h!=null?h:meterState(m,new Date(P.e.getTime()-1),P).units;return{m,u,rs:bill(m,u,B).total}});
+  return`<div class="card" style="margin:0 0 14px"><div class="rowcard"><div><b>${MFULL[+B.slice(5)-1]} bill closed</b><div class="small">${x.map(q=>`${S.meters[q.m].name}: ${Math.round(q.u)} units`).join(" · ")}</div></div><b style="font-size:22px;white-space:nowrap">~${rs(x[0].rs+x[1].rs)}</b></div>
+   <button class="mini" style="width:100%;margin-top:12px" onclick="openAdv('bills')">📄 Upload LESCO's bill to check it</button></div>`}
 function recapCard(){const now=new Date(),C=cycleOf(now);if((now-C.s)/DAY>10)return"";const R=recapData();if(!R)return"";
   try{if(localStorage.getItem("recapSeen")===R.B)return""}catch(e){}
   return`<div class="recapbtn" onclick="openRecap()"><span style="font-size:34px">✨</span><div><b>Your ${MFULL[+R.B.slice(5)-1]} story</b><div class="sub">${R.range} · tap to watch</div></div></div>`}

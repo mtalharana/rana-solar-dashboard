@@ -65,6 +65,12 @@ function watts($p, $k) {
     $u = strtolower((string)($p[$k . 'Str'] ?? 'W'));
     return $u === 'kw' ? $v * 1000 : $v;
 }
+/** SolisCloud sends the solar curve in mW on some days. With no export solar = home - LESCO, so compare the sums. */
+function fix_pv_scale($P) {
+    $pv = $bal = 0; foreach ($P as $q) { $pv += $q['pv']; $bal += max(0, $q['load'] - $q['imp'] + $q['exp']); }
+    if ($P && $pv > 20 * ($bal + 5 * count($P))) foreach ($P as $i => $q) $P[$i]['pv'] = (int)round($q['pv'] / 1000);
+    return $P;
+}
 function first_present($r, ...$keys) { foreach ($keys as $k) if (array_key_exists($k, $r)) return $k; return $keys[0]; }
 function rec_date($r) {
     $s = $r['dateStr'] ?? null;
@@ -135,6 +141,7 @@ function fetch_today() {
         $out['points'][] = ['t' => $t, 'pv' => (int)round(watts($p, 'power')), 'load' => (int)round((float)($p['consumeEnergy'] ?? 0)),
             'imp' => (int)round((float)($p['psumFu'] ?? 0)), 'exp' => (int)round((float)($p['psumZheng'] ?? 0))];
     }
+    $out['points'] = fix_pv_scale($out['points']);
     $inv = solis_post('/v1/api/inverterDetail', ['sn' => inverter_sn()]);
     $out['live'] = array_intersect_key($inv, array_flip(LIVE_KEYS));
     wj('solis_today.json', $out);
@@ -222,9 +229,11 @@ function fetch_hourly($sid, $days = 30, $maxCalls = 12) {
     foreach (array_slice($need, 0, $maxCalls) as $d) {
         $pts = solis_post('/v1/api/stationDay', ['id' => $sid, 'money' => 'PKR', 'time' => $d, 'timeZone' => 5]) ?: [];
         $load = $pv = array_fill(0, 24, 0.0); $n = array_fill(0, 24, 0);
+        $sp = $sb = 0; foreach ($pts as $p) { $sp += watts($p, 'power'); $sb += max(0, (float)($p['consumeEnergy'] ?? 0) - (float)($p['psumFu'] ?? 0) + (float)($p['psumZheng'] ?? 0)); }
+        $scale = $sp > 20 * ($sb + 5 * count($pts)) ? 1000 : 1;   // whole day came in mW
         foreach ($pts as $p) {
             $t = substr((string)($p['timeStr'] ?? ''), 0, 5); if (strlen($t) < 5) continue;
-            $h = (int)substr($t, 0, 2); $w = watts($p, 'power'); if ($w > 6500) $w /= 1000;   // above the 6 kW inverter: value came in mW
+            $h = (int)substr($t, 0, 2); $w = watts($p, 'power') / $scale;
             $load[$h] += (float)($p['consumeEnergy'] ?? 0); $pv[$h] += $w; $n[$h]++;
         }
         if ($pts) {
