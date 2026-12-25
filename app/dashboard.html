@@ -257,12 +257,22 @@ function energy(u,status){
 }
 function histUnits(meter,m){const h=S.history.find(x=>x.m===m);if(h&&h[meter])return h[meter].u;const b=S.bills.find(x=>x.m===m&&x.meter===meter);return b?b.units:null}
 function fcaFor(m){const v=S.fca[m];return(v===null||v===undefined||v==="")?{rate:+S.fcaEst,est:true}:{rate:+v,est:false}}
+// Small per-unit charges (quarterly adjustment, surcharge) and the tax rate, learned from LESCO's own bills.
+// They are charged on every unit, so a flat amount is wrong whenever the units change.
+let LX=null;   // while checking a bill, learn only from the bills before it
+const fuelOf=b=>b.fpa!=null&&b.fpa!==""?+b.fpa:(b.total!=null&&b.base!=null&&b.taxes!=null&&b.total-b.base-b.taxes>3?Math.round(b.total-b.base-b.taxes):null);
+function learnt(meter,B){const M=S.meters[meter],L=S.bills.filter(b=>b.meter===meter&&b.units>=5&&b.base!=null&&(!LX||b.m<LX)).sort((a,b)=>a.m.localeCompare(b.m));
+  const pick=A=>A.filter(b=>b.m<=B).pop()||A[0],b=pick(L),t=L.filter(b=>b.m<=B&&fuelOf(b)!=null&&b.taxes!=null&&b.base>0).pop();let adj=null;
+  if(b){const E=energy(b.units,M.status),rf=mAdd(b.m,-2),old=fuelOf(b)==null?fcaFor(rf).rate*(histUnits(meter,rf)||0):0,x=(b.base-old-E.e-E.fixRate*M.kw)/b.units;if(x>-2&&x<12)adj=x}
+  return{adj,tax:t?t.taxes/t.base*100:+M.tax}}
+const taxOf=(meter,B)=>learnt(meter,B).tax;
+function priorOnly(m,f){const o=LX;LX=m;try{return f()}finally{LX=o}}
 function bill(meter,u,B){
-  const M=S.meters[meter],E=energy(u,M.status),fixed=E.fixRate*M.kw,adj=+M.calib;
+  const M=S.meters[meter],E=energy(u,M.status),fixed=E.fixRate*M.kw,K=learnt(meter,B),adj=K.adj!=null?K.adj*u:+M.calib;
   const base=E.e+fixed+adj,X=S.ffca||{},isF=X.rate!==null&&X.rate!==undefined&&X.rate!==""&&X.from&&B>=X.from&&(!X.to||B<=X.to);
   const ref=isF?B:mAdd(B,-2),ru=isF?u:(histUnits(meter,ref)||0),F=isF?{rate:+X.rate,est:false,ffca:true}:fcaFor(ref),fpa=F.rate*ru;
-  const taxes=M.tax/100*(base+fpa);
-  return{u,E,fixed,adj,base,ref,ru,fca:F,fpa,taxes,total:base+fpa+taxes};
+  const taxes=K.tax/100*(base+fpa);
+  return{meter,taxP:K.tax,u,E,fixed,adj,base,ref,ru,fca:F,fpa,taxes,total:base+fpa+taxes};
 }
 
 /* ---------- cycle & units ---------- */
@@ -318,6 +328,9 @@ function connected(){const seg=segments();if(!seg.length)return null;const w=seg
 function avg7(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).slice(-7);return d.length?d.reduce((s,x)=>s+x.grid_import_kwh,0)/d.length:null}
 function solisGap(a,b){const H=new Set(solisDays().map(d=>d.date));let g=0;for(let t=a;t<b;){const d=new Date(t),e=Math.min(b,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime());if(!H.has(ymd(d)))g+=e-t;t=e}return g/DAY}
 function solisFill(meter,a,b){const u=solisFor(meter,a,b);if(connected()!==meter||b<=a)return u;const g=solisGap(a,b),k=g>.02?gridDaily():null;return k?u+g*k:u}
+// the meter's own everyday use (motor, bulbs), from your readings of the last 3 weeks: steadier than the first days of a bill
+function ownDirect(meter,nt){const R=S.readings.filter(r=>r.m===meter&&r.src!=="bill").map(r=>({r:+r.r,T:pd(r.t).getTime()})).filter(r=>r.T<=nt&&r.T>nt-21*DAY).sort((a,b)=>a.T-b.T);
+  if(R.length<3||!solisDays().length)return null;const a=R[0],b=R[R.length-1],dd=(b.T-a.T)/DAY;return dd>=7?Math.max(0,(b.r-a.r-solisFill(meter,a.T,b.T))/dd):null}
 function meterState(meter,now,C){
   const M=S.meters[meter],cs=C.s.getTime(),nt=now.getTime();
   const rd=S.readings.filter(r=>r.m===meter).map(r=>({...r,T:pd(r.t).getTime()})).sort((a,b)=>a.T-b.T);
@@ -329,6 +342,7 @@ function meterState(meter,now,C){
   if(start&&latest){
     const base=latest.r-start.r,dd=(latest.T-start.T)/DAY,sb=solisFill(meter,start.T,latest.T);
     if(dd>=2&&haveSolis){direct=Math.max(0,(base-sb)/dd);directSrc="measured"}
+    if(dd<10){const o=ownDirect(meter,nt);if(o!=null){direct=o;directSrc="your last 3 weeks of readings"}}
     // the last reading is often a few days before (or hours after) the bill starts: take out what belongs to the old bill
     const pre=start.src==="bill"?0:start.T<=cs?solisFill(meter,start.T,cs)+direct*(cs-start.T)/DAY:-(solisFill(meter,cs,start.T)+direct*(start.T-cs)/DAY);
     units=Math.max(0,base-pre)+solisFill(meter,latest.T,nt)+direct*(nt-latest.T)/DAY;
@@ -360,16 +374,16 @@ function breakdown(b,lohi){
   ${r(`Fixed charge <span class="sub">${b.E.fixRate} × ${S.meters[b.meter].kw} kW</span>`,b.fixed)}
   ${r(`Adjustment`,b.adj)}
   ${r(`Fuel charge <span class="sub">Rs ${b.fca.rate} × ${b.fca.ffca?f1(b.ru):b.ru} units</span>`,b.fpa,b.fca.est?' <span class="est">estimate</span>':"")}
-  ${r(`Taxes <span class="sub">${S.meters[b.meter].tax}%</span>`,b.taxes)}
+  ${r(`Taxes <span class="sub">${f1(b.taxP)}%</span>`,b.taxes)}
   <tr class="tot"><td>Total ${lohi?`<span class="sub">likely ${rs(lohi[0])} – ${rs(lohi[1])}</span>`:""}</td><td class="n">${rs(b.total)}</td></tr></table>`;
 }
 function marginal(meter,u,B){return bill(meter,u+1,B).total-bill(meter,u,B).total}
 function protStreak(meter){let n=0;for(let i=S.history.length-1;i>=0;i--){const h=S.history[i][meter];if(h&&h.u<=200)n++;else break}return n}
 
 function cmpTable(b,i){
-  const mb=bill(b.meter,b.units,b.m),inc=b.fpa===null||b.fpa===undefined||b.fpa==="";
+  const mb=priorOnly(b.m,()=>bill(b.meter,b.units,b.m)),fu=fuelOf(b),inc=fu==null,tp=mb.taxP/100;
   const rows=inc?[["Net charges (incl. FPA)",mb.base+mb.fpa,b.base],["Taxes",mb.taxes,b.taxes],["Payable",mb.total,b.total]]
-               :[["Net charges",mb.base,b.base],["FPA (incl. its tax)",mb.fpa*(1+S.meters[b.meter].tax/100),b.fpa],["Taxes on net charges",mb.base*S.meters[b.meter].tax/100,b.taxes],["Payable",mb.total,b.total]];
+               :[["Net charges",mb.base,b.base],["FPA (incl. its tax)",mb.fpa*(1+tp),fu],["Taxes on net charges",mb.base*tp,b.taxes],["Payable",mb.total,b.total]];
   return `<h3>${S.meters[b.meter].name} · ${mName(b.m)} · ${b.units} units <button class="del" onclick="delItem('bills',${i})">✕</button></h3><table><tr><th></th><th class="n">Model</th><th class="n">Actual</th><th class="n">Gap</th></tr>
   ${rows.map(r=>{const g=r[1]-r[2];return`<tr><td>${r[0]}</td><td class="n">${rs(r[1])}</td><td class="n">${rs(r[2])}</td><td class="n ${Math.abs(g)>=5?(g>0?"pos":"neg"):""}">${g>=0?"+":""}${Math.round(g)}</td></tr>`}).join("")}</table>`;
 }
@@ -482,7 +496,7 @@ function avgSolar7(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).s
 // plus the fuel charge (FPA) on those units that would have come 2 months later
 function savedOn(meter,u,s,B){
   const M=S.meters[meter],w=bill(meter,u,B),wo=bill(meter,u+s,B),F=fcaFor(B);
-  const later=ffcaOn(mAdd(B,2))?0:s*F.rate*(1+M.tax/100);
+  const later=ffcaOn(mAdd(B,2))?0:s*F.rate*(1+taxOf(meter,B)/100);
   return{u,s,with:w.total,without:wo.total,later,laterEst:F.est,saved:wo.total-w.total+later,lost200:M.status==="protected"&&u<=200&&u+s>200};
 }
 function solarSavings(){
@@ -642,12 +656,13 @@ function meterAt(meter,T){const R=S.readings.filter(r=>r.m===meter&&r.src!=="bil
   if(a&&b&&b.T-a.T<=12*DAY)return{v:a.r+(b.r-a.r)*(T-a.T)/(b.T-a.T),gap:Math.min(T-a.T,b.T-T)};
   if(a&&T-a.T<=2*DAY)return{v:a.r,gap:T-a.T,old:true};if(b&&b.T-T<=2*DAY)return{v:b.r,gap:b.T-T,old:true};return null}
 function billWith(meter,u,B,status){const M=S.meters[meter],old=M.status;M.status=status;try{return bill(meter,u,B)}finally{M.status=old}}
-function billChecks(b){const out=[],M=S.meters[b.meter],tax=1+M.tax/100,mb=bill(b.meter,b.units,b.m),add=(ok,t,rs)=>out.push({ok,t,rs:rs||0});
+function billChecks(b){return priorOnly(b.m,()=>billChecks_({...b,fpa:fuelOf(b)}))}
+function billChecks_(b){const out=[],M=S.meters[b.meter],tax=1+taxOf(b.meter,b.m)/100,mb=bill(b.meter,b.units,b.m),add=(ok,t,rs)=>out.push({ok,t,rs:rs||0});
   // 1 units add up
   if(b.prev!=null&&b.present!=null){const d=b.present-b.prev;add(Math.abs(d-b.units)<=1,Math.abs(d-b.units)<=1?`Units match the readings (${b.prev} → ${b.present})`:`Readings give ${d} units but billed ${b.units}`,Math.abs(d-b.units)>1?bill(b.meter,b.units,b.m).total-bill(b.meter,Math.max(0,d),b.m).total:0)}
   // 2 LESCO's reading vs yours
   if(b.present!=null){const C=cycleOf(new Date(+b.m.slice(0,4),+b.m.slice(5)-1,15)),T=b.rdate?pd(b.rdate).getTime()+12*3600e3:C.e.getTime()-12*3600e3,o=meterAt(b.meter,T);
-    if(o){const d=b.present-o.v,tol=Math.max(3,b.units*.03)+(o.old?4:0);
+    if(o){const d=b.present-o.v,tol=Math.max(3,b.units*.1)+(o.old?4:0);   // about 3 days' use: the reading day moves, the next bill evens it out
       if(d>tol)add(false,`LESCO read ${Math.round(d)} units more than your meter showed${b.rdate?"":" around bill day"}`,bill(b.meter,b.units,b.m).total-bill(b.meter,Math.max(0,b.units-d),b.m).total);
       else if(d<-tol)add(true,`LESCO read ${Math.round(-d)} units less than your meter. Next bill will catch up`);
       else add(true,`LESCO's reading matches yours (±${Math.max(1,Math.round(Math.abs(d)))} units)`)}
@@ -665,7 +680,7 @@ function billChecks(b){const out=[],M=S.meters[b.meter],tax=1+M.tax/100,mb=bill(
   if(b.rdate){const pb=S.bills.find(x=>x.meter===b.meter&&x.m===mAdd(b.m,-1)&&x.rdate);if(pb){const dd=Math.round((pd(b.rdate)-pd(pb.rdate))/DAY);
     add(dd<=31,dd<=31?`Billing period ${dd} days`:`Billing period ${dd} days. Extra days add units and can push you into a higher slab`,dd>31?bill(b.meter,b.units,b.m).total-bill(b.meter,b.units*30/dd,b.m).total:0)}}
   // 6 total
-  if(b.total!=null){const g=b.total-mb.total;add(Math.abs(g)<=50,Math.abs(g)<=50?`Total matches the tariff (±${rs(Math.abs(g))})`:`Total is ${rs(Math.abs(g))} ${g>0?"more":"less"} than the tariff gives`,g>50?g:0)}
+  if(b.total!=null){const g=b.total-mb.total;const tol=50+.6*(b.units||0);add(Math.abs(g)<=tol,Math.abs(g)<=tol?`Total matches the tariff (±${rs(Math.abs(g))})`:`Total is ${rs(Math.abs(g))} ${g>0?"more":"less"} than the tariff gives`,g>tol?g:0)}
   return out}
 function checkHtml(b,compact){const C=billChecks(b),bad=C.filter(x=>x.ok===false),over=bad.reduce((s,x)=>s+Math.max(0,x.rs),0);
   const head=bad.length?`<div class="pill bad" style="margin:8px 0">⚠️ ${bad.length} issue${bad.length>1?"s":""}${over>20?` · possible overcharge ${rs(over)}`:""}</div>`:`<div class="pill ok" style="margin:8px 0">✓ Matches our calculation</div>`;
@@ -780,10 +795,10 @@ function PA(){const P=S.pred||{},ds=measuredDayShare(),tr=trendAuto(),m1max=Math
     day:P.day!=null&&P.day!==""?P.day/100:(ds!=null?Math.max(.15,Math.min(.8,ds)):.3),dayAuto:P.day==null||P.day==="",ds,
     cap:+P.cap||Math.min(198,m1max),buy:+P.buy||0,perf:(P.perf!=null&&P.perf!==""?+P.perf:100)/100}}
 // learned correction from past bills (actual ÷ predicted), 1 if none yet
-function calib(){const R=retroBills().filter(x=>x.uP>0&&x.uA!=null);if(!R.length)return{f:1,n:0};const f=Math.max(.85,Math.min(1.2,med(R.map(x=>x.uA/(x.uP/(x.ent.cal||1))))));return{f,n:R.length}}
+function calib(){const R=retroBills().filter(x=>x.uP>0&&x.uA!=null);if(!R.length)return{f:1,n:0};const f=Math.max(.85,Math.min(1.2,1+(med(R.map(x=>x.uA/(x.uP/(x.ent.cal||1))))-1)*R.length/(R.length+4)));return{f,n:R.length}}
 // bill for a future month; FPA from 2 months earlier when NEPRA has no number yet
 function billF(meter,u,B,refU){const b=bill(meter,u,B);if(b.fca.ffca||histUnits(meter,mAdd(B,-2))!=null)return b.total;
-  return b.total-b.fpa*(1+S.meters[meter].tax/100)+(+S.fcaEst||0)*(refU||0)*(1+S.meters[meter].tax/100)}
+  return b.total-b.fpa*(1+b.taxP/100)+(+S.fcaEst||0)*(refU||0)*(1+b.taxP/100)}
 
 let PMC=null;function predMonthC(){const k=ymd(new Date())+(S.rev||0)+S.readings.length+solisDays().length;if(!PMC||PMC.k!==k)PMC={k,v:predMonth()};return PMC.v}
 function predMonth(){const now=new Date(),C=cycleOf(now),r=rng(+C.B.replace("-","")*31+now.getDate()),cal=calib().f,out={B:C.B,m:{},cal};const T=[];
@@ -1431,7 +1446,7 @@ function parseLescoBill(lines,meters){
   if(/Net Electricity Charges/i.test(flat)){
     r.base=g(/Net Electricity Charges\s+(?:[\d.]+\s*%\s+)?(-?[\d,.]+)/i);
     r.taxes=g(/\bTaxes\s+(?:[\d.]+\s*%\s+)?(-?[\d,.]+)/i);
-    r.fpa=g(/Total FPA\s+(-?[\d,.]+)/i);
+    r.fpa=g(/Total F(?:F?CA|PA)\s+(-?[\d,.]+)/i);
     {const dm=flat.match(/READING\s*DATE\s*[:\-]?\s*(\d{1,2})[\s\-\/]+([A-Za-z]{3})[\s\-\/]+(\d{2,4})/i);
      if(dm){const mi=BP_MON.indexOf(dm[2].toUpperCase());if(mi>=0)r.rdate=`${dm[3].length===2?"20"+dm[3]:dm[3]}-${String(mi+1).padStart(2,"0")}-${dm[1].padStart(2,"0")}`}}
     r.total=g(/PAYABLE WITHIN[\s\S]{0,60}?DUE DATE\s+([\d,]+)/i)??g(/Grand Total\s+([\d,]+)/i);
@@ -1460,7 +1475,7 @@ async function pdfLines(file){
   return out;
 }
 let PENDING=[];
-function verdict(b){const g=bill(b.meter,b.units,b.m).total-b.total,a=Math.abs(g);
+function verdict(b){const g=priorOnly(b.m,()=>bill(b.meter,b.units,b.m)).total-b.total,a=Math.abs(g);
   return a<=10?`<div class="pill ok" style="margin:8px 0">✓ Matches (±${rs(a)})</div>`:`<div class="pill ${a<=100?"close":"bad"}" style="margin:8px 0">Off by ${rs(a)}: check settings</div>`}
 async function uploadBills(inp){const files=[...inp.files];if(!files.length)return;
   $("#billres").innerHTML=`<div class="card" style="text-align:center">Reading ${files.length} bill${files.length>1?"s":""}…</div>`;

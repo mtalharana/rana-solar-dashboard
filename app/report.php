@@ -17,13 +17,27 @@ function hist_units($S, $meter, $m) {
     foreach ($S['bills'] ?? [] as $b) if (($b['m'] ?? '') === $m && ($b['meter'] ?? '') === $meter) return $b['units'];
     return null;
 }
+/** Per-unit adjustment and tax rate learned from LESCO's own bills (same rule as the dashboard) */
+function learnt_rates($S, $meter, $B) {
+    $M = $S['meters'][$meter]; $adj = null; $tax = (float)$M['tax']; $L = [];
+    foreach ($S['bills'] ?? [] as $b) if (($b['meter'] ?? '') === $meter && ($b['units'] ?? 0) >= 5 && isset($b['base'])) $L[] = $b;
+    usort($L, function ($a, $b) { return strcmp($a['m'], $b['m']); });
+    $fuel = function ($b) { if (isset($b['fpa']) && $b['fpa'] !== '') return (float)$b['fpa']; $g = ($b['total'] ?? 0) - $b['base'] - ($b['taxes'] ?? 0); return isset($b['total'], $b['taxes']) && $g > 3 ? round($g) : null; };
+    $pick = $L[0] ?? null; foreach ($L as $b) if ($b['m'] <= $B) { $pick = $b; if ($fuel($b) !== null && isset($b['taxes']) && $b['base'] > 0) $tax = $b['taxes'] / $b['base'] * 100; }
+    if ($pick) {
+        list($e, $fix) = energy_rs($S, $pick['units'], $M['status']); $old = 0;
+        if ($fuel($pick) === null) { $ref = m_add($pick['m'], -2); $v = $S['fca'][$ref] ?? null; $old = (($v === null || $v === '') ? (float)$S['fcaEst'] : (float)$v) * (hist_units($S, $meter, $ref) ?: 0); }
+        $x = ($pick['base'] - $old - $e - $fix * $M['kw']) / $pick['units']; if ($x > -2 && $x < 12) $adj = $x;
+    }
+    return [$adj, $tax];
+}
 function bill_rs($S, $meter, $u, $B) {
-    $M = $S['meters'][$meter]; list($e, $fixRate) = energy_rs($S, $u, $M['status']);
-    $base = $e + $fixRate * $M['kw'] + (float)($M['calib'] ?? 0);
+    $M = $S['meters'][$meter]; list($e, $fixRate) = energy_rs($S, $u, $M['status']); list($adj, $tax) = learnt_rates($S, $meter, $B);
+    $base = $e + $fixRate * $M['kw'] + ($adj !== null ? $adj * $u : (float)($M['calib'] ?? 0));
     $X = $S['ffca'] ?? []; $isF = isset($X['rate']) && $X['rate'] !== '' && !empty($X['from']) && $B >= $X['from'] && (empty($X['to']) || $B <= $X['to']);
     if ($isF) $fpa = (float)$X['rate'] * $u;
     else { $ref = m_add($B, -2); $v = $S['fca'][$ref] ?? null; $rate = ($v === null || $v === '') ? (float)$S['fcaEst'] : (float)$v; $fpa = $rate * (hist_units($S, $meter, $ref) ?: 0); }
-    return $base + $fpa + $M['tax'] / 100 * ($base + $fpa);
+    return $base + $fpa + $tax / 100 * ($base + $fpa);
 }
 function meter_at($S, $meter, $T) {
     $R = []; foreach ($S['readings'] ?? [] as $r) if (($r['m'] ?? '') === $meter && ($r['src'] ?? '') !== 'bill') $R[] = [strtotime(substr($r['t'], 0, 16)), (float)$r['r']];
