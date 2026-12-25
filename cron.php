@@ -36,8 +36,9 @@ function run_jobs($force = false) {
     });
     if ($due('nepra', 6 * 3600)) $run('nepra', function () { $r = nepra_items(true); return count($r['items'] ?? []) . ' items'; });
     if (!empty(cfg()['tg_token']) && (cfg()['tg_mode'] ?? '') === 'poll') $run('tgpoll', function () { require_once APP . '/telegram.php'; return tg_poll() . ' msgs'; });
-    if (!empty(cfg()['gdrive_url']) && $h >= 2 && ($s['backup_day'] ?? '') !== date('Y-m-d') && $due('backup', 1800)) {
-        $run('backup', function () use (&$s) { require_once APP . '/backup.php'; $r = gdrive_backup(); $s['backup_day'] = date('Y-m-d'); return $r; });
+    $bh = md5(json_encode((rj('data.json') ?: [])['bills'] ?? []));   // a newly saved bill is backed up right away, not only at night
+    if (!empty(cfg()['gdrive_url']) && (($h >= 2 && ($s['backup_day'] ?? '') !== date('Y-m-d')) || ($s['backup_bills'] ?? '') !== $bh) && $due('backup', 1800)) {
+        $run('backup', function () use (&$s, $bh) { require_once APP . '/backup.php'; $r = gdrive_backup(); $s['backup_day'] = date('Y-m-d'); $s['backup_bills'] = $bh; return $r; });
     }
     if (!empty(cfg()['report_to']) && (int)date('j') === 23 && $h >= 9) {
         $B = date('Y-m');
