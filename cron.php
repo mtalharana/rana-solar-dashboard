@@ -21,9 +21,10 @@ function run_jobs($force = false) {
         catch (Throwable $e) { $log[] = "$k ERROR: " . $e->getMessage(); status_set(["{$k}_error" => substr($e->getMessage(), 0, 300)]); $s[$k] = $t - max(0, 300 - 60); }
     };
     $day = $h >= 6 && $h < 21;
-    if (push_fresh()) { $log[] = 'solar data: arriving from the Mac, skipping SolisCloud'; foreach (['today', 'alarms', 'daily', 'extra'] as $k) $s[$k] = $t; }
+    if (push_fresh()) { $log[] = 'solar data: arriving from the Mac, skipping SolisCloud'; foreach (['today', 'daily', 'extra'] as $k) $s[$k] = $t; }
     if ($day && $due('today', 290)) $run('today', function () { return fetch_today() . ' points'; });
-    if ($day && $due('alarms', 290)) $run('alarms', function () { fetch_alarms_only(); return 'ok'; });
+    if ($due('alarms', 240))   // power cuts: always checked here, the Mac only looks once an hour
+        $run('alarms', function () { fetch_alarms_only(); return 'ok'; });
     if ($due('daily', 3500)) $run('daily', function () { $n = fetch_daily(); status_set(['last_fetch' => date('Y-m-d\TH:i:s'), 'last_error' => null]); return "$n days"; });
     if ($due('extra', $day ? 6 * 3600 : 12 * 3600)) $run('extra', function () { return fetch_extra(); });
     if ($h >= 18 && ($s['fc_day'] ?? '') !== date('Y-m-d')) $run('forecast', function () use (&$s) {

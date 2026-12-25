@@ -31,6 +31,10 @@ if ($path === '/api/push' && $method === 'POST') {
     $in = json_decode(file_get_contents('php://input'), true);
     $ok = ['solis_today.json', 'solis_daily.json', 'solis_extra.json', 'solis_hourly.json', 'solis_climate.json'];
     if (!is_array($in) || !in_array($in['file'] ?? '', $ok, true) || !is_array($in['data'] ?? null)) jout(['error' => 'bad data'], 400);
+    if ($in['file'] === 'solis_extra.json') {   // keep our own newer power-cut list
+        $old = rj('solis_extra.json') ?: [];
+        if (isset($old['alarms'], $old['alarms_at']) && strtotime($old['alarms_at']) > strtotime((string)($in['data']['fetched_at'] ?? '1970-01-01'))) { $in['data']['alarms'] = $old['alarms']; $in['data']['alarms_at'] = $old['alarms_at']; }
+    }
     wj($in['file'], $in['data']);
     $kv = ['pushed_at' => time(), 'pushed_by' => substr((string)($in['from'] ?? 'mac'), 0, 40)];
     if (in_array($in['file'], ['solis_today.json', 'solis_daily.json'], true)) { $kv['last_fetch'] = date('Y-m-d\TH:i:s'); $kv['last_error'] = null; }

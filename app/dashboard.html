@@ -53,6 +53,7 @@ themeApply();
 :root:is([data-theme=islamic],[data-theme=makkah],[data-theme=madina]) .card{border-radius:14px;border:1px solid var(--sep)}
 :root[data-theme=city] :is(.card,.tile,.glance>div,.list,.banner){border-radius:8px}
 .pane.enter .fillup{animation:fillup 1.1s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 100%;transform-box:fill-box}@keyframes fillup{from{transform:scaleY(0)}}
+.cutcard{cursor:pointer;border:2px solid var(--red)!important;margin-bottom:12px}.cutrow{display:flex;align-items:center;gap:14px;margin:10px 0 6px}.cutrow>div{flex:1}.cutrow span{display:block;font-size:13px;color:var(--mute)}.cutrow b{font-size:25px;letter-spacing:-.02em}.cutrow i{color:var(--mute);font-style:normal;font-size:20px}
 .scene{margin:calc(-1*max(14px,env(safe-area-inset-top))) -16px 10px;height:calc(118px + env(safe-area-inset-top));overflow:hidden;line-height:0}
 @media (min-width:600px){.scene{height:210px;border-radius:0 0 24px 24px}}
 @media (max-width:350px){.meter{padding:14px 12px}.billrow{flex-wrap:wrap}}
@@ -611,8 +612,8 @@ let BSC=null;function backScore(){const C=cuts().filter(c=>!c.on),k=C.length+"|"
 function cutNow(){const c=cuts().filter(c=>c.on).pop();return c&&activeAlarms().some(a=>/no-?grid/i.test(a.alarmMsg||""))?c:null}
 function cutBanner(){const c=cutNow();if(!c)return"";const now=Date.now(),t=x=>{const d=new Date(x);return ampm(d.getHours()*60+d.getMinutes())+(ymd(d)!==ymd(new Date())?", "+dLab(d):"")};
   const at=EX&&(EX.alarms_at||EX.fetched_at),seen=at?new Date(at).getTime():now,old=now-seen>30*60e3,m=cutBack(c.b,(old?Math.max(seen,c.b):now)-c.b);
-  const l=old?`Last checked ${t(seen)}. It may be back already.`:m.by?`Likely back by <b>${t(m.by)}</b> · ${m.p}% confident`:m.max||m.n?`Longer than usual. Too few cuts this long to give a time.`:cuts().filter(x=>!x.on).length<3?`Too few past cuts to give a time yet.`:`Longer than any cut so far. No reliable time.`;
-  return`<div class="banner red" style="cursor:pointer" onclick="openAlarms()">🔌 <b>No LESCO since ${t(c.b)}</b><br>${l}</div>`}
+  const few=cuts().filter(x=>!x.on).length<3,note=old?`Last checked ${t(seen)}. It may be back already.`:m.by?`${m.p}% confident`:few?"Too few past cuts to predict yet.":"Longer than usual, so no reliable time.";
+  return`<div class="card cutcard" onclick="openAlarms()"><b>🔌 Power is out</b><div class="cutrow"><div><span>Went at</span><b>${t(c.b)}</b></div><i>→</i><div><span>Back by about</span><b>${!old&&m.by?t(m.by):"–"}</b></div></div><div class="small">${note}</div></div>`}
 const ampm=m=>{m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return`${h%12||12}:${String(m%60).padStart(2,"0")} ${h<12?"am":"pm"}`};
 const hm=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,"0")}`};
 const dur=ms=>{const m=Math.round(ms/60e3);return m<60?m+"m":Math.floor(m/60)+"h "+(m%60?m%60+"m":"")};
@@ -742,11 +743,11 @@ function cutModel(at,hl,qw){const now=at?new Date(at):new Date(),C=cuts().filter
   const CU=cutsUntil();let sw=0,so=0,st=[];const day0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();let k7=0,k14=0,n7=0,n14=0;
   for(let a=1;a<=21;a++){const d0=day0-a*DAY;if(d0<inst)break;const w=Math.pow(.5,(a-1)/hl),cs=C.filter(c=>c.b>=d0&&c.b<d0+DAY),o=cs.length?1:0;
     if(!o&&d0+DAY-3*3600e3>CU)continue;
-    sw+=w;so+=w*o;for(const c of cs){const t=new Date(c.b);const m=t.getHours()*60+t.getMinutes();st.push({m,w,d:c.e-c.b,z:m+(c.e-c.b)/60e3})}
+    sw+=w;so+=w*o;for(const c of cs){const t=new Date(c.b);const m=t.getHours()*60+t.getMinutes();st.push({m,w,d:c.e-c.b})}
     if(a<=7){k7+=o;n7++}else if(a<=14){k14+=o;n14++}}
   const wq=(arr,q)=>{if(!arr.length)return null;const s=[...arr].sort((x,y)=>x.m-y.m),T=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=q*T)return x.m}return s[s.length-1].m};
   const wd=(arr)=>{if(!arr.length)return null;const s=[...arr].sort((x,y)=>x.d-y.d),T=s.reduce((a,x)=>a+x.w,0);let c=0;for(const x of s){c+=x.w;if(c>=T/2)return x.d}return s[s.length-1].d};
-  const dur0=wd(st),df=LC&&LC.df?LC.df:1,by=st.length>=3?Math.ceil((wq(st,1-qw)+dur0*df/60e3)/30)*30:null;return{by,byP:by?Math.round((st.filter(x=>x.z<=by).length+1)/(st.length+2)*20)*5:null,p:(so+1)/(sw+2),win:st.length>=2?[wq(st,qw),wq(st,1-qw)]:null,dur:dur0!=null?dur0*df:null,last7:[k7,n7],prev7:[k14,n14]}}
+  const dur0=wd(st),df=LC&&LC.df?LC.df:1;return{p:(so+1)/(sw+2),win:st.length>=2?[wq(st,qw),wq(st,1-qw)]:null,dur:dur0!=null?dur0*df:null,last7:[k7,n7],prev7:[k14,n14]}}
 // hourly profile from 5-minute data
 function hourlyProfile(n=14){if(!HRLY)return null;const ds=Object.keys(HRLY).sort().slice(-n);if(ds.length<3)return null;
   const avg=k=>Array.from({length:24},(_,h)=>{const v=ds.map(d=>HRLY[d][k][h]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0});
@@ -981,7 +982,7 @@ function aheadPane(){
    ${tm.pos!=null?`<div>${wxIcon(tm.w)||"☀️"}<b>~${Math.round(tm.pos)}</b><span>units of sun</span></div>`:""}
    <div>🏠<b>${tm.sol?f1(tm.sol[1]):"–"}</b><span>solar you'll use</span></div>
    <div>🔌<b>${Math.round(tm.cutP*100)}%</b><span>power-cut chance</span></div></div>
-   ${tm.cutP>=.5&&tm.win?`<div class="okline"><span>Power cut likely between ${hmF(tm.win[0])} and ${hmF(tm.win[1])}${tm.cm.by?`.<br>Likely back by <b>${hmF(tm.cm.by)}</b> · ${tm.cm.byP}% confident`:"."}</span></div>`:""}`;
+   ${tm.cutP>=.5&&tm.win?`<div class="okline">Power cut likely between ${hmF(tm.win[0])} and ${hmF(tm.win[1])}${tm.dur?`, for about ${tm.dur<45*60e3?"half an hour":f1(Math.round(tm.dur/1800e3)/2).replace(/\.0$/,"")+(tm.dur<75*60e3?" hour":" hours")}`:""}.</div>`:""}`;
   DX+=`<div class="sec">${TL} in detail</div><div class="card small" style="font-size:15px;line-height:1.5">
    ${tm.sol?`Solar you'll use: ${f1(tm.sol[0])}–${f1(tm.sol[2])} units ${confTag(confPct("sol"))}<br>`:""}
    ${tm.load?`House: ~${f1(tm.load[1])} units (${f1(tm.load[0])}–${f1(tm.load[2])}) ${confTag(confPct("load"))}<br>`:""}
