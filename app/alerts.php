@@ -71,6 +71,27 @@ function cut_model($alarms, $now) {
     $today = array_values(array_filter($cuts, function ($c) use ($day0) { return $c[0] >= $day0; }));
     return [$p, $win, $dur, $today];
 }
+/** When will the power be back? From earlier cuts of 10+ min, recent ones count more. [unix time, % confident] or null */
+function cut_back($alarms, $begun) {
+    $P = [];
+    foreach ($alarms ?: [] as $a) {
+        if (!preg_match('/no-?grid/i', (string)($a['alarmMsg'] ?? '')) || empty($a['alarmBeginTime']) || empty($a['alarmEndTime']) || (string)($a['state'] ?? '') === '0') continue;
+        $b = (int)($a['alarmBeginTime'] / 1000); $e = (int)($a['alarmEndTime'] / 1000);
+        if ($e <= $begun && $e - $b > 600) $P[] = [$b, $e - $b];
+    }
+    $est = function ($at) use ($P) {
+        $L = []; foreach ($P as $x) if ($x[0] + $x[1] <= $at) $L[] = [$x[1], pow(0.5, ($at - $x[0]) / 86400 / 14)];
+        if (count($L) < 3) return null;
+        usort($L, function ($a, $b) { return $a[0] <=> $b[0]; }); $T = array_sum(array_column($L, 1)); $c = 0; $d = end($L)[0];
+        foreach ($L as $x) { $c += $x[1]; if ($c >= 0.6 * $T) { $d = $x[0]; break; } }
+        $d = (int)ceil(($d - 60) / 300) * 300; $k = 0; foreach ($L as $x) if ($x[0] <= $d + 60) $k++;
+        return [$d, ($k + 1) / (count($L) + 2)];
+    };
+    $m = $est($begun); if (!$m) return null;
+    $n = $hit = 0; foreach ($P as $x) { $r = $est($x[0]); if (!$r) continue; $n++; if ($x[1] <= $r[0] + 300) $hit++; }
+    $q = $n >= 5 ? min($m[1], ($hit + 1) / ($n + 2)) : $m[1];
+    return [$begun + $m[0], (int)round($q * 20) * 5];
+}
 function wa_summary($now) {
     $c = wa_cfg(); $E = rj('solis_extra.json') ?: []; $st = rj('data.json') ?: []; $sol = rj('solis_daily.json') ?: [];
     $day = date('Y-m-d', $now); $tm = date('Y-m-d', $now + 86400);
@@ -137,7 +158,7 @@ function wa_check($now = null) {
         if ($now - $begun > 3 * 3600 && !isset($seen[$key])) { $seen[$key] = 'old'; continue; }
         $prev = $seen[$key] ?? null;
         if (preg_match('/no-?grid/i', $msg) && !empty($A['cuts'])) {
-            if ($active && $prev === null) { $msgs[] = '⚠️ WAPDA gone at ' . date('H:i', $begun) . ". If on solar, switch off motor/iron/AC.\nواپڈا چلی گئی۔ موٹر، استری، اے سی بند کریں"; $seen[$key] = 'on'; }
+            if ($active && $prev === null) { $bk = cut_back($E['alarms'] ?? [], $begun); $bt = $bk && $bk[0] > $now ? date('g:i a', $bk[0]) : null; $msgs[] = '⚠️ WAPDA gone at ' . date('H:i', $begun) . ($bt ? ". Likely back by $bt ({$bk[1]}%)" : '') . ". If on solar, switch off motor/iron/AC.\nواپڈا چلی گئی۔ موٹر، استری، اے سی بند کریں" . ($bt ? "\nاندازہ: " . date('g:i', $bk[0]) . " بجے تک واپس" : ''); $seen[$key] = 'on'; }
             elseif (!$active && ($prev === null || $prev === 'on')) {
                 $e = $a['alarmEndTime'] ?? null;
                 if ($prev === 'on' && $e) $msgs[] = sprintf("✅ WAPDA back at %s after %d min\nواپڈا واپس آ گئی", date('H:i', (int)($e / 1000)), ((int)$e - (int)$b) / 60000);
