@@ -496,7 +496,7 @@ function avgSolar7(){const t=ymd(new Date()),d=solisDays().filter(x=>x.date<t).s
 // plus the fuel charge (FPA) on those units that would have come 2 months later
 function savedOn(meter,u,s,B){
   const M=S.meters[meter],w=bill(meter,u,B),wo=bill(meter,u+s,B),F=fcaFor(B);
-  const later=ffcaOn(mAdd(B,2))?0:s*F.rate*(1+taxOf(meter,B)/100);
+  const later=ffcaOn(B)||ffcaOn(mAdd(B,2))?0:s*F.rate*(1+taxOf(meter,B)/100);
   return{u,s,with:w.total,without:wo.total,later,laterEst:F.est,saved:wo.total-w.total+later,lost200:M.status==="protected"&&u<=200&&u+s>200};
 }
 function solarSavings(){
@@ -506,13 +506,13 @@ function solarSavings(){
     const live=C.B===cur.B,a=C.s.getTime(),b=live?now.getTime():C.e.getTime();
     const row={B:C.B,live,m:{},sun:0,soFar:0,with:0,without:0,saved:0,est:false,lost200:[]};
     for(const m of["M1","M2"]){
-      let u,s=solarFor(m,a,b);row.soFar+=s;
+      let u,s=solarFor(m,a,b);const s0=s;row.soFar+=s;
       if(live){const st=meterState(m,now,C),Ls=(learn()||{}).sol;u=st.fc;if(connected()===m)s+=(Ls&&Ls.next!=null?Ls.next:avgSolar7())*st.left;row.est=true}
       else{u=histUnits(m,C.B);if(u==null){u=meterState(m,new Date(C.e.getTime()-1),C).units;row.est=true}}
       const r=savedOn(m,u,s,C.B);if(r.laterEst&&r.later>0)row.est=true;
-      row.m[m]=r;row.sun+=s;row.with+=r.with;row.without+=r.without;row.saved+=r.saved;if(r.lost200)row.lost200.push(m);
+      row.m[m]=r;if(live)row.now=(row.now||0)+savedOn(m,u,s0,C.B).saved;row.sun+=s;row.with+=r.with;row.without+=r.without;row.saved+=r.saved;if(r.lost200)row.lost200.push(m);
     }
-    row.savedSoFar=live?row.saved*(row.sun>0?row.soFar/row.sun:0):row.saved;
+    row.savedSoFar=live?row.now||0:row.saved;   // only the sun so far, not a share of the month's forecast
     out.push(row);C=cycleOf(new Date(C.e.getTime()+DAY/2));
   }
   return out;
