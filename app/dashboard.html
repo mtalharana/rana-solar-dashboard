@@ -225,20 +225,35 @@ async function load(){
   try{const r=await fetch("api/data",{cache:"no-store"});if(r.status===401){location.reload();return}if(r.ok){const j=await r.json();online=!r.headers.get("X-Rana-Offline");S=j.state;SOL=j.solis||{days:[]};SERVER=j.server;TD=j.today||null;EX=j.extra||null;CL=j.climate||null;HRLY=j.hourly||null;FCL=j.fclog||[];AUTH=!!j.auth}}catch(e){}
   if(online){try{const w=await fetch("api/whatsapp",{cache:"no-store"});if(w.ok)WA=await w.json()}catch(e){}}
   if(!S){try{S=JSON.parse(localStorage.getItem("ranaState"))}catch(e){}}
-  if(!S){S=seed;save()}
+  if(!S){S=seed;if(online)save()}
+  addPending();
   for(const k of Object.keys(seed))if(S[k]===undefined)S[k]=seed[k];
 }
-async function save(){
+// Readings wait on this device until the site confirms them, so a dropped connection or another device can't lose them.
+const PKEY="ranaPending",sameR=(a,b)=>a.t===b.t&&a.m===b.m&&+a.r===+b.r;let MEMQ=[],SENDING=false;
+function pend(){try{return JSON.parse(localStorage.getItem(PKEY)||"[]")}catch(e){return MEMQ}}
+function setPend(q){MEMQ=q;try{localStorage.setItem(PKEY,JSON.stringify(q))}catch(e){}}
+function addPending(){for(const q of pend())if(!S.readings.some(r=>sameR(r,q)))S.readings.push(q)}
+function toast(t,ms){TOAST=t;render();setTimeout(()=>{if(TOAST===t){TOAST=null;render()}},ms||3500)}
+function storeReadings(L){setPend(pend().concat(L));addPending();render();return sendPending(true)}
+async function sendPending(tell){const q=pend();if(!q.length||SENDING)return;SENDING=true;let ok=false,bad="";
+  try{const r=await fetch("api/reading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({readings:q})});
+    const j=await r.json();if(r.ok&&j.state){ok=true;online=true;S=j.state;setPend(pend().filter(x=>!q.some(y=>sameR(x,y))));addPending()}else bad=j.error||""}catch(e){}
+  SENDING=false;
+  if(ok){if(tell||!($("#dlg")&&$("#dlg").open))toast("Saved ✓ "+q.map(x=>S.meters[x.m].name+": "+x.r).join(" · "));if(pend().length)sendPending(tell);else reloadState()}
+  else if(tell)toast(bad?"Not saved on the site: "+bad:"No connection. Kept on this phone, will send by itself.",6000)}
+function pendBanner(){const n=pend().length;return n?`<div class="banner amber" style="cursor:pointer" onclick="sendPending(true)">📟 ${n} reading${n>1?"s":""} waiting to reach the site · tap to send now</div>`:""}
+addEventListener("online",()=>{sendPending();reloadState()});
+async function save(quiet){
   S.rev=(S.rev||0)+1;
   try{localStorage.setItem("ranaState",JSON.stringify(S))}catch(e){}
-  if(!online)return;
   try{const r=await fetch("api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(S)});
-    if(r.status===401){location.reload();return}if(r.status===409){const j=await r.json();S=j.state;render();alert("This screen was out of date. It changed on another device, so it has been refreshed. Please redo your last change.")}}
-  catch(e){alert("Could not save. Check your internet connection and try again.")}
+    if(r.status===401){location.reload();return}if(r.status===409){const j=await r.json();S=j.state;addPending();render();if(!quiet)alert("This screen was out of date. It changed on another device, so it has been refreshed. Please redo your last change.")}}
+  catch(e){if(!quiet)alert("Could not save. Check your internet connection and try again.")}
 }
-async function reloadState(){if(!online||($("#dlg")&&$("#dlg").open)||BUSY)return;
-  try{const j=await(await fetch("api/data",{cache:"no-store"})).json();TD=j.today||TD;EX=j.extra||EX;SOL=j.solis||SOL;SERVER=j.server||SERVER;HRLY=j.hourly||HRLY;FCL=j.fclog||FCL;
-    if(j.state&&(j.state.rev||0)>(S.rev||0))S=j.state;const y=scrollY;render();scrollTo(0,y)}catch(e){}}
+async function reloadState(){if(pend().length)sendPending();if(($("#dlg")&&$("#dlg").open)||BUSY)return;
+  try{const q=await fetch("api/data",{cache:"no-store"});if(!q.ok)return;const off=!!q.headers.get("X-Rana-Offline");if(off)return;online=true;const j=await q.json();TD=j.today||TD;EX=j.extra||EX;SOL=j.solis||SOL;SERVER=j.server||SERVER;HRLY=j.hourly||HRLY;FCL=j.fclog||FCL;
+    if(j.state&&(j.state.rev||0)>=(S.rev||0))S=j.state;addPending();const y=scrollY;render();scrollTo(0,y)}catch(e){}}
 // keep the numbers fresh while the dashboard is open, and when you come back to it
 setInterval(()=>{if(document.visibilityState==="visible")reloadState()},5*60e3);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")reloadState()});
@@ -953,7 +968,7 @@ function logPredictions(){if(!online||!S)return;const t=ymd(new Date());S.predLo
     S.predLog.push({d:t,B:m.B,M1:m.m.M1.u.map(Math.round),M2:m.m.M2.u.map(Math.round),rs:m.rs.map(Math.round),
       td:tm.date,cut:+tm.cutP.toFixed(2),sol:tm.sol?tm.sol.map(v=>+v.toFixed(1)):null,load:tm.load?tm.load.map(v=>+v.toFixed(1)):null,grid:tm.grid?tm.grid.map(v=>+v.toFixed(1)):null,win:tm.win||null,cal:+calib().f.toFixed(3),cyr:+calibYr().f.toFixed(3),wx:(()=>{const w=wx(tm.date);if(!w)return null;const{h,...r}=w;return r})(),pos:tm.pos!=null?+tm.pos.toFixed(1):null,
       yr:(()=>{const mk=t.slice(0,7);if((S.predLog||[]).some(x=>x.yr&&x.d.slice(0,7)===mk))return null;try{const py=predYearC();const o={};for(const x of py.months)o[x.B]=[Math.round(x.w[1]),Math.round(x.sv[1])];return o}catch(e){return null}})(),sv:(()=>{try{const r=solarSavings().find(x=>x.live);return r?Math.round(r.saved):null}catch(e){return null}})(),fc1:Math.round(meterState("M1",new Date(),cycleOf(new Date())).fc),fc2:Math.round(meterState("M2",new Date(),cycleOf(new Date())).fc)});
-    if(S.predLog.length>400)S.predLog=S.predLog.slice(-400);save()}catch(e){console.error(e)}}
+    if(S.predLog.length>400)S.predLog=S.predLog.slice(-400);save(true)}catch(e){console.error(e)}}
 function actualBill(B){const h=S.history.find(x=>x.m===B);const g=m=>{if(h&&h[m])return{u:h[m].u,rs:h[m].rs};const b=S.bills.find(x=>x.m===B&&x.meter===m);return b?{u:b.units,rs:b.total}:null};
   const a=g("M1"),b=g("M2");return a&&b?{u1:a.u,u2:b.u,rs:(a.rs||0)+(b.rs||0)}:null}
 function retroBills(){const L=S.predLog||[],out=[];const Bs=[...new Set(L.map(x=>x.B))];
@@ -1332,7 +1347,7 @@ function render(){
   const upd=fa?Math.round((now-fa)/60000):null,TT=TT_({bill:"Bill",today:"Today",history:"History",ahead:"Ahead",more:"More"});
   const Zs=sunTimes(now),mn=now.getHours()*60+now.getMinutes(),scn=scene()?`<div class="scene">${sceneSVG(scene(),mn<Zs[0]||mn>Zs[1])}</div>`:"";
   let top=scn+`<div class="topbar"><div><div class="eyebrow">${upd!=null&&upd<=12?'<span class="live"></span>Live · ':""}${MN[now.getMonth()]} ${now.getDate()}${upd!=null?" · updated "+(upd<1?"now":upd<60?upd+" min ago":upd<2880?Math.round(upd/60)+" h ago":Math.round(upd/1440)+" days ago"):""}</div><h1>${TT}</h1></div>
-   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+alarmBanner()+switchBanner()+(VIEW==="bill"?readingBanner():"")+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
+   <button class="rbtn ${BUSY?"spin":""}" onclick="refresh()" ${BUSY?"disabled":""}><span>↻</span> ${BUSY?"Updating…":"Refresh"}</button></div>`+(TOAST?`<div class="toast">${TOAST}</div>`:"")+pendBanner()+alarmBanner()+switchBanner()+(VIEW==="bill"?readingBanner():"")+(new Date().getTimezoneOffset()!==-300?`<div class="banner amber">🕒 This device isn't on Pakistan time, so "today" and "tomorrow" follow the device's clock.</div>`:"");
   const pmB=(()=>{try{return predMonthC()}catch(e){return null}})();
   let h=`<div class="story"><div class="kick">${MFULL[+C.B.slice(5)-1]} bill · ${left} day${left===1?"":"s"} to go</div>
    <div class="big">${rs(total)}</div>
@@ -1585,10 +1600,10 @@ async function scanMeter(inp){const f=inp.files&&inp.files[0];if(!f)return;const
     msg.innerHTML=done.length?`Read <b>${done.join(" · ")}</b>. Check it against the meter, then Save.`:`Couldn't read a sensible number${nums.length?` (saw ${[...new Set(nums)].slice(0,3).join(", ")})`:""}. Try a closer, straight photo of just the digits, or type it.`}
   catch(e){msg.textContent="Scan didn't work here: "+e.message+". Type the reading instead."}
   inp.value=""}
-function saveReadings(){const t=localISO(new Date());let n=0;
+function saveReadings(){const t=localISO(new Date()),L=[];
   for(const[m,id]of[["M1","r1"],["M2","r2"]]){const v=parseFloat($("#"+id).value);if(isNaN(v))continue;const l=lastR(m);
-    if(l&&v<l.r&&!confirm(`${S.meters[m].name}: ${v} is lower than the last reading (${l.r}). Save anyway?`))return;S.readings.push({t,m,r:v,src:"manual"});n++}
-  closeSheet();if(n)after()}
+    if(l&&v<l.r&&!confirm(`${S.meters[m].name}: ${v} is lower than the last reading (${l.r}). Save anyway?`))return;L.push({t,m,r:v,src:"manual"})}
+  closeSheet();if(L.length)storeReadings(L)}
 function openMeter(m){const now=new Date(),C=cycleOf(now),s=meterState(m,now,C),b=bill(m,s.fc,C.B);b.meter=m;
   sheet(`<div class="story" style="margin:4px 4px 14px"><div class="kick">${S.meters[m].name} · ${MFULL[+C.B.slice(5)-1]} bill</div><div class="big" style="font-size:44px">${rs(b.total)}</div><div class="line">${Math.round(s.units)} units so far, about ${Math.round(s.fc)} by ${dLab(new Date(C.e.getTime()-DAY))}.</div></div>
   <div class="card">${breakdown(b,[bill(m,s.lo,C.B).total,bill(m,s.hi,C.B).total])}</div>
@@ -1648,7 +1663,7 @@ function openAdv(which){
 function after(){save();render()}
 function logSwitch(m){if(!confirm(`Log: solar switch moved to ${S.meters[m].name} now?`))return;S.switches=S.switches.filter(s=>!/assumed/.test(s.note||"")||S.switches.length>1);S.switches.push({t:localISO(new Date()),m});after()}
 function addSwitch(e){e.preventDefault();const f=new FormData(e.target);S.switches.push({t:f.get("t"),m:f.get("m")});after()}
-function addReading(e){e.preventDefault();const f=new FormData(e.target);S.readings.push({t:f.get("t"),m:f.get("m"),r:+f.get("r"),src:"manual"});after()}
+function addReading(e){e.preventDefault();const f=new FormData(e.target);closeSheet();storeReadings([{t:f.get("t"),m:f.get("m"),r:+f.get("r"),src:"manual"}])}
 function delItem(k,i){if(confirm("Delete this entry?")){S[k].splice(i,1);after()}}
 function addBill(e){e.preventDefault();const f=new FormData(e.target),n=k=>f.get(k)===""?null:+f.get(k);
   const b={m:f.get("m"),meter:f.get("meter"),units:n("units"),base:n("base"),fpa:n("fpa"),taxes:n("taxes"),total:n("total")};
@@ -1668,7 +1683,7 @@ async function refresh(btn){if(BUSY)return;BUSY=true;render();
   try{const r=await fetch("api/refresh",{method:"POST"});if(r.status===401){location.reload();return}
     const j=await r.json();if(j.solis)SOL=j.solis;if(j.today)TD=j.today;if(j.extra)EX=j.extra;SERVER=j.server;
     await checkNepra(true);
-    const d=await(await fetch("api/data",{cache:"no-store"})).json();if(d.state&&(d.state.rev||0)>(S.rev||0))S=d.state;
+    const d=await(await fetch("api/data",{cache:"no-store"})).json();if(d.state&&(d.state.rev||0)>(S.rev||0)){S=d.state;addPending()}
     TOAST="Updated";}
   catch(e){TOAST="Couldn't refresh. Check internet."}
   BUSY=false;render();setTimeout(()=>{TOAST=null;render()},2500)}
@@ -1724,7 +1739,7 @@ function recapGo(d){if(!RC)return;RC.i+=d;if(RC.i>=RC.S.length)return closeRecap
    <div class="slide"><div class="k">${k}</div><div class="n">${n}</div><div class="t">${t}</div></div>`;
   clearTimeout(RC.t);RC.t=setTimeout(()=>recapGo(1),5000)}
 function closeRecap(){if(RC)clearTimeout(RC.t);RC=null;const e=$("#recap");e&&e.remove();render()}
-load().then(()=>{if(!online&&S.solisCache)SOL=S.solisCache;render();setTimeout(logPredictions,1500);if(OPEN_READING)setTimeout(openReading,300)});
+load().then(()=>{if(!online&&S.solisCache)SOL=S.solisCache;render();sendPending();setTimeout(logPredictions,1500);if(OPEN_READING)setTimeout(openReading,300)});
 </script>
 </body>
 </html>

@@ -79,6 +79,24 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $raw = file_get_contents('php://input');
     if (strlen($raw) > 5000000) jout(['error' => 'too big'], 413);
+    if ($path === '/api/reading') {   // add meter readings on their own: never clashes with another device
+        $in = json_decode($raw, true); $L = [];
+        foreach (is_array($in) && is_array($in['readings'] ?? null) ? array_slice($in['readings'], 0, 100) : [] as $r) {
+            if (!is_array($r) || !in_array($r['m'] ?? '', ['M1', 'M2'], true) || !is_numeric($r['r'] ?? null) || $r['r'] < 0 || !preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d$/', (string)($r['t'] ?? ''))) jout(['error' => 'that reading looks wrong'], 400);
+            $L[] = ['t' => $r['t'], 'm' => $r['m'], 'r' => $r['r'] + 0, 'src' => 'manual'];
+        }
+        if (!$L) jout(['error' => 'no reading received'], 400);
+        $lock = fopen(DATA . '/state.lock', 'c'); flock($lock, LOCK_EX);
+        $cur = rj('data.json');
+        if (!$cur || !isset($cur['meters'])) jout(['error' => 'the site has no data yet'], 409);
+        $new = 0;
+        foreach ($L as $r) {
+            foreach ($cur['readings'] ?? [] as $o) if ($o['t'] === $r['t'] && $o['m'] === $r['m'] && (float)$o['r'] === (float)$r['r']) continue 2;
+            $cur['readings'][] = $r; $new++;
+        }
+        if ($new) { $cur['rev'] = ($cur['rev'] ?? 0) + 1; copy(DATA . '/data.json', DATA . '/data.bak.json'); wj('data.json', $cur, true); }
+        jout(['ok' => true, 'state' => $cur]);
+    }
     if ($path === '/api/state') {
         $obj = json_decode($raw, true);
         if (!is_array($obj) || !isset($obj['meters'])) jout(['error' => 'bad data'], 400);
