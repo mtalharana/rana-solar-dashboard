@@ -1557,7 +1557,7 @@ async function checkNepra(force){
   const ff=(j.items||[]).filter(x=>x.kind.startsWith("ffca"));
   S.nepra={checked:Date.now(),ffca:ff.find(x=>x.kind==="ffca-decision")?"decision":ff.length?"notice":null,ffcaTitle:(ff[0]||{}).title||"",ffcaUrl:ff[0]?"https://nepra.org.pk/"+ff[0].path:null};
   if(news.length)NEPRA_NOTE="NEPRA fuel charge updated: "+news.join(", ");
-  save();render();
+  save(true);render();
 }
 /* ---------- sheets ---------- */
 function sheet(html){$("#sheet").innerHTML=html;const d=$("#dlg");if(!d.open){d.showModal();try{history.pushState({tab:VIEW,sheet:1},"","#"+VIEW);SHEET_H=true}catch(e){}}}
@@ -1680,13 +1680,17 @@ function saveSettings(e){e.preventDefault();const f=new FormData(e.target);
   try{S.tariff=JSON.parse(f.get("tariff"))}catch(err){alert("Tariff JSON is invalid – not saved");return}
   after();alert("Settings saved")}
 async function refresh(btn){if(BUSY)return;BUSY=true;render();
-  try{const r=await fetch("api/refresh",{method:"POST"});if(r.status===401){location.reload();return}
-    const j=await r.json();if(j.solis)SOL=j.solis;if(j.today)TD=j.today;if(j.extra)EX=j.extra;SERVER=j.server;
-    await checkNepra(true);
-    const d=await(await fetch("api/data",{cache:"no-store"})).json();if(d.state&&(d.state.rev||0)>(S.rev||0)){S=d.state;addPending()}
-    TOAST="Updated";}
+  const age=o=>o&&o.fetched_at?Date.now()-new Date(o.fetched_at).getTime():1e12;let ok=true;
+  const part=async k=>{const r=await fetch("api/refresh?part="+k,{method:"POST"});if(!r.ok)throw 0;const j=await r.json();
+    if(k==="today"&&j.today)TD=j.today;if(k==="alarms"&&j.extra)EX=j.extra;if(k==="daily"&&j.solis)SOL=j.solis;if(j.server)SERVER=j.server;if(j.ok===false&&k==="today")ok=false;render()};
+  // 1. what the site already has, at once   2. live power and power cuts, side by side   3. the rest quietly afterwards
+  try{const q=await fetch("api/data",{cache:"no-store"});if(!q.ok||q.headers.get("X-Rana-Offline"))throw 0;online=true;const d=await q.json();
+    TD=d.today||TD;EX=d.extra||EX;SOL=d.solis||SOL;SERVER=d.server||SERVER;HRLY=d.hourly||HRLY;FCL=d.fclog||FCL;if(d.state&&(d.state.rev||0)>=(S.rev||0))S=d.state;addPending();if(pend().length)sendPending();render();
+    await Promise.all([part("today"),part("alarms").catch(()=>{})]);
+    TOAST=ok?"Updated":"Showing the latest saved data. The inverter didn't answer."}
   catch(e){TOAST="Couldn't refresh. Check internet."}
-  BUSY=false;render();setTimeout(()=>{TOAST=null;render()},2500)}
+  BUSY=false;render();setTimeout(()=>{TOAST=null;render()},2500);
+  if(online){if(age(SOL)>20*60e3)part("daily").catch(()=>{});checkNepra().catch(()=>{})}}
 function importCSV(inp){const fl=inp.files[0];if(!fl)return;fl.text().then(t=>{const L=t.trim().split(/\r?\n/),hd=L.shift().split(",");
   const days=L.map(l=>{const v=l.split(","),o={};hd.forEach((k,i)=>o[k.trim()]=i?+v[i]:v[i].trim());return o});SOL={fetched_at:new Date().toISOString(),days};
   S.solisCache=SOL;after()})}

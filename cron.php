@@ -17,7 +17,7 @@ function run_jobs($force = false) {
     $s = rj('cron_state.json') ?: []; $t = time(); $h = (int)date('G'); $log = [];
     $due = function ($k, $every) use (&$s, $t, $force) { return $force || $t - ($s[$k] ?? 0) >= $every; };
     $run = function ($k, $fn) use (&$s, &$log, $t) {
-        try { $r = $fn(); $log[] = "$k: $r"; $s[$k] = $t; status_set(["{$k}_error" => null]); }
+        try { $t0 = microtime(true); $r = $fn(); $log[] = "$k: $r (" . round(microtime(true) - $t0, 1) . 's)'; $s[$k] = $t; status_set(["{$k}_error" => null]); }
         catch (Throwable $e) { $log[] = "$k ERROR: " . $e->getMessage(); status_set(["{$k}_error" => substr($e->getMessage(), 0, 300)]); $s[$k] = $t - max(0, 300 - 60); }
     };
     $day = $h >= 6 && $h < 21;

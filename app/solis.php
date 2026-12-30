@@ -17,7 +17,7 @@ function solis_post($path, $payload) {
     $date = gmdate('D, d M Y H:i:s') . ' GMT';
     $sig = base64_encode(hash_hmac('sha1', "POST\n$md5\napplication/json\n$date\n$path", $c['key_secret'], true));
     $auth = "API {$c['key_id']}:$sig"; $relay = !empty($c['gdrive_url']) && !empty($c['solis_relay']);
-    $direct = !$relay || (status_get()['relay_since'] ?? 0) < time() - 86400;   // retry the direct route once a day
+    $direct = !$relay || (empty($GLOBALS['SOLIS_QUICK']) && (status_get()['relay_since'] ?? 0) < time() - 86400);   // retry the direct route once a day
     $code = 0; $out = '';
     if ($direct) {
         try { list($code, $out) = http_req('POST', SOLIS_BASE . $path, ["Content-MD5: $md5", 'Content-Type: application/json', "Date: $date", "Authorization: $auth"], $body, 40);
@@ -106,6 +106,10 @@ function fetch_daily() {
     $sid = station_id();
     $rows = [];
     list($y, $m) = array_map('intval', explode('-', FIRST_MONTH));
+    // finished months don't change: keep them, ask only for this month and the last one
+    $from = date('Y-m', strtotime('first day of last month')); $have = [];
+    foreach ((rj('solis_daily.json') ?: [])['days'] ?? [] as $r) if (($r['date'] ?? '') !== '' && $r['date'] < "$from-01") $have[$r['date']] = $r;
+    if ($have && min(array_keys($have)) <= '2026-11-22') { $rows = $have; list($y, $m) = array_map('intval', explode('-', $from)); }
     $end = (int)date('Y') * 12 + (int)date('n');
     for ($k = $y * 12 + $m; $k <= $end; $k++) {
         $mm = sprintf('%04d-%02d', intdiv($k - 1, 12), ($k - 1) % 12 + 1);

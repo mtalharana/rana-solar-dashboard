@@ -135,17 +135,21 @@ if ($method === 'POST') {
         }
         wa_save($w); jout(wa_public($w));
     }
-    if ($path === '/api/refresh') {
+    if ($path === '/api/refresh') {   // only what changes minute to minute; the cron looks after the rest
         require_once APP . '/solis.php';
-        @set_time_limit(150); $err = null;
-        try { fetch_daily(); status_set(['last_fetch' => date('Y-m-d\TH:i:s'), 'last_error' => null]); }
-        catch (Throwable $e) { $err = $e->getMessage(); if (!push_fresh()) status_set(['last_error' => substr($err, 0, 400)]); }
-        try { fetch_today(); } catch (Throwable $e) { status_set(['today_error' => substr($e->getMessage(), 0, 300)]); }
-        try { fetch_alarms_only(); } catch (Throwable $e) { }
-        $cs = rj('cron_state.json') ?: [];
-        if (time() - ($cs['extra'] ?? 0) > 3 * 3600) { try { fetch_extra(); $cs['extra'] = time(); wj('cron_state.json', $cs); } catch (Throwable $e) { } }
-        try { nepra_items(true); } catch (Throwable $e) { }
-        jout(['server' => server_status(), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json')]);
+        @set_time_limit(100); $GLOBALS['SOLIS_QUICK'] = true; $part = (string)($_GET['part'] ?? ''); $err = null;
+        $old = function ($at, $sec) { return !$at || time() - strtotime($at) > $sec; };
+        if (($part === '' || $part === 'today') && $old((rj('solis_today.json') ?: [])['fetched_at'] ?? null, 60)) {
+            try { fetch_today(); status_set(['today_error' => null]); } catch (Throwable $e) { $err = $e->getMessage(); status_set(['today_error' => substr($err, 0, 300)]); }
+        }
+        if (($part === '' || $part === 'alarms') && $old((rj('solis_extra.json') ?: [])['alarms_at'] ?? null, 60)) {
+            try { fetch_alarms_only(); } catch (Throwable $e) { $err = $e->getMessage(); }
+        }
+        if ($part === 'daily' && $old((rj('solis_daily.json') ?: [])['fetched_at'] ?? null, 1200)) {
+            try { fetch_daily(); status_set(['last_fetch' => date('Y-m-d\TH:i:s'), 'last_error' => null]); }
+            catch (Throwable $e) { $err = $e->getMessage(); if (!push_fresh()) status_set(['last_error' => substr($err, 0, 400)]); }
+        }
+        jout(['ok' => $err === null, 'server' => server_status(), 'solis' => rj('solis_daily.json'), 'today' => rj('solis_today.json'), 'extra' => rj('solis_extra.json')]);
     }
     jout(['error' => 'not found'], 404);
 }
