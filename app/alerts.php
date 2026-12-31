@@ -51,6 +51,7 @@ function cut_model($alarms, $now) {
     foreach ($alarms ?: [] as $a) {
         if (!preg_match('/no-?grid/i', (string)($a['alarmMsg'] ?? '')) || empty($a['alarmBeginTime'])) continue;
         $b = (int)$a['alarmBeginTime'] / 1000; $e = (int)($a['alarmEndTime'] ?? 0) / 1000 ?: $b;
+        if (is_switch((int)$b, empty($a['alarmEndTime']) ? null : (int)$e)) continue;
         if ($e - $b >= 600) $cuts[] = [$b, $e - $b];
     }
     $day0 = strtotime(date('Y-m-d', $now)); $sw = $so = 0.0; $starts = [];
@@ -71,13 +72,27 @@ function cut_model($alarms, $now) {
     $today = array_values(array_filter($cuts, function ($c) use ($day0) { return $c[0] >= $day0; }));
     return [$p, $win, $dur, $today];
 }
+/** Moving the breaker to Wapda in the evening also logs "no grid". From 3 pm, a real cut shows load on the inverter during it or after it. */
+function is_switch($begun, $end) {
+    if ((int)date('G', $begun) < 15) return false;
+    $d = date('Y-m-d', $begun); $T = rj('solis_today.json') ?: [];
+    if (($T['date'] ?? '') === $d) {
+        foreach ($T['points'] ?? [] as $p) { $t = strtotime("$d {$p['t']}"); if ((($t >= $begun + 300 && (!$end || $t < $end)) || ($end && $t > $end)) && ($p['load'] ?? 0) > 15) return false; }
+        return true;
+    }
+    if (!$end) return true;
+    $H = (rj('solis_hourly.json') ?: [])[$d]['load'] ?? null; if (!$H) return false;
+    $from = date('Y-m-d', $end) === $d ? (int)date('G', $end) + 1 : 24;
+    foreach (array_slice($H, $from) as $v) if ($v > 5) return false;
+    return true;
+}
 /** When will the power be back? From earlier cuts of 10+ min, recent ones count more. [unix time, % confident] or null */
 function cut_back($alarms, $begun) {
     $P = [];
     foreach ($alarms ?: [] as $a) {
         if (!preg_match('/no-?grid/i', (string)($a['alarmMsg'] ?? '')) || empty($a['alarmBeginTime']) || empty($a['alarmEndTime']) || (string)($a['state'] ?? '') === '0') continue;
         $b = (int)($a['alarmBeginTime'] / 1000); $e = (int)($a['alarmEndTime'] / 1000);
-        if ($e <= $begun && $e - $b > 600) $P[] = [$b, $e - $b];
+        if ($e <= $begun && $e - $b > 600 && !is_switch($b, $e)) $P[] = [$b, $e - $b];
     }
     $est = function ($at) use ($P) {
         $L = []; foreach ($P as $x) if ($x[0] + $x[1] <= $at) $L[] = [$x[1], pow(0.5, ($at - $x[0]) / 86400 / 14)];
@@ -158,6 +173,7 @@ function wa_check($now = null) {
         if ($now - $begun > 3 * 3600 && !isset($seen[$key])) { $seen[$key] = 'old'; continue; }
         $prev = $seen[$key] ?? null;
         if (preg_match('/no-?grid/i', $msg) && !empty($A['cuts'])) {
+            if ($active && $prev === null && is_switch($begun, null)) continue;   // breaker moved to Wapda, or not certain yet: look again next time
             if ($active && $prev === null) { $bk = cut_back($E['alarms'] ?? [], $begun); $bt = $bk && $bk[0] > $now ? date('g:i a', $bk[0]) : null; $msgs[] = '⚠️ WAPDA gone at ' . date('H:i', $begun) . ($bt ? ". Likely back by $bt ({$bk[1]}%)" : '') . ". If on solar, switch off motor/iron/AC.\nواپڈا چلی گئی۔ موٹر، استری، اے سی بند کریں" . ($bt ? "\nاندازہ: " . date('g:i', $bk[0]) . " بجے تک واپس" : ''); $seen[$key] = 'on'; }
             elseif (!$active && ($prev === null || $prev === 'on')) {
                 $e = $a['alarmEndTime'] ?? null;

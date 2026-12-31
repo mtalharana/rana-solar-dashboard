@@ -72,7 +72,7 @@ function build_report($B) {
     $cuts = 0; $cutMin = 0; $ovl = 0;
     foreach ((rj('solis_extra.json')['alarms'] ?? []) as $a) {
         $b0 = (int)($a['alarmBeginTime'] ?? 0) / 1000; if ($b0 < $s || $b0 >= $e) continue; $e0 = (int)($a['alarmEndTime'] ?? 0) / 1000 ?: $b0;
-        if (preg_match('/no-?grid/i', $a['alarmMsg'] ?? '') && $e0 - $b0 >= 600) { $cuts++; $cutMin += ($e0 - $b0) / 60; }
+        if (preg_match('/no-?grid/i', $a['alarmMsg'] ?? '') && $e0 - $b0 >= 600 && !is_switch((int)$b0, (int)$e0)) { $cuts++; $cutMin += ($e0 - $b0) / 60; }
         if (preg_match('/overload/i', $a['alarmMsg'] ?? '')) $ovl++;
     }
     // forecast accuracy: the forecast made ~10 days before bill day vs. this month's result
