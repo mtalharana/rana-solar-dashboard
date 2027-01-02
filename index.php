@@ -95,6 +95,7 @@ if ($method === 'POST') {
             $cur['readings'][] = $r; $new++;
         }
         if ($new) { $cur['rev'] = ($cur['rev'] ?? 0) + 1; copy(DATA . '/data.json', DATA . '/data.bak.json'); wj('data.json', $cur, true); }
+        flock($lock, LOCK_UN); kick_cron();
         jout(['ok' => true, 'state' => $cur]);
     }
     if ($path === '/api/state') {

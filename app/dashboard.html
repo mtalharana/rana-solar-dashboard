@@ -1572,13 +1572,17 @@ function askSwitch(m){if(connected()===m)return;
 function doSwitch(m,earlier){const t=earlier?$("#swt").value:localISO(new Date());if(!t)return;S.switches.push({t,m});closeSheet();after()}
 function setMode(m){S.switchMode=m;after()}
 function lastR(m){return[...S.readings].filter(r=>r.m===m).sort((a,b)=>pd(b.t)-pd(a.t))[0]}
+// what the site has, newest first: one line per visit to the meters
+function savedList(){const q=pend(),G={};for(const r of S.readings)if(r.src!=="bill")(G[r.t]=G[r.t]||{})[r.m]=r;
+  const L=Object.keys(G).sort().reverse().slice(0,4);if(!L.length)return"";
+  return`<div class="sec" style="margin-top:18px">Saved readings</div><div class="list">${L.map(t=>{const g=G[t],w=q.some(x=>x.t===t),d=pd(t);return`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--sep)"><div><b style="font-size:15px">${g.M1?g.M1.r:"–"} · ${g.M2?g.M2.r:"–"}</b><div class="small">${d.getDate()} ${MN[d.getMonth()]}, ${ampm(d.getHours()*60+d.getMinutes())}</div></div><div class="small" style="white-space:nowrap">${w?"⏳ waiting":"✓ on the site"}</div></div>`}).join("")}</div>`}
 function openReading(){const a=lastR("M1"),b=lastR("M2");
   sheet(`<h2>Meter readings</h2><p>Read <b>both</b> meters, or scan a photo</p>
   <label class="btn gray" style="display:block;text-align:center;margin:0 0 12px;cursor:pointer">📷 Scan a meter<input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanMeter(this)"></label>
   <div id="scanmsg" class="small" style="margin:-4px 4px 10px;text-align:center"></div>
   <div class="field"><label><span class="dot" style="background:var(--m1)"></span> Meter 1<br><span class="hint">last: ${a?a.r:"–"}</span></label><input id="r1" inputmode="decimal" placeholder="Enter reading"></div>
   <div class="field"><label><span class="dot" style="background:var(--m2)"></span> Meter 2<br><span class="hint">last: ${b?b.r:"–"}</span></label><input id="r2" inputmode="decimal" placeholder="Enter reading"></div>
-  <button class="btn" onclick="saveReadings()">Save</button><button class="btn gray" onclick="closeSheet()">Cancel</button>`);setTimeout(()=>$("#r1").focus(),50)}
+  <button class="btn" onclick="saveReadings()">Save</button><button class="btn gray" onclick="closeSheet()">Cancel</button>${savedList()}`);setTimeout(()=>$("#r1").focus(),50)}
 // read the digits from a photo of the meter (on this phone, nothing is uploaded); you always confirm the number
 let TESS=null;
 function loadTess(){return TESS||(TESS=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";sc.onload=()=>ok(window.Tesseract);sc.onerror=()=>{TESS=null;no(new Error("couldn't load the reader"))};document.head.appendChild(sc)}))}

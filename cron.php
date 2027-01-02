@@ -36,8 +36,8 @@ function run_jobs($force = false) {
     });
     if ($due('nepra', 6 * 3600)) $run('nepra', function () { $r = nepra_items(true); return count($r['items'] ?? []) . ' items'; });
     if (!empty(cfg()['tg_token']) && (cfg()['tg_mode'] ?? '') === 'poll') $run('tgpoll', function () { require_once APP . '/telegram.php'; return tg_poll() . ' msgs'; });
-    $bh = md5(json_encode((rj('data.json') ?: [])['bills'] ?? []));   // a newly saved bill is backed up right away, not only at night
-    if (!empty(cfg()['gdrive_url']) && (($h >= 2 && ($s['backup_day'] ?? '') !== date('Y-m-d')) || ($s['backup_bills'] ?? '') !== $bh) && $due('backup', 1800)) {
+    $sd = rj('data.json') ?: []; $bh = md5(json_encode([$sd['bills'] ?? [], $sd['readings'] ?? []]));   // a newly saved bill or meter reading is backed up right away, not only at night
+    if (!empty(cfg()['gdrive_url']) && (($h >= 2 && ($s['backup_day'] ?? '') !== date('Y-m-d')) || ($s['backup_bills'] ?? '') !== $bh) && $due('backup', 600)) {
         $run('backup', function () use (&$s, $bh) { require_once APP . '/backup.php'; $r = gdrive_backup(); $s['backup_day'] = date('Y-m-d'); $s['backup_bills'] = $bh; return $r; });
     }
     if (!empty(cfg()['report_to']) && (int)date('j') === 23 && $h >= 9) {
